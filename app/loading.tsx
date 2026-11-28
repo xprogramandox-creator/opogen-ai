@@ -10,6 +10,7 @@ export default function Loading() {
           width={534}
           height={554}
           priority
+          sizes="(max-width: 640px) 160px, 192px"
           className="logo-carga h-auto w-40 sm:w-48"
         />
       </div>

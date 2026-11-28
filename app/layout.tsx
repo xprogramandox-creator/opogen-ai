@@ -78,9 +78,8 @@ export async function generateMetadata(): Promise<Metadata> {
       },
     ],
     icons: {
-      icon: "/opogen-logo-nuevo.png",
-      shortcut: "/opogen-logo-nuevo.png",
-      apple: "/opogen-logo-nuevo.png",
+      icon: "/favicon.ico",
+      shortcut: "/favicon.ico",
     },
     openGraph: {
       title: "OpoGen AI",

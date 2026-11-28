@@ -1,12 +1,12 @@
 "use client";
 
 import { useState } from "react";
+import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { Check, Crown, Flame, Gem, X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useSesion } from "@/components/SessionProvider";
 import { useAuthModal } from "@/components/AuthModalProvider";
-import CheckoutModal from "@/components/CheckoutModal";
 import type { PlanCheckout } from "@/components/CheckoutForm";
 import type { PlanStripe } from "@/lib/plan-pendiente";
 import {
@@ -14,6 +14,11 @@ import {
   estaEnTeaser,
   precioConDescuento,
 } from "@/lib/black-friday";
+
+const CheckoutModal = dynamic(
+  () => import("@/components/CheckoutModal"),
+  { ssr: false },
+);
 
 const planes = [
   { id: "monthly", Icono: null },

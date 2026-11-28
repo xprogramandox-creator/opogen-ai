@@ -18,7 +18,7 @@ import RedirigirSiSesion from "@/components/RedirigirSiSesion";
 import TarjetaOferta from "@/components/TarjetaOferta";
 import ExamenHero from "@/components/ExamenHero";
 import RegistrarEventoInvitado from "@/components/RegistrarEventoInvitado";
-import TestimoniosCarrusel from "@/components/TestimoniosCarrusel";
+import TestimoniosDiferidos from "@/components/TestimoniosDiferidos";
 import TarjetaZonaKids from "@/components/TarjetaZonaKids";
 import GuiaRapidaDashboard from "@/components/GuiaRapidaDashboard";
 
@@ -179,7 +179,7 @@ export default async function LandingPage({
 
         {/* TESTIMONIOS */}
         <div className="pt-12 sm:pt-16">
-          <TestimoniosCarrusel />
+          <TestimoniosDiferidos />
         </div>
 
         {/* CARACTERÍSTICAS */}
