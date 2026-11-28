@@ -708,7 +708,7 @@ export default function Home() {
       }
     }
 
-    if (examen) {
+    if (examen && sesion) {
       const { aciertos, errores, enBlanco, nota } = calcularNota();
 
       guardarTestCompletado({

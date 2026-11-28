@@ -1141,5 +1141,11 @@
     "badge": "Novedad",
     "title": "Zona Kids",
     "description": "Tests y juegos pensados para los más peques, adaptados a su edad. Aprender jugando, sin darse cuenta."
+  },
+  "Premium": {
+    "guestRegister": "Crear cuenta gratis",
+    "guestLogin": "Iniciar sesión",
+    "backToDashboard": "Volver al panel",
+    "myAccount": "Ver mi cuenta"
   }
 }

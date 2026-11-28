@@ -1141,5 +1141,11 @@
     "badge": "Nouveauté",
     "title": "Espace Kids",
     "description": "Des tests et des jeux pensés pour les plus petits, adaptés à leur âge. Apprendre en jouant, sans s'en rendre compte."
+  },
+  "Premium": {
+    "guestRegister": "Créer un compte gratuit",
+    "guestLogin": "Se connecter",
+    "backToDashboard": "Retour au tableau de bord",
+    "myAccount": "Mon compte"
   }
 }

@@ -1141,5 +1141,11 @@
     "badge": "Neu",
     "title": "Kids-Bereich",
     "description": "Tests und Spiele für die Kleinen, passend zu ihrem Alter. Lernen beim Spielen, ganz nebenbei."
+  },
+  "Premium": {
+    "guestRegister": "Kostenloses Konto erstellen",
+    "guestLogin": "Anmelden",
+    "backToDashboard": "Zurück zum Dashboard",
+    "myAccount": "Mein Konto"
   }
 }

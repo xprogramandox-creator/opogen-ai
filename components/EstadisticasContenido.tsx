@@ -11,6 +11,7 @@ import {
   Target,
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useSesion } from "@/components/SessionProvider";
 import {
   calcularNotaMediaPorTest,
   carpetaMadre,
@@ -119,6 +120,7 @@ async function contarFallosDeCarpeta(carpeta: string): Promise<number> {
 
 export default function EstadisticasContenido() {
   const t = useTranslations("Estadisticas");
+  const { sesion, cargando: cargandoSesion } = useSesion();
   const [historial, setHistorial] = useState<EntradaHistorialTest[]>([]);
   const [carpetas, setCarpetas] = useState<CarpetaResumen[]>([]);
   const [fallosPorCarpeta, setFallosPorCarpeta] = useState<
@@ -135,6 +137,8 @@ export default function EstadisticasContenido() {
   );
 
   useEffect(() => {
+    if (cargandoSesion || !sesion) return;
+
     // El servidor es la única fuente de verdad. No se lee ni se fusiona
     // el historial guardado en localStorage de otros usuarios.
     try {
@@ -183,7 +187,7 @@ export default function EstadisticasContenido() {
       cancelado = true;
       window.clearTimeout(id);
     };
-  }, []);
+  }, [cargandoSesion, sesion]);
 
   const cargarCarpetas = useCallback(async () => {
     setCargandoCarpetas(true);

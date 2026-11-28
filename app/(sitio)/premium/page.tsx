@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { ArrowRight, Check, Crown } from "lucide-react";
+import { Check, Crown } from "lucide-react";
+import { getTranslations } from "next-intl/server";
 import TarjetaOferta from "@/components/TarjetaOferta";
+import BotonesPremium from "@/components/BotonesPremium";
+import { obtenerUsuarioSesion } from "@/lib/auth-server";
 
 export const metadata: Metadata = {
   title: "Hazte Premium",
@@ -19,7 +21,12 @@ const ventajas = [
   "Repaso de fallos y simulacros mixtos.",
 ];
 
-export default function PremiumPage() {
+export default async function PremiumPage() {
+  const [usuario, t] = await Promise.all([
+    obtenerUsuarioSesion(),
+    getTranslations("Premium"),
+  ]);
+
   return (
     <main id="contenido" className="min-h-app bg-transparent font-sans">
       <section className="mx-auto max-w-3xl px-5 py-12 sm:px-6 sm:py-16">
@@ -58,17 +65,13 @@ export default function PremiumPage() {
           </ul>
 
           <div className="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
-            <Link href="/dashboard" className="btn-action btn-examen">
-              Volver al panel
-              <ArrowRight className="h-5 w-5" aria-hidden="true" />
-            </Link>
-
-            <Link
-              href="/cuenta"
-              className="text-sm font-semibold text-[var(--txt2)] underline underline-offset-4 hover:text-[var(--azul)]"
-            >
-              Ver mi cuenta
-            </Link>
+            <BotonesPremium
+              autenticado={Boolean(usuario)}
+              registro={t("guestRegister")}
+              login={t("guestLogin")}
+              panel={t("backToDashboard")}
+              cuenta={t("myAccount")}
+            />
           </div>
         </div>
       </section>

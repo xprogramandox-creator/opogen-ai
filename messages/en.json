@@ -1141,5 +1141,11 @@
     "badge": "New",
     "title": "Kids Zone",
     "description": "Tests and games made for the little ones, adapted to their age. Learning through play, without even noticing."
+  },
+  "Premium": {
+    "guestRegister": "Create free account",
+    "guestLogin": "Log in",
+    "backToDashboard": "Back to dashboard",
+    "myAccount": "My account"
   }
 }
