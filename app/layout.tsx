@@ -120,6 +120,7 @@ export default async function RootLayout({ children }: RootLayoutProps) {
   const locale = await getLocale();
   const messages = await getMessages();
   const cookieStore = await cookies();
+  const nonce = (await headers()).get("x-nonce") ?? undefined;
   const temaInicial =
     cookieStore.get("opoquiz-tema")?.value === "oscuro"
       ? "oscuro"
@@ -138,6 +139,7 @@ export default async function RootLayout({ children }: RootLayoutProps) {
             attribute="data-tema"
             defaultTheme={temaInicial}
             enableSystem={false}
+            nonce={nonce}
           >
             <SincronizarTemaCookie />
             <RegistrarUsoZona />
