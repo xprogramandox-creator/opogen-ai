@@ -3,17 +3,12 @@
 import { useState } from "react";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
-import { Check, Crown, Flame, Gem, X } from "lucide-react";
+import { Check, Crown, Gem, X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useSesion } from "@/components/SessionProvider";
 import { useAuthModal } from "@/components/AuthModalProvider";
 import type { PlanCheckout } from "@/components/CheckoutForm";
 import type { PlanStripe } from "@/lib/plan-pendiente";
-import {
-  estaEnBlackFriday,
-  estaEnTeaser,
-  precioConDescuento,
-} from "@/lib/black-friday";
 
 const CheckoutModal = dynamic(
   () => import("@/components/CheckoutModal"),
@@ -50,16 +45,6 @@ export default function TarjetaOferta() {
   const { abrirAuth } = useAuthModal();
   const [planCheckout, setPlanCheckout] =
     useState<PlanCheckout | null>(null);
-  // Modo de la promoción, calculado una sola vez por montaje. Las fechas se
-  // comparan en UTC: "teaser" anuncia sin rebajar y "blackFriday" rebaja.
-  const [modoPromo] = useState<"ninguno" | "teaser" | "blackFriday">(() => {
-    if (estaEnBlackFriday()) return "blackFriday";
-    if (estaEnTeaser()) return "teaser";
-    return "ninguno";
-  });
-  const promoActiva = modoPromo === "blackFriday";
-  const teaser = modoPromo === "teaser";
-
   const formatoMoneda = new Intl.NumberFormat(locale, {
     style: "currency",
     currency: "EUR",
@@ -92,20 +77,6 @@ export default function TarjetaOferta() {
     <>
       <section aria-label={t("offer.title")} className="relative mb-8">
         <div className="text-center">
-
-        {teaser || promoActiva ? (
-          <p className="mx-auto mt-3 inline-flex max-w-2xl items-center gap-2 rounded-xl border border-orange-300/60 bg-gradient-to-r from-orange-500/20 via-rose-500/15 to-amber-400/20 px-3 py-2 text-xs font-bold leading-snug text-orange-700 shadow-sm dark:border-orange-400/30 dark:text-orange-200">
-            <Flame
-              className="h-3.5 w-3.5 shrink-0"
-              strokeWidth={2}
-              aria-hidden="true"
-            />
-            {teaser
-              ? t("offer.blackFriday.teaserNotice")
-              : t("offer.blackFriday.notice")}
-          </p>
-        ) : null}
-
         <div className="mt-4 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4 lg:gap-8">
           <article className="relative flex h-full flex-col overflow-hidden rounded-xl border border-[var(--th)] bg-[var(--card)] text-left shadow-md transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg motion-reduce:transform-none">
             <div className="flex min-h-[72px] flex-col items-center justify-center gap-1 px-2.5 pb-2 pt-3">
@@ -181,9 +152,6 @@ export default function TarjetaOferta() {
           {planes.map(({ id, Icono }) => {
             const nombre = t(`offer.plans.${id}.name`);
             const precioBase = PRECIOS_BASE[id] * (1 + IVA);
-            const precioMostrado = promoActiva
-              ? precioConDescuento(precioBase)
-              : precioBase;
             const detalle = t(`offer.plans.${id}.detail`);
             const badge = t(`offer.plans.${id}.badge`);
             const esRecomendado = id === "semestral";
@@ -194,13 +162,6 @@ export default function TarjetaOferta() {
                 key={id}
                 className="group relative flex h-full flex-col overflow-hidden rounded-xl border border-[var(--th)] bg-[var(--card)] text-left shadow-md transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg motion-reduce:transform-none"
               >
-                {teaser ? (
-                  <span
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-transparent via-[var(--azul)]/45 to-transparent"
-                  />
-                ) : null}
-
                 <div className="flex min-h-[72px] flex-col items-center justify-center gap-1 px-2.5 pb-2 pt-3">
                   <div className="flex min-h-5 flex-wrap items-center justify-center gap-1.5">
                     {badge ? (
@@ -243,32 +204,9 @@ export default function TarjetaOferta() {
                         : "bg-[var(--sel)] text-[var(--txt)]"
                   }`}
                 >
-                  {promoActiva || teaser ? (
-                    <span className="mb-1.5 inline-flex items-center gap-1 rounded-full border border-orange-300/60 bg-gradient-to-r from-orange-500 to-rose-500 px-2 py-[3px] text-[9px] font-black uppercase tracking-wide text-white shadow-md shadow-orange-500/25">
-                      <Flame
-                        className="h-2.5 w-2.5 shrink-0"
-                        strokeWidth={2.5}
-                        aria-hidden="true"
-                      />
-                      {t("offer.blackFriday.badge")}
-                    </span>
-                  ) : null}
-
-                  {promoActiva ? (
-                    <p
-                      className={`text-xs font-semibold line-through ${
-                        esRecomendado
-                          ? "text-white/70 decoration-white/60"
-                          : "text-[var(--txt3)] decoration-[var(--txt3)]/70"
-                      }`}
-                    >
-                      {formatoMoneda.format(precioBase)}
-                    </p>
-                  ) : null}
-
                   <p className="flex flex-wrap items-baseline justify-center gap-x-1.5">
                     <span className="text-2xl font-bold tracking-tight">
-                      {formatoMoneda.format(precioMostrado)}
+                      {formatoMoneda.format(precioBase)}
                     </span>
                     {id === "monthly" ? (
                       <span
@@ -299,17 +237,6 @@ export default function TarjetaOferta() {
                     {detalle}
                   </p>
 
-                  {promoActiva ? (
-                    <p
-                      className={`mt-1 text-[10px] font-medium leading-snug ${
-                        esRecomendado
-                          ? "text-white/75"
-                          : "text-[var(--txt3)]"
-                      }`}
-                    >
-                      {t("offer.blackFriday.codeHint")}
-                    </p>
-                  ) : null}
                 </div>
 
                 <ul className="flex flex-1 flex-col gap-1 px-2.5 py-2.5">

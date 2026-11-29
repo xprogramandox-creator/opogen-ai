@@ -270,13 +270,6 @@
       "vat": "+ IVA (21%)",
       "totalWithVat": "Total com IVA: {price}",
       "vatIncluded": "IVA incluído",
-      "blackFriday": {
-        "badge": "Black Friday −25%",
-        "codeHint": "Usa o código OPOBLACK25 na página de pagamento",
-        "notice": "Black Friday ativo! Poupa 25% com o código OPOBLACK25 no pagamento.",
-        "teaserBadge": "Black Friday −25%",
-        "teaserNotice": "Black Friday: de 26 a 28 de novembro, poupe 25% com o código OPOBLACK25."
-      },
       "freemium": {
         "badge": "Grátis",
         "name": "Freemium",
