@@ -1,15 +1,25 @@
 import type { Metadata } from "next";
 import { Check, Crown } from "lucide-react";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import TarjetaOferta from "@/components/TarjetaOferta";
 import BotonesPremium from "@/components/BotonesPremium";
 import { obtenerUsuarioSesion } from "@/lib/auth-server";
+import JsonLd from "@/components/JsonLd";
+import { alternativasIdioma } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Hazte Premium",
-  description:
-    "Descubre las ventajas del plan Premium de OpoGen AI: tests ilimitados, Mi Espacio, PDF y estadísticas.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+
+  return {
+    title: "Hazte Premium",
+    description:
+      "Descubre las ventajas del plan Premium de OpoGen AI: tests ilimitados, Mi Espacio, PDF y estadísticas.",
+    alternates: {
+      canonical: `https://opogenai.com/${locale}/premium`,
+      languages: alternativasIdioma("/premium"),
+    },
+  };
+}
 
 export const instant = false;
 
@@ -22,13 +32,57 @@ const ventajas = [
 ];
 
 export default async function PremiumPage() {
-  const [usuario, t] = await Promise.all([
+  const [usuario, t, locale] = await Promise.all([
     obtenerUsuarioSesion(),
     getTranslations("Premium"),
+    getLocale(),
   ]);
+
+  const aplicacion = {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    name: "OpoGen AI",
+    applicationCategory: "EducationalApplication",
+    operatingSystem: "Web",
+    url: `https://opogenai.com/${locale}/premium`,
+    description:
+      "Genera exámenes tipo test personalizados a partir de tus apuntes con inteligencia artificial.",
+    offers: [
+      {
+        "@type": "Offer",
+        name: "Freemium",
+        price: "0.00",
+        priceCurrency: "EUR",
+        availability: "https://schema.org/InStock",
+      },
+      {
+        "@type": "Offer",
+        name: "Premium mensual",
+        price: "10.89",
+        priceCurrency: "EUR",
+        availability: "https://schema.org/InStock",
+      },
+      {
+        "@type": "Offer",
+        name: "Premium semestral",
+        price: "58.08",
+        priceCurrency: "EUR",
+        availability: "https://schema.org/InStock",
+      },
+      {
+        "@type": "Offer",
+        name: "Premium anual",
+        price: "84.00",
+        priceCurrency: "EUR",
+        availability: "https://schema.org/InStock",
+      },
+    ],
+  };
 
   return (
     <main id="contenido" className="min-h-app bg-transparent font-sans">
+      <JsonLd data={aplicacion} />
+
       <section className="mx-auto max-w-3xl px-5 py-12 sm:px-6 sm:py-16">
         <div className="card rounded-3xl p-7 text-center sm:p-10">
           <span className="mb-4 inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--sel)] text-[var(--azul)]">

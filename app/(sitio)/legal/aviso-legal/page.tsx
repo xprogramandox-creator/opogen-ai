@@ -2,13 +2,20 @@ import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import LegalContenido from "@/components/LegalContenido";
+import { alternativasIdioma } from "@/lib/seo";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Legal");
 
+  const locale = await getLocale();
+
   return {
     title: t("aviso.title"),
     description: t("aviso.description"),
+    alternates: {
+      canonical: `https://opogenai.com/${locale}/legal/aviso-legal`,
+      languages: alternativasIdioma("/legal/aviso-legal"),
+    },
   };
 }
 

@@ -15,6 +15,8 @@ import { getTranslations } from "next-intl/server";
 import { obtenerUsuarioSesion } from "@/lib/auth-server";
 import { routing } from "@/i18n/routing";
 import RedirigirSiSesion from "@/components/RedirigirSiSesion";
+import JsonLd from "@/components/JsonLd";
+import { alternativasIdioma } from "@/lib/seo";
 import TarjetaOferta from "@/components/TarjetaOferta";
 import ExamenHero from "@/components/ExamenHero";
 import RegistrarEventoInvitado from "@/components/RegistrarEventoInvitado";
@@ -22,11 +24,23 @@ import TestimoniosDiferidos from "@/components/TestimoniosDiferidos";
 import TarjetaZonaKids from "@/components/TarjetaZonaKids";
 import GuiaRapidaDashboard from "@/components/GuiaRapidaDashboard";
 
-export const metadata: Metadata = {
-  title: "OpoGen AI | Convierte tus apuntes en exámenes",
-  description:
-    "Sube tus apuntes y genera exámenes tipo test personalizados con inteligencia artificial. Ideal para oposiciones, bachillerato, universidad y secundaria.",
-};
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+
+  return {
+    title: "OpoGen AI | Convierte tus apuntes en exámenes",
+    description:
+      "Sube tus apuntes y genera exámenes tipo test personalizados con inteligencia artificial. Ideal para oposiciones, bachillerato, universidad y secundaria.",
+    alternates: {
+      canonical: `https://opogenai.com/${locale}`,
+      languages: alternativasIdioma("/"),
+    },
+  };
+}
 
 export const instant = false;
 
@@ -104,8 +118,18 @@ export default async function LandingPage({
     redirect("/dashboard");
   }
 
+  const organizacion = {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    name: "OpoGen AI",
+    url: "https://opogenai.com",
+    logo: "https://opogenai.com/opogen-logo-nuevo.png",
+  };
+
   return (
     <>
+      <JsonLd data={organizacion} />
+
       <a href="#contenido" className="skip-link">
         {t("skip")}
       </a>
