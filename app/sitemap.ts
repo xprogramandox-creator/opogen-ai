@@ -51,38 +51,38 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const comunidades = COMUNIDADES.flatMap((comunidad) =>
     IDIOMAS_SITIO.map((locale) => ({
-      url: `${BASE}/${locale}/convocatorias/comunidad/${comunidad.slug}`,
+      url: `${BASE}/${locale}/convocatorias/${comunidad.slug}`,
       lastModified: ahora,
       changeFrequency: "weekly" as const,
       priority: 0.7,
       alternates: {
         languages: alternativasIdioma(
-          `/convocatorias/comunidad/${comunidad.slug}`,
+          `/convocatorias/${comunidad.slug}`,
         ),
       },
     })),
   );
 
   const nacional = IDIOMAS_SITIO.map((locale) => ({
-    url: `${BASE}/${locale}/convocatorias/comunidad/${SLUG_NACIONAL}`,
+    url: `${BASE}/${locale}/convocatorias/${SLUG_NACIONAL}`,
     lastModified: ahora,
     changeFrequency: "weekly" as const,
     priority: 0.8,
     alternates: {
       languages: alternativasIdioma(
-        `/convocatorias/comunidad/${SLUG_NACIONAL}`,
+        `/convocatorias/${SLUG_NACIONAL}`,
       ),
     },
   }));
 
   const noticias = convocatorias.flatMap((noticia) =>
     IDIOMAS_SITIO.map((locale) => ({
-      url: `${BASE}/${locale}/convocatorias/${noticia.slug}`,
+      url: `${BASE}/${locale}/convocatorias/noticia/${noticia.slug}`,
       lastModified: new Date(noticia.fechaPublicacion),
       changeFrequency: "monthly" as const,
       priority: 0.7,
       alternates: {
-        languages: alternativasIdioma(`/convocatorias/${noticia.slug}`),
+        languages: alternativasIdioma(`/convocatorias/noticia/${noticia.slug}`),
       },
     })),
   );

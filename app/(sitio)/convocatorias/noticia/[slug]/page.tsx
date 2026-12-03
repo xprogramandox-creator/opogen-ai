@@ -37,8 +37,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: noticia.titulo,
     description: extracto(noticia.cuerpo),
     alternates: {
-      canonical: `https://opogenai.com/${locale}/convocatorias/${noticia.slug}`,
-      languages: alternativasIdioma(`/convocatorias/${noticia.slug}`),
+      canonical: `https://opogenai.com/${locale}/convocatorias/noticia/${noticia.slug}`,
+      languages: alternativasIdioma(`/convocatorias/noticia/${noticia.slug}`),
     },
   };
 }
@@ -73,7 +73,7 @@ export default async function ConvocatoriaDetallePage({ params }: Props) {
         url: "https://opogenai.com/opogen-logo-nuevo.png",
       },
     },
-    mainEntityOfPage: `https://opogenai.com/${locale}/convocatorias/${noticia.slug}`,
+    mainEntityOfPage: `https://opogenai.com/${locale}/convocatorias/noticia/${noticia.slug}`,
   };
 
   return (

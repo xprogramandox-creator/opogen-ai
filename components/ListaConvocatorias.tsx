@@ -92,7 +92,7 @@ export default async function ListaConvocatorias({
             {t("all")}
           </Link>
           <Link
-            href={`/convocatorias/comunidad/${SLUG_NACIONAL}`}
+            href={`/convocatorias/${SLUG_NACIONAL}`}
             className={enlaceClase(SLUG_NACIONAL)}
           >
             {t("national")}
@@ -100,7 +100,7 @@ export default async function ListaConvocatorias({
           {COMUNIDADES.map((comunidad) => (
             <Link
               key={comunidad.slug}
-              href={`/convocatorias/comunidad/${comunidad.slug}`}
+              href={`/convocatorias/${comunidad.slug}`}
               className={enlaceClase(comunidad.slug)}
             >
               {comunidad.nombre}
@@ -140,7 +140,7 @@ export default async function ListaConvocatorias({
 
                 <h2 className="mt-3 text-xl font-bold leading-snug text-[var(--txt)]">
                   <Link
-                    href={`/convocatorias/${noticia.slug}`}
+                    href={`/convocatorias/noticia/${noticia.slug}`}
                     className="rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--azul)]"
                   >
                     {noticia.titulo}
@@ -156,7 +156,7 @@ export default async function ListaConvocatorias({
                     {noticia.fuente ? `${t("source")}: ${noticia.fuente}` : ""}
                   </span>
                   <Link
-                    href={`/convocatorias/${noticia.slug}`}
+                    href={`/convocatorias/noticia/${noticia.slug}`}
                     className="shrink-0 font-bold text-[var(--azul)] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--azul)]"
                   >
                     {t("readMore")} →

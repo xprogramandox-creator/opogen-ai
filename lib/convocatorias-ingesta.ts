@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { extractText } from "unpdf";
 import { guardarBorradorConvocatoria } from "@/lib/convocatorias-db";
 import {
+  esOrganismoEstatal,
   inferirComunidad,
   normalizarComunidad,
 } from "@/lib/convocatorias-comunidades";
@@ -77,10 +78,17 @@ function absoluteUrl(href: string, base: string): string {
 function categoriaDeTexto(texto: string, organismo = ""): string {
   const todo = `${texto} ${organismo}`.toLowerCase();
 
+  if (/correos|sociedad estatal correos/.test(todo)) return "Correos";
+  if (
+    /polic[ií]a nacional|guardia civil|instituciones penitenciarias|seguridad ciudadana|ministerio del interior/.test(
+      todo,
+    )
+  ) {
+    return "Seguridad";
+  }
   if (/justicia|juzgado|fiscal|letrad|tramitaci[oó]n procesal/.test(todo)) {
     return "Justicia";
   }
-  if (/correos/.test(todo)) return "Correos";
   if (
     /sanidad|salud|celador|tcae|enfermer|m[eé]dic|facultativ|matrona|farmac[eé]utic|t[eé]cnico sanitario|servicio (riojano|murciano|andaluz|gallego|valenciano|canario|aragon[eé]s|c[aá]ntabro|manchego)|pinche/.test(
       todo,
@@ -202,14 +210,11 @@ function parsearBOE(xml: string): ItemDetectado[] {
       if (!esConvocatoria) continue;
 
       const categoria = categoriaDeTexto(`${titulo} ${epigrafe}`, organismo);
-      const comunidad =
-        categoria === "Local" || categoria === "Autonómica" || categoria === "Sanidad"
-          ? inferirComunidad(organismo, titulo)
-          : categoria === "Estatal" ||
-              categoria === "Justicia" ||
-              categoria === "Correos"
-            ? "Estatal"
-            : "";
+      const estatal = esOrganismoEstatal(organismo, titulo, epigrafe);
+      const comunidad = estatal
+        ? "Estatal"
+        : inferirComunidad(organismo, titulo) ||
+          (categoria === "Estatal" ? "Estatal" : "");
 
       items.push({
         titulo,
@@ -233,12 +238,34 @@ function parsearBOE(xml: string): ItemDetectado[] {
 }
 
 function parsearBoletinPdf(texto: string, enlacePdf: string): ItemDetectado[] {
-  const limpio = texto.replace(/\r/g, "").replace(/\n{3,}/g, "\n\n");
+  const limpio = texto
+    .replace(/\r/g, "")
+    .replace(/\n{3,}/g, "\n\n")
+    .replace(
+      /PROCESOS DE [AÁ]MBITO DE LA CA\s*\n\s*(?=[A-ZÁÉÍÓÚÑ])/gi,
+      "PROCESOS DE ÁMBITO DE LA CA ",
+    );
   const bloques: Array<{
     bloque: string;
     referencia: string;
-    contexto: string;
+    posicion: number;
   }> = [];
+
+  const encabezados = [...limpio.matchAll(
+    /PROCESOS DE [AÁ]MBITO (?:DE LA CA|NACIONAL|INTERNACIONAL)[^\n]*/gi,
+  )].map((coincidencia) => ({
+    posicion: coincidencia.index ?? 0,
+    texto: coincidencia[0],
+  }));
+
+  function comunidadEnPosicion(posicion: number): string {
+    let ultimo = "";
+    for (const encabezado of encabezados) {
+      if (encabezado.posicion > posicion) break;
+      ultimo = encabezado.texto;
+    }
+    return normalizarComunidad(ultimo);
+  }
   const coincidencias = [...limpio.matchAll(/Referencia:\s*(\d+)/gi)];
   let inicio = 0;
 
@@ -249,7 +276,7 @@ function parsearBoletinPdf(texto: string, enlacePdf: string): ItemDetectado[] {
       bloques.push({
         bloque,
         referencia: coincidencia[1],
-        contexto: limpio.slice(Math.max(0, inicio - 6000), inicio),
+        posicion: inicio,
       });
     }
     inicio = indice + coincidencia[0].length;
@@ -257,7 +284,7 @@ function parsearBoletinPdf(texto: string, enlacePdf: string): ItemDetectado[] {
 
   const items: ItemDetectado[] = [];
 
-  for (const { bloque, referencia, contexto } of bloques) {
+  for (const { bloque, referencia, posicion } of bloques) {
     const lineas = bloque
       .split("\n")
       .map((linea) => linea.trim())
@@ -279,19 +306,12 @@ function parsearBoletinPdf(texto: string, enlacePdf: string): ItemDetectado[] {
 
     const plazas = extraerPlazas(bloque);
     const plazo = extraerPlazo(bloque);
-    const encabezado =
-      contexto.match(/PROCESOS DE [AÁ]MBITO (?:DE LA CA|NACIONAL) ([^\n]+)/gi)?.at(-1) ??
-      "";
-    const esOrganismoNacional =
-      /^(MINISTERIO|CONSEJO GENERAL DEL PODER JUDICIAL|CORTES GENERALES|CONGRESO|SENADO|ADMINISTRACI[OÓ]N GENERAL DEL ESTADO)/i.test(
-        organismo,
-      );
+    const categoria = categoriaDeTexto(`${titulo} ${organismo}`, organismo);
+    const estatal = esOrganismoEstatal(organismo, titulo);
     const comunidad =
-      normalizarComunidad(encabezado) ||
-      (esOrganismoNacional ? "Estatal" : inferirComunidad(organismo, titulo)) ||
-      (categoriaDeTexto(`${titulo} ${organismo}`, organismo) === "Estatal"
-        ? "Estatal"
-        : "");
+      comunidadEnPosicion(posicion) ||
+      (estatal ? "Estatal" : inferirComunidad(organismo, titulo)) ||
+      (categoria === "Estatal" ? "Estatal" : "");
 
     items.push({
       titulo,
@@ -299,7 +319,7 @@ function parsearBoletinPdf(texto: string, enlacePdf: string): ItemDetectado[] {
       plazas,
       plazo,
       enlace: enlacePdf,
-      categoria: categoriaDeTexto(`${titulo} ${organismo}`, organismo),
+      categoria,
       comunidad,
       cuerpo: `${titulo}\n\nOrganismo: ${organismo}${
         plazas ? `\nPlazas: ${plazas}` : ""

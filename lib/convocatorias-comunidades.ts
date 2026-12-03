@@ -16,6 +16,8 @@ export const COMUNIDADES = [
   { slug: "murcia", nombre: "Murcia" },
   { slug: "navarra", nombre: "Navarra" },
   { slug: "pais-vasco", nombre: "País Vasco" },
+  { slug: "ceuta", nombre: "Ceuta" },
+  { slug: "melilla", nombre: "Melilla" },
 ] as const;
 
 export const SLUG_NACIONAL = "nacional";
@@ -58,6 +60,8 @@ const ALIAS_COMUNIDADES: Record<string, string> = {
   "comunidad foral de navarra": "Navarra",
   "pais vasco": "País Vasco",
   euskadi: "País Vasco",
+  ceuta: "Ceuta",
+  melilla: "Melilla",
   estatal: "Estatal",
   nacional: "Estatal",
   estado: "Estatal",
@@ -131,6 +135,8 @@ const PROVINCIAS: Record<string, string> = {
   barakaldo: "País Vasco",
   "san sebastian": "País Vasco",
   vitoria: "País Vasco",
+  ceuta: "Ceuta",
+  melilla: "Melilla",
 };
 
 export function normalizarComunidad(valor: string | null | undefined): string {
@@ -173,12 +179,28 @@ export function slugDeComunidad(nombre: string): string {
     .replace(/^-+|-+$/g, "");
 }
 
-export function esNacional(categoria: string, comunidad: string): boolean {
-  const cat = categoria.toLowerCase();
-  return (
-    normalizarComunidad(comunidad) === "Estatal" ||
-    cat === "estatal" ||
-    cat === "justicia" ||
-    cat === "correos"
+export function esNacional(_categoria: string, comunidad: string): boolean {
+  return normalizarComunidad(comunidad) === "Estatal";
+}
+
+/**
+ * Distingue organismos estatales de los autonómicos/locales. La presencia de
+ * una administración territorial tiene prioridad sobre palabras como
+ * "justicia" o "seguridad".
+ */
+export function esOrganismoEstatal(...textos: Array<string | null | undefined>): boolean {
+  const texto = sinAcentos(textos.filter(Boolean).join(" "));
+  if (!texto) return false;
+
+  if (
+    /(comunidad autonoma|comunidad foral|ciudad autonoma|consejeria|ayuntamiento|diputacion|generalitat|junta de|gobierno de|servicio .* de salud|servicio de salud)/.test(
+      texto,
+    )
+  ) {
+    return false;
+  }
+
+  return /(ministerio|policia nacional|guardia civil|sociedad estatal correos|correos|instituciones penitenciarias|hacienda|seguridad social|consejo general del poder judicial|cortes generales|administracion general del estado|organizacion nacional|organismo autonomo)/.test(
+    texto,
   );
 }

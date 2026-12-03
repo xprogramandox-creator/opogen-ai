@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
+import { obtenerConvocatoriaPublica } from "@/lib/convocatorias-db";
 import { connection } from "next/server";
 import { getLocale, getTranslations } from "next-intl/server";
 import ListaConvocatorias from "@/components/ListaConvocatorias";
@@ -40,7 +41,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     };
   }
 
-  const ruta = `/convocatorias/comunidad/${slug}`;
+  const ruta = `/convocatorias/${slug}`;
   return {
     title: `${comunidad.nombre} | ${t("title")}`,
     description: comunidad.nacional
@@ -61,7 +62,11 @@ export default async function ConvocatoriasComunidadPage({ params }: Props) {
     getTranslations("Convocatorias"),
   ]);
   const comunidad = datosComunidad(slug);
-  if (!comunidad) notFound();
+  if (!comunidad) {
+    const noticia = obtenerConvocatoriaPublica(slug);
+    if (noticia) redirect(`/convocatorias/noticia/${noticia.slug}`);
+    notFound();
+  }
 
   const noticias = await Promise.resolve(listarConvocatoriasPublicas());
 
