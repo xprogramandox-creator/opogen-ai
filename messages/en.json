@@ -1150,6 +1150,11 @@
     "back": "Back to announcements",
     "published": "Published",
     "source": "Source",
-    "notFound": "Announcement not found"
+    "notFound": "Announcement not found",
+    "all": "All",
+    "national": "National / State",
+    "filter": "Filter by region",
+    "communitySubtitle": "Announcements and news from {comunidad}.",
+    "nationalSubtitle": "National or state-level exams and announcements."
   }
 }

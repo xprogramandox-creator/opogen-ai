@@ -1,6 +1,10 @@
 import { createHash } from "node:crypto";
 import { extractText } from "unpdf";
 import { guardarBorradorConvocatoria } from "@/lib/convocatorias-db";
+import {
+  inferirComunidad,
+  normalizarComunidad,
+} from "@/lib/convocatorias-comunidades";
 
 const UA =
   "Mozilla/5.0 (compatible; OpoGenBot/1.0; +https://opogenai.com)";
@@ -96,37 +100,6 @@ function categoriaDeTexto(texto: string, organismo = ""): string {
     return "Autonómica";
   }
   return "Estatal";
-}
-
-function comunidadDeTexto(texto: string): string {
-  const limpio = texto.replace(/\s+/g, " ").trim();
-  const servicios: Array<[RegExp, string]> = [
-    [/SESCAM|CASTILLA-LA MANCHA|MANCHEG/i, "Castilla-La Mancha"],
-    [/MURCIANO|MURCIA/i, "Región de Murcia"],
-    [/RIOJANO|LA RIOJA/i, "La Rioja"],
-    [/ANDALUZ|ANDALUC[IÍ]A/i, "Andalucía"],
-    [/GALLEGO|GALICIA/i, "Galicia"],
-    [/VALENCIANO|COMUNITAT VALENCIANA/i, "Comunidad Valenciana"],
-    [/CANARIO|CANARIAS/i, "Canarias"],
-    [/ARAGON[EÉ]S|ARAG[OÓ]N/i, "Aragón"],
-    [/C[AÁ]NTABRO|CANTABRIA/i, "Cantabria"],
-  ];
-  const servicio = servicios.find(([patron]) => patron.test(limpio));
-  if (servicio) return servicio[1];
-  const patrones = [
-    /(?:COMUNIDAD AUT[ÓO]NOMA DE|COMUNIDAD FORAL DE|CIUDAD AUT[ÓO]NOMA DE|PRINCIPADO DE|GOBIERNO DE|JUNTA DE|GENERALITAT DE|REGI[ÓO]N DE)\s+([A-ZÁÉÍÓÚÑ][A-ZÁÉÍÓÚÑ\s-]{2,})/i,
-    /(?:CONSEJER[ÍI]A DE|SERVICIO (?:DE SALUD )?DE)\s+([A-ZÁÉÍÓÚÑ][A-ZÁÉÍÓÚÑ\s-]{2,})/i,
-  ];
-  for (const patron of patrones) {
-    const match = limpio.match(patron);
-    if (match?.[1]) {
-      return match[1]
-        .replace(/\s+(Y|E|DE|DEL|LA|EL)\s+.*$/i, "")
-        .trim()
-        .replace(/\b\w/g, (letra) => letra.toUpperCase());
-    }
-  }
-  return "";
 }
 
 function extraerPlazas(texto: string): string {
@@ -228,14 +201,24 @@ function parsearBOE(xml: string): ItemDetectado[] {
 
       if (!esConvocatoria) continue;
 
+      const categoria = categoriaDeTexto(`${titulo} ${epigrafe}`, organismo);
+      const comunidad =
+        categoria === "Local" || categoria === "Autonómica" || categoria === "Sanidad"
+          ? inferirComunidad(organismo, titulo)
+          : categoria === "Estatal" ||
+              categoria === "Justicia" ||
+              categoria === "Correos"
+            ? "Estatal"
+            : "";
+
       items.push({
         titulo,
         organismo,
         plazas: extraerPlazas(titulo),
         plazo: extraerPlazo(titulo),
         enlace: url,
-        categoria: categoriaDeTexto(`${titulo} ${epigrafe}`, organismo),
-        comunidad: comunidadDeTexto(organismo),
+        categoria,
+        comunidad,
         cuerpo: `${titulo}\n\nOrganismo: ${organismo}${
           epigrafe ? `\nSección: ${epigrafe}` : ""
         }\nFuente: Boletín Oficial del Estado (BOE)\nEnlace: ${url}`,
@@ -251,7 +234,11 @@ function parsearBOE(xml: string): ItemDetectado[] {
 
 function parsearBoletinPdf(texto: string, enlacePdf: string): ItemDetectado[] {
   const limpio = texto.replace(/\r/g, "").replace(/\n{3,}/g, "\n\n");
-  const bloques: { bloque: string; referencia: string }[] = [];
+  const bloques: Array<{
+    bloque: string;
+    referencia: string;
+    contexto: string;
+  }> = [];
   const coincidencias = [...limpio.matchAll(/Referencia:\s*(\d+)/gi)];
   let inicio = 0;
 
@@ -259,14 +246,18 @@ function parsearBoletinPdf(texto: string, enlacePdf: string): ItemDetectado[] {
     const indice = coincidencia.index ?? 0;
     const bloque = limpio.slice(inicio, indice).trim();
     if (bloque.length > 40) {
-      bloques.push({ bloque, referencia: coincidencia[1] });
+      bloques.push({
+        bloque,
+        referencia: coincidencia[1],
+        contexto: limpio.slice(Math.max(0, inicio - 6000), inicio),
+      });
     }
     inicio = indice + coincidencia[0].length;
   }
 
   const items: ItemDetectado[] = [];
 
-  for (const { bloque, referencia } of bloques) {
+  for (const { bloque, referencia, contexto } of bloques) {
     const lineas = bloque
       .split("\n")
       .map((linea) => linea.trim())
@@ -288,11 +279,19 @@ function parsearBoletinPdf(texto: string, enlacePdf: string): ItemDetectado[] {
 
     const plazas = extraerPlazas(bloque);
     const plazo = extraerPlazo(bloque);
-    const encabezado = bloque.match(
-      /PROCESOS DE [AÁ]MBITO (?:DE LA CA|NACIONAL) ([^\n]+)/i,
-    )?.[1];
+    const encabezado =
+      contexto.match(/PROCESOS DE [AÁ]MBITO (?:DE LA CA|NACIONAL) ([^\n]+)/gi)?.at(-1) ??
+      "";
+    const esOrganismoNacional =
+      /^(MINISTERIO|CONSEJO GENERAL DEL PODER JUDICIAL|CORTES GENERALES|CONGRESO|SENADO|ADMINISTRACI[OÓ]N GENERAL DEL ESTADO)/i.test(
+        organismo,
+      );
     const comunidad =
-      comunidadDeTexto(organismo) || (encabezado ? comunidadDeTexto(encabezado) : "");
+      normalizarComunidad(encabezado) ||
+      (esOrganismoNacional ? "Estatal" : inferirComunidad(organismo, titulo)) ||
+      (categoriaDeTexto(`${titulo} ${organismo}`, organismo) === "Estatal"
+        ? "Estatal"
+        : "");
 
     items.push({
       titulo,
@@ -387,7 +386,7 @@ function scrapearSESCAM(html: string): ItemDetectado[] {
       plazo: "",
       enlace: absoluta,
       categoria: categoriaDeTexto(titulo, "SESCAM sanidad"),
-      comunidad: "Castilla-La Mancha",
+      comunidad: normalizarComunidad("Castilla-La Mancha"),
       cuerpo: `${titulo}\n\nOrganismo: SESCAM\nComunidad: Castilla-La Mancha\n\nFuente: Portal de empleo del SESCAM\nEnlace: ${absoluta}`,
       fuente: "SESCAM",
       origen: "sescam",
@@ -424,7 +423,7 @@ function scrapearSMS(html: string): ItemDetectado[] {
       plazo: "",
       enlace: absoluta,
       categoria: "Sanidad",
-      comunidad: "Región de Murcia",
+      comunidad: normalizarComunidad("Murcia"),
       cuerpo: `${texto}\n\nOrganismo: Servicio Murciano de Salud\nComunidad: Región de Murcia\n\nFuente: Portal de oposiciones del SMS\nEnlace: ${absoluta}`,
       fuente: "SMS",
       origen: "sms",

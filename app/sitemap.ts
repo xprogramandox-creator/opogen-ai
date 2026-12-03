@@ -1,6 +1,10 @@
 import type { MetadataRoute } from "next";
 import { connection } from "next/server";
 import { alternativasIdioma, IDIOMAS_SITIO } from "@/lib/seo";
+import {
+  COMUNIDADES,
+  SLUG_NACIONAL,
+} from "@/lib/convocatorias-comunidades";
 import { listarConvocatoriasPublicas } from "@/lib/convocatorias-db";
 
 const BASE = "https://opogenai.com";
@@ -45,6 +49,32 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     })),
   );
 
+  const comunidades = COMUNIDADES.flatMap((comunidad) =>
+    IDIOMAS_SITIO.map((locale) => ({
+      url: `${BASE}/${locale}/convocatorias/comunidad/${comunidad.slug}`,
+      lastModified: ahora,
+      changeFrequency: "weekly" as const,
+      priority: 0.7,
+      alternates: {
+        languages: alternativasIdioma(
+          `/convocatorias/comunidad/${comunidad.slug}`,
+        ),
+      },
+    })),
+  );
+
+  const nacional = IDIOMAS_SITIO.map((locale) => ({
+    url: `${BASE}/${locale}/convocatorias/comunidad/${SLUG_NACIONAL}`,
+    lastModified: ahora,
+    changeFrequency: "weekly" as const,
+    priority: 0.8,
+    alternates: {
+      languages: alternativasIdioma(
+        `/convocatorias/comunidad/${SLUG_NACIONAL}`,
+      ),
+    },
+  }));
+
   const noticias = convocatorias.flatMap((noticia) =>
     IDIOMAS_SITIO.map((locale) => ({
       url: `${BASE}/${locale}/convocatorias/${noticia.slug}`,
@@ -57,5 +87,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     })),
   );
 
-  return [...paginas, ...noticias];
+  return [...paginas, ...comunidades, ...nacional, ...noticias];
 }

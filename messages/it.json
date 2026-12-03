@@ -1150,6 +1150,11 @@
     "back": "Torna ai bandi",
     "published": "Pubblicato",
     "source": "Fonte",
-    "notFound": "Bando non trovato"
+    "notFound": "Bando non trovato",
+    "all": "Tutte",
+    "national": "Nazionale / Statale",
+    "filter": "Filtra per regione",
+    "communitySubtitle": "Bandi e notizie da {comunidad}.",
+    "nationalSubtitle": "Concorsi e bandi a livello nazionale."
   }
 }

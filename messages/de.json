@@ -1150,6 +1150,11 @@
     "back": "Zurück zu den Ankündigungen",
     "published": "Veröffentlicht",
     "source": "Quelle",
-    "notFound": "Ankündigung nicht gefunden"
+    "notFound": "Ankündigung nicht gefunden",
+    "all": "Alle",
+    "national": "National / Staatlich",
+    "filter": "Nach Region filtern",
+    "communitySubtitle": "Ankündigungen und Neuigkeiten aus {comunidad}.",
+    "nationalSubtitle": "Prüfungen und Ankündigungen auf nationaler Ebene."
   }
 }

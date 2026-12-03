@@ -1150,6 +1150,11 @@
     "back": "Voltar aos concursos",
     "published": "Publicado",
     "source": "Fonte",
-    "notFound": "Concurso não encontrado"
+    "notFound": "Concurso não encontrado",
+    "all": "Todas",
+    "national": "Nacional / Estatal",
+    "filter": "Filtrar por região",
+    "communitySubtitle": "Concursos e notícias de {comunidad}.",
+    "nationalSubtitle": "Concursos e avisos de âmbito nacional."
   }
 }
