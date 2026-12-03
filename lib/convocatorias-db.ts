@@ -30,6 +30,13 @@ export type Convocatoria = {
   cuerpo: string;
   fuente: string;
   categoria: string;
+  comunidad: string;
+  organismo: string;
+  plazas: string;
+  plazo: string;
+  enlace: string;
+  origen: string;
+  externaId: string;
   duracionDias: number;
   estado: EstadoConvocatoria;
   fechaCaducidad: string;
@@ -43,6 +50,13 @@ type FilaConvocatoria = {
   cuerpo: string;
   fuente: string;
   categoria: string;
+  comunidad: string | null;
+  organismo: string | null;
+  plazas: string | null;
+  plazo: string | null;
+  enlace: string | null;
+  origen: string | null;
+  externa_id: string | null;
   duracion_dias: number;
   estado: string;
   fecha_caducidad: string;
@@ -53,6 +67,13 @@ type EntradaConvocatoria = {
   cuerpo: string;
   fuente: string;
   categoria: string;
+  comunidad?: string;
+  organismo?: string;
+  plazas?: string;
+  plazo?: string;
+  enlace?: string;
+  origen?: string;
+  externaId?: string;
   duracionDias: number;
   estado?: EstadoConvocatoria;
   /** Solo para importaciones o pruebas; la API pública usa la fecha actual. */
@@ -77,6 +98,13 @@ function abrirDb(): DatabaseSync {
         cuerpo TEXT NOT NULL,
         fuente TEXT NOT NULL DEFAULT '',
         categoria TEXT NOT NULL DEFAULT '',
+        comunidad TEXT NOT NULL DEFAULT '',
+        organismo TEXT NOT NULL DEFAULT '',
+        plazas TEXT NOT NULL DEFAULT '',
+        plazo TEXT NOT NULL DEFAULT '',
+        enlace TEXT NOT NULL DEFAULT '',
+        origen TEXT NOT NULL DEFAULT '',
+        externa_id TEXT,
         duracion_dias INTEGER NOT NULL CHECK (duracion_dias > 0),
         estado TEXT NOT NULL DEFAULT 'publicada'
           CHECK (estado IN ('pendiente', 'publicada', 'archivada')),
@@ -86,6 +114,32 @@ function abrirDb(): DatabaseSync {
       CREATE INDEX IF NOT EXISTS idx_convocatorias_publicas
         ON convocatorias (estado, fecha_caducidad DESC);
     `);
+
+    // Migración para bases creadas antes de añadir los campos de ingesta.
+    const columnas = new Set(
+      (db.prepare("PRAGMA table_info(convocatorias)").all() as { name: string }[])
+        .map((columna) => columna.name),
+    );
+    const nuevas: Array<[string, string]> = [
+      ["comunidad", "TEXT NOT NULL DEFAULT ''"],
+      ["organismo", "TEXT NOT NULL DEFAULT ''"],
+      ["plazas", "TEXT NOT NULL DEFAULT ''"],
+      ["plazo", "TEXT NOT NULL DEFAULT ''"],
+      ["enlace", "TEXT NOT NULL DEFAULT ''"],
+      ["origen", "TEXT NOT NULL DEFAULT ''"],
+      ["externa_id", "TEXT"],
+    ];
+    for (const [nombre, tipo] of nuevas) {
+      if (!columnas.has(nombre)) {
+        db.exec(`ALTER TABLE convocatorias ADD COLUMN ${nombre} ${tipo}`);
+      }
+    }
+    db.exec(`
+      CREATE UNIQUE INDEX IF NOT EXISTS idx_convocatorias_externa
+        ON convocatorias (origen, externa_id)
+        WHERE externa_id IS NOT NULL;
+    `);
+
     globalDb.__opogenConvocatoriasDb = db;
   }
 
@@ -101,6 +155,13 @@ function mapear(fila: FilaConvocatoria): Convocatoria {
     cuerpo: fila.cuerpo,
     fuente: fila.fuente,
     categoria: fila.categoria,
+    comunidad: fila.comunidad ?? "",
+    organismo: fila.organismo ?? "",
+    plazas: fila.plazas ?? "",
+    plazo: fila.plazo ?? "",
+    enlace: fila.enlace ?? "",
+    origen: fila.origen ?? "",
+    externaId: fila.externa_id ?? "",
     duracionDias: fila.duracion_dias,
     estado: fila.estado as EstadoConvocatoria,
     fechaCaducidad: fila.fecha_caducidad,
@@ -202,6 +263,17 @@ export function crearConvocatoria(
     typeof entrada.fuente === "string" ? entrada.fuente.trim() : "";
   const categoria =
     typeof entrada.categoria === "string" ? entrada.categoria.trim() : "";
+  const comunidad =
+    typeof entrada.comunidad === "string" ? entrada.comunidad.trim() : "";
+  const organismo =
+    typeof entrada.organismo === "string" ? entrada.organismo.trim() : "";
+  const plazas =
+    typeof entrada.plazas === "string" ? entrada.plazas.trim() : "";
+  const plazo = typeof entrada.plazo === "string" ? entrada.plazo.trim() : "";
+  const enlace = typeof entrada.enlace === "string" ? entrada.enlace.trim() : "";
+  const origen = typeof entrada.origen === "string" ? entrada.origen.trim() : "";
+  const externaId =
+    typeof entrada.externaId === "string" ? entrada.externaId.trim() : "";
   const duracionDias = Number(entrada.duracionDias);
 
   if (!Number.isInteger(duracionDias) || duracionDias < 1 || duracionDias > 3650) {
@@ -229,8 +301,9 @@ export function crearConvocatoria(
     .prepare(
       `INSERT INTO convocatorias
        (titulo, slug, fecha_publicacion, cuerpo, fuente, categoria,
+        comunidad, organismo, plazas, plazo, enlace, origen, externa_id,
         duracion_dias, estado, fecha_caducidad, creada_en)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     )
     .run(
       titulo,
@@ -239,6 +312,13 @@ export function crearConvocatoria(
       cuerpo,
       fuente,
       categoria,
+      comunidad,
+      organismo,
+      plazas,
+      plazo,
+      enlace,
+      origen,
+      externaId || null,
       duracionDias,
       estado,
       fechaCaducidad.toISOString(),
@@ -275,4 +355,21 @@ export function eliminarConvocatoria(id: number): boolean {
     .run(id);
 
   return Number(resultado.changes) > 0;
+}
+
+/**
+ * Guarda una convocatoria detectada por el cron como borrador pendiente.
+ * La clave (origen, externaId) evita duplicados entre ejecuciones diarias.
+ */
+export function guardarBorradorConvocatoria(
+  entrada: EntradaConvocatoria & { externaId: string },
+): boolean {
+  const existente = abrirDb()
+    .prepare("SELECT 1 FROM convocatorias WHERE origen = ? AND externa_id = ?")
+    .get(entrada.origen ?? "", entrada.externaId);
+
+  if (existente) return false;
+
+  crearConvocatoria({ ...entrada, estado: "pendiente" });
+  return true;
 }

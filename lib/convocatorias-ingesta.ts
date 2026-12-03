@@ -1,0 +1,553 @@
+import { createHash } from "node:crypto";
+import { extractText } from "unpdf";
+import { guardarBorradorConvocatoria } from "@/lib/convocatorias-db";
+
+const UA =
+  "Mozilla/5.0 (compatible; OpoGenBot/1.0; +https://opogenai.com)";
+
+const BASE_SESCAM =
+  "https://sanidad.castillalamancha.es/profesionales/atencion-al-profesional/bolsas-constituidas/otras-convocatorias";
+const BASE_SMS = "https://sms.carm.es/oposicionsms";
+const BASE_CORREOS = "https://empleo.correos.com/";
+const BASE_PAG =
+  "https://administracion.gob.es/pag_Home/empleoBecas/boletines.html";
+
+const DURACION_BORRADOR_DIAS = Number(
+  process.env.CONVOCATORIAS_DURACION_DIAS || 30,
+);
+
+export type ItemDetectado = {
+  titulo: string;
+  organismo: string;
+  plazas: string;
+  plazo: string;
+  enlace: string;
+  categoria: string;
+  comunidad: string;
+  cuerpo: string;
+  fuente: string;
+  origen: string;
+  externaId: string;
+};
+
+export type ResultadoFuente = {
+  fuente: string;
+  estado: "ok" | "sin_novedades" | "bloqueado" | "error";
+  detectadas: number;
+  importadas: number;
+  avisos: string[];
+};
+
+export type ResumenIngesta = {
+  ejecutadaEn: string;
+  resultados: ResultadoFuente[];
+};
+
+function limpiarHtml(valor: string): string {
+  return valor
+    .replace(/<script[\s\S]*?<\/script>/gi, " ")
+    .replace(/<style[\s\S]*?<\/style>/gi, " ")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&nbsp;/gi, " ")
+    .replace(/&amp;/gi, "&")
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&lt;/gi, "<")
+    .replace(/&gt;/gi, ">")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function normalizarTitulo(valor: string): string {
+  return valor.replace(/\s+/g, " ").replace(/^convocatoria[.:\s-]*/i, "").trim();
+}
+
+function absoluteUrl(href: string, base: string): string {
+  try {
+    return new URL(href, base).toString();
+  } catch {
+    return base;
+  }
+}
+
+function categoriaDeTexto(texto: string, organismo = ""): string {
+  const todo = `${texto} ${organismo}`.toLowerCase();
+
+  if (/justicia|juzgado|fiscal|letrad|tramitaci[oó]n procesal/.test(todo)) {
+    return "Justicia";
+  }
+  if (/correos/.test(todo)) return "Correos";
+  if (
+    /sanidad|salud|celador|tcae|enfermer|m[eé]dic|facultativ|matrona|farmac[eé]utic|t[eé]cnico sanitario|servicio (riojano|murciano|andaluz|gallego|valenciano|canario|aragon[eé]s|c[aá]ntabro|manchego)|pinche/.test(
+      todo,
+    )
+  ) {
+    return "Sanidad";
+  }
+  if (/mantenimiento|limpieza|limpiador|jardin/.test(todo)) return "Local";
+  if (/ayuntamiento|diputaci[oó]n|municip|administraci[oó]n local/.test(todo)) {
+    return "Local";
+  }
+  if (
+    /comunidad aut[oó]noma|comunidad foral|ciudad aut[oó]noma|principado|junta de|generalitat|gobierno de|consejer[ií]a|servicio de salud/.test(
+      todo,
+    )
+  ) {
+    return "Autonómica";
+  }
+  return "Estatal";
+}
+
+function comunidadDeTexto(texto: string): string {
+  const limpio = texto.replace(/\s+/g, " ").trim();
+  const servicios: Array<[RegExp, string]> = [
+    [/SESCAM|CASTILLA-LA MANCHA|MANCHEG/i, "Castilla-La Mancha"],
+    [/MURCIANO|MURCIA/i, "Región de Murcia"],
+    [/RIOJANO|LA RIOJA/i, "La Rioja"],
+    [/ANDALUZ|ANDALUC[IÍ]A/i, "Andalucía"],
+    [/GALLEGO|GALICIA/i, "Galicia"],
+    [/VALENCIANO|COMUNITAT VALENCIANA/i, "Comunidad Valenciana"],
+    [/CANARIO|CANARIAS/i, "Canarias"],
+    [/ARAGON[EÉ]S|ARAG[OÓ]N/i, "Aragón"],
+    [/C[AÁ]NTABRO|CANTABRIA/i, "Cantabria"],
+  ];
+  const servicio = servicios.find(([patron]) => patron.test(limpio));
+  if (servicio) return servicio[1];
+  const patrones = [
+    /(?:COMUNIDAD AUT[ÓO]NOMA DE|COMUNIDAD FORAL DE|CIUDAD AUT[ÓO]NOMA DE|PRINCIPADO DE|GOBIERNO DE|JUNTA DE|GENERALITAT DE|REGI[ÓO]N DE)\s+([A-ZÁÉÍÓÚÑ][A-ZÁÉÍÓÚÑ\s-]{2,})/i,
+    /(?:CONSEJER[ÍI]A DE|SERVICIO (?:DE SALUD )?DE)\s+([A-ZÁÉÍÓÚÑ][A-ZÁÉÍÓÚÑ\s-]{2,})/i,
+  ];
+  for (const patron of patrones) {
+    const match = limpio.match(patron);
+    if (match?.[1]) {
+      return match[1]
+        .replace(/\s+(Y|E|DE|DEL|LA|EL)\s+.*$/i, "")
+        .trim()
+        .replace(/\b\w/g, (letra) => letra.toUpperCase());
+    }
+  }
+  return "";
+}
+
+function extraerPlazas(texto: string): string {
+  const match = texto.match(
+    /plazas?\s*[:=]?\s*(?:convocadas\s*[:=]?\s*)?([0-9][0-9.]*)/i,
+  );
+  return match?.[1] ?? "";
+}
+
+function extraerPlazo(texto: string): string {
+  const match =
+    texto.match(/fin del plazo[^:]*:\s*([0-9]{1,2}\/[0-9]{1,2}\/[0-9]{2,4})/i) ||
+    texto.match(/plazo de presentaci[oó]n[^:]*:\s*([^\n]{3,80})/i);
+  return match?.[1]?.trim() ?? "";
+}
+
+async function fetchTexto(url: string): Promise<string> {
+  const controller = new AbortController();
+  const temporizador = setTimeout(() => controller.abort(), 25_000);
+
+  try {
+    const respuesta = await fetch(url, {
+      headers: { "User-Agent": UA, Accept: "text/html,application/xml" },
+      signal: controller.signal,
+      cache: "no-store",
+    });
+
+    if (!respuesta.ok) {
+      throw new Error(`HTTP ${respuesta.status} en ${url}`);
+    }
+
+    return await respuesta.text();
+  } finally {
+    clearTimeout(temporizador);
+  }
+}
+
+function fechasBoletines(cantidad = 5): string[] {
+  const fechas: string[] = [];
+  const hoy = new Date();
+
+  for (let indice = 0; indice < cantidad; indice += 1) {
+    const fecha = new Date(hoy.getTime() - indice * 86_400_000);
+    const dia = fecha.getUTCDay();
+
+    if (dia === 0 || dia === 6) continue;
+
+    const y = fecha.getUTCFullYear();
+    const m = String(fecha.getUTCMonth() + 1).padStart(2, "0");
+    const d = String(fecha.getUTCDate()).padStart(2, "0");
+    fechas.push(`${y}${m}${d}`);
+  }
+
+  return fechas;
+}
+
+function parsearBOE(xml: string): ItemDetectado[] {
+  const seccion = xml.match(
+    /<seccion\s+codigo="2B"[^>]*>([\s\S]*?)<\/seccion>/i,
+  )?.[1];
+
+  if (!seccion) return [];
+
+  const items: ItemDetectado[] = [];
+  const departamentos = seccion.matchAll(
+    /<departamento\s+([^>]*)>([\s\S]*?)<\/departamento>/gi,
+  );
+
+  for (const departamento of departamentos) {
+    const atributos = departamento[1];
+    const contenido = departamento[2];
+    const organismo =
+      atributos.match(/nombre="([^"]+)"/i)?.[1] ?? "Administración General del Estado";
+    const epigrafe =
+      contenido.match(/<epigrafe\s+nombre="([^"]+)"/i)?.[1] ?? "";
+
+    for (const item of contenido.matchAll(/<item>([\s\S]*?)<\/item>/gi)) {
+      const bloque = item[1];
+      const titulo = limpiarHtml(
+        bloque.match(/<titulo>([\s\S]*?)<\/titulo>/i)?.[1] ?? "",
+      );
+      const identificador =
+        limpiarHtml(
+          bloque.match(/<identificador>([\s\S]*?)<\/identificador>/i)?.[1] ?? "",
+        ) || "";
+      const url =
+        limpiarHtml(bloque.match(/<url_html>([\s\S]*?)<\/url_html>/i)?.[1] ?? "") ||
+        `https://www.boe.es/diario_boe/txt.php?id=${identificador}`;
+
+      if (!titulo || !identificador) continue;
+
+      const esConvocatoria =
+        /convoc|proceso selectivo|oposici|selecci[oó]n|concurso|plazas?/i.test(
+          `${titulo} ${epigrafe}`,
+        ) &&
+        !/relaci[oó]n de aspirantes|resultado|nombramiento|adjudicaci[oó]n|correcci[oó]n|formalizaci[oó]n|declaraci[oó]n de desierto/i.test(
+          titulo,
+        );
+
+      if (!esConvocatoria) continue;
+
+      items.push({
+        titulo,
+        organismo,
+        plazas: extraerPlazas(titulo),
+        plazo: extraerPlazo(titulo),
+        enlace: url,
+        categoria: categoriaDeTexto(`${titulo} ${epigrafe}`, organismo),
+        comunidad: comunidadDeTexto(organismo),
+        cuerpo: `${titulo}\n\nOrganismo: ${organismo}${
+          epigrafe ? `\nSección: ${epigrafe}` : ""
+        }\nFuente: Boletín Oficial del Estado (BOE)\nEnlace: ${url}`,
+        fuente: "BOE",
+        origen: "boe",
+        externaId: `boe-${identificador}`,
+      });
+    }
+  }
+
+  return items;
+}
+
+function parsearBoletinPdf(texto: string, enlacePdf: string): ItemDetectado[] {
+  const limpio = texto.replace(/\r/g, "").replace(/\n{3,}/g, "\n\n");
+  const bloques: { bloque: string; referencia: string }[] = [];
+  const coincidencias = [...limpio.matchAll(/Referencia:\s*(\d+)/gi)];
+  let inicio = 0;
+
+  for (const coincidencia of coincidencias) {
+    const indice = coincidencia.index ?? 0;
+    const bloque = limpio.slice(inicio, indice).trim();
+    if (bloque.length > 40) {
+      bloques.push({ bloque, referencia: coincidencia[1] });
+    }
+    inicio = indice + coincidencia[0].length;
+  }
+
+  const items: ItemDetectado[] = [];
+
+  for (const { bloque, referencia } of bloques) {
+    const lineas = bloque
+      .split("\n")
+      .map((linea) => linea.trim())
+      .filter(Boolean);
+
+    const indiceVia = lineas.findIndex((linea) => /^v[ií]a:/i.test(linea));
+    const antesDeVia = (indiceVia >= 0 ? lineas.slice(0, indiceVia) : lineas).slice(-6);
+    const organismo =
+      antesDeVia.find((linea) =>
+        /^(MINISTERIO|CONSEJER[IÍ]A|CONSELL|DEPARTAMENTO|AYUNTAMIENTO|DIPUTACI[OÓ]N|UNIVERSIDAD|COMUNIDAD|SERVICIO|GERENCIA|AGENCIA|ENTIDAD|CORTES|PARLAMENTO)/i.test(
+          linea,
+        ),
+      ) ?? antesDeVia[0] ?? "";
+    const cuerpo = antesDeVia.at(-1) ?? organismo;
+    const titulo = normalizarTitulo(
+      `${cuerpo}${organismo && organismo !== cuerpo ? ` - ${organismo}` : ""}`,
+    );
+    if (!titulo || !referencia) continue;
+
+    const plazas = extraerPlazas(bloque);
+    const plazo = extraerPlazo(bloque);
+    const encabezado = bloque.match(
+      /PROCESOS DE [AÁ]MBITO (?:DE LA CA|NACIONAL) ([^\n]+)/i,
+    )?.[1];
+    const comunidad =
+      comunidadDeTexto(organismo) || (encabezado ? comunidadDeTexto(encabezado) : "");
+
+    items.push({
+      titulo,
+      organismo,
+      plazas,
+      plazo,
+      enlace: enlacePdf,
+      categoria: categoriaDeTexto(`${titulo} ${organismo}`, organismo),
+      comunidad,
+      cuerpo: `${titulo}\n\nOrganismo: ${organismo}${
+        plazas ? `\nPlazas: ${plazas}` : ""
+      }${plazo ? `\nPlazo de presentación: ${plazo}` : ""}\n\nFuente: Boletín semanal de empleo público (administracion.gob.es)\nEnlace al boletín: ${enlacePdf}`,
+      fuente: "Boletín semanal de empleo público",
+      origen: "pag",
+      externaId: `pag-${referencia}`,
+    });
+  }
+
+  return items;
+}
+
+async function scrapearBOE(): Promise<ItemDetectado[]> {
+  const detectadas: ItemDetectado[] = [];
+  const vistos = new Set<string>();
+
+  for (const fecha of fechasBoletines()) {
+    try {
+      const xml = await fetchTexto(
+        `https://www.boe.es/datosabiertos/api/boe/sumario/${fecha}`,
+      );
+      for (const item of parsearBOE(xml)) {
+        if (!vistos.has(item.externaId)) {
+          vistos.add(item.externaId);
+          detectadas.push(item);
+        }
+      }
+    } catch {
+      // Los fines de semana o días sin sumario no deben romper la ingesta.
+    }
+  }
+
+  return detectadas;
+}
+
+async function scrapearBoletinPAG(): Promise<ItemDetectado[]> {
+  const html = await fetchTexto(BASE_PAG);
+  const href = html.match(
+    /href="([^"]*Boletin_Convocatorias_Empleo_[^"]+\.pdf)"/i,
+  )?.[1];
+
+  if (!href) throw new Error("No se encontró el PDF del boletín semanal.");
+
+  const enlacePdf = absoluteUrl(href, "https://administracion.gob.es");
+  const respuesta = await fetch(enlacePdf, {
+    headers: { "User-Agent": UA },
+    cache: "no-store",
+  });
+
+  if (!respuesta.ok) {
+    throw new Error(`HTTP ${respuesta.status} al descargar el boletín.`);
+  }
+
+  const bytes = new Uint8Array(await respuesta.arrayBuffer());
+  const { text } = await extractText(bytes, { mergePages: true });
+
+  return parsearBoletinPdf(text, enlacePdf);
+}
+
+function scrapearSESCAM(html: string): ItemDetectado[] {
+  const items: ItemDetectado[] = [];
+  const vistos = new Set<string>();
+  const enlaces = html.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi);
+
+  for (const enlace of enlaces) {
+    const href = enlace[1];
+    const texto = limpiarHtml(enlace[2]);
+    if (!/\/content\/convocatoria|convocatoria/i.test(href)) continue;
+    if (!/convocatoria/i.test(texto) && !/celador|tcae|enfermer|m[eé]dic|facultativ|sanitari/i.test(texto)) {
+      continue;
+    }
+
+    const absoluta = absoluteUrl(href, "https://sanidad.castillalamancha.es");
+    if (vistos.has(absoluta)) continue;
+    vistos.add(absoluta);
+    const titulo = normalizarTitulo(texto) || "Convocatoria SESCAM";
+    if (/^otras convocatorias/i.test(titulo)) continue;
+
+    items.push({
+      titulo,
+      organismo: "SESCAM",
+      plazas: extraerPlazas(texto),
+      plazo: "",
+      enlace: absoluta,
+      categoria: categoriaDeTexto(titulo, "SESCAM sanidad"),
+      comunidad: "Castilla-La Mancha",
+      cuerpo: `${titulo}\n\nOrganismo: SESCAM\nComunidad: Castilla-La Mancha\n\nFuente: Portal de empleo del SESCAM\nEnlace: ${absoluta}`,
+      fuente: "SESCAM",
+      origen: "sescam",
+      externaId: `sescam-${createHash("sha1").update(absoluta).digest("hex").slice(0, 16)}`,
+    });
+  }
+
+  return items;
+}
+
+function scrapearSMS(html: string): ItemDetectado[] {
+  if (/radware|validate\.perfdrive|SSJSInternal/i.test(html)) {
+    return [];
+  }
+
+  const items: ItemDetectado[] = [];
+  const vistos = new Set<string>();
+  const enlaces = html.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi);
+
+  for (const enlace of enlaces) {
+    const href = enlace[1];
+    const texto = limpiarHtml(enlace[2]);
+    if (!/convocatoria|oposici[oó]n|proceso selectivo|plazas?/i.test(texto)) continue;
+    if (!/convocatoria|oposici[oó]n|proceso|plaza/i.test(href)) continue;
+
+    const absoluta = absoluteUrl(href, "https://sms.carm.es");
+    if (vistos.has(absoluta)) continue;
+    vistos.add(absoluta);
+
+    items.push({
+      titulo: normalizarTitulo(texto),
+      organismo: "SMS",
+      plazas: extraerPlazas(texto),
+      plazo: "",
+      enlace: absoluta,
+      categoria: "Sanidad",
+      comunidad: "Región de Murcia",
+      cuerpo: `${texto}\n\nOrganismo: Servicio Murciano de Salud\nComunidad: Región de Murcia\n\nFuente: Portal de oposiciones del SMS\nEnlace: ${absoluta}`,
+      fuente: "SMS",
+      origen: "sms",
+      externaId: `sms-${createHash("sha1").update(absoluta).digest("hex").slice(0, 16)}`,
+    });
+  }
+
+  return items;
+}
+
+function scrapearCorreos(html: string): ItemDetectado[] {
+  const items: ItemDetectado[] = [];
+  const enlaces = html.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi);
+
+  for (const enlace of enlaces) {
+    const href = enlace[1];
+    const texto = limpiarHtml(enlace[2]);
+    const esOferta =
+      /convocatoria|oposici[oó]n|proceso selectivo/i.test(texto) &&
+      /plazas?|personal|empleo/i.test(`${texto} ${href}`);
+
+    if (!esOferta) continue;
+
+    const absoluta = absoluteUrl(href, "https://empleo.correos.com");
+    items.push({
+      titulo: normalizarTitulo(texto),
+      organismo: "Correos",
+      plazas: extraerPlazas(texto),
+      plazo: "",
+      enlace: absoluta,
+      categoria: "Correos",
+      comunidad: "",
+      cuerpo: `${texto}\n\nOrganismo: Correos\n\nFuente: Portal de empleo de Correos\nEnlace: ${absoluta}`,
+      fuente: "Correos",
+      origen: "correos",
+      externaId: `correos-${createHash("sha1").update(absoluta).digest("hex").slice(0, 16)}`,
+    });
+  }
+
+  return items;
+}
+
+async function ejecutarFuente(
+  nombre: string,
+  cargar: () => Promise<ItemDetectado[]>,
+  estadoVacio: ResultadoFuente["estado"] = "sin_novedades",
+): Promise<ResultadoFuente> {
+  try {
+    const items = await cargar();
+    let importadas = 0;
+
+    for (const item of items) {
+      if (
+        guardarBorradorConvocatoria({
+          titulo: item.titulo,
+          cuerpo: item.cuerpo,
+          fuente: item.fuente,
+          categoria: item.categoria,
+          comunidad: item.comunidad,
+          organismo: item.organismo,
+          plazas: item.plazas,
+          plazo: item.plazo,
+          enlace: item.enlace,
+          origen: item.origen,
+          externaId: item.externaId,
+          duracionDias: DURACION_BORRADOR_DIAS,
+        })
+      ) {
+        importadas += 1;
+      }
+    }
+
+    return {
+      fuente: nombre,
+      estado: items.length > 0 ? "ok" : estadoVacio,
+      detectadas: items.length,
+      importadas,
+      avisos: [],
+    };
+  } catch (error) {
+    return {
+      fuente: nombre,
+      estado: "error",
+      detectadas: 0,
+      importadas: 0,
+      avisos: [error instanceof Error ? error.message : "Error desconocido."],
+    };
+  }
+}
+
+export async function ejecutarIngestaConvocatorias(): Promise<ResumenIngesta> {
+  const resultados: ResultadoFuente[] = [];
+
+  resultados.push(
+    await ejecutarFuente("BOE - Oposiciones y concursos", scrapearBOE),
+  );
+  resultados.push(
+    await ejecutarFuente("Boletín semanal de empleo público", scrapearBoletinPAG),
+  );
+
+  const sescam = await ejecutarFuente("SESCAM - Castilla-La Mancha", async () => {
+    const html = await fetchTexto(BASE_SESCAM);
+    return scrapearSESCAM(html);
+  });
+  resultados.push(sescam);
+
+  const sms = await ejecutarFuente("SMS - Región de Murcia", async () => {
+    const html = await fetchTexto(BASE_SMS);
+    if (/radware|validate\.perfdrive|SSJSInternal/i.test(html)) {
+      throw new Error("El portal SMS ha devuelto un captcha; no se puede scrapear.");
+    }
+    return scrapearSMS(html);
+  });
+  resultados.push(sms);
+
+  const correos = await ejecutarFuente("Correos - Portal de empleo", async () => {
+    const html = await fetchTexto(BASE_CORREOS);
+    return scrapearCorreos(html);
+  });
+  resultados.push(correos);
+
+  return {
+    ejecutadaEn: new Date().toISOString(),
+    resultados,
+  };
+}

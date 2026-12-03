@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Archive, CalendarClock, Plus, RefreshCw, Trash2 } from "lucide-react";
+import { Archive, CalendarClock, CheckCircle2, Plus, RefreshCw, Trash2 } from "lucide-react";
 
 type Estado = "pendiente" | "publicada" | "archivada";
 
@@ -14,6 +14,13 @@ type Convocatoria = {
   cuerpo: string;
   fuente: string;
   categoria: string;
+  comunidad: string;
+  organismo: string;
+  plazas: string;
+  plazo: string;
+  enlace: string;
+  origen: string;
+  externaId: string;
   duracionDias: number;
   estado: Estado;
   fechaCaducidad: string;
@@ -29,6 +36,12 @@ const formatoFecha = new Intl.DateTimeFormat("es-ES", {
 function formatearFecha(valor: string): string {
   const fecha = new Date(valor);
   return Number.isNaN(fecha.getTime()) ? "—" : formatoFecha.format(fecha);
+}
+
+function etiquetaEstado(estado: Estado): string {
+  if (estado === "publicada") return "Publicada";
+  if (estado === "pendiente") return "Pendiente";
+  return "Archivada";
 }
 
 function claseEstado(estado: Estado): string {
@@ -148,6 +161,30 @@ export default function AdminConvocatorias() {
       setError(err instanceof Error ? err.message : "No se pudo crear la noticia.");
     } finally {
       setGuardando(false);
+    }
+  }
+
+  async function publicar(id: number) {
+    setError("");
+    try {
+      const res = await fetch(`/api/admin/convocatorias/${id}`, {
+        method: "PATCH",
+        credentials: "include",
+        headers: {
+          "Content-Type": "application/json",
+          ...(csrf ? { "X-CSRF-Token": csrf } : {}),
+        },
+        body: JSON.stringify({ estado: "publicada" }),
+      });
+
+      if (!res.ok) {
+        const datos = (await res.json().catch(() => ({}))) as { error?: string };
+        throw new Error(datos.error || "No se pudo publicar.");
+      }
+
+      await recargar();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "No se pudo publicar.");
     }
   }
 
@@ -367,7 +404,7 @@ export default function AdminConvocatorias() {
                       <span
                         className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ${claseEstado(item.estado)}`}
                       >
-                        {item.estado}
+                        {etiquetaEstado(item.estado)}
                       </span>
                       {item.categoria ? (
                         <span className="text-xs font-semibold text-[var(--txt3)]">
@@ -381,6 +418,16 @@ export default function AdminConvocatorias() {
                   </div>
 
                   <div className="flex flex-wrap gap-2">
+                    {item.estado !== "publicada" ? (
+                      <button
+                        type="button"
+                        onClick={() => void publicar(item.id)}
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-300 px-2.5 py-1.5 text-xs font-bold text-emerald-800"
+                      >
+                        <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                        Publicar
+                      </button>
+                    ) : null}
                     {item.estado !== "archivada" ? (
                       <button
                         type="button"
@@ -407,6 +454,32 @@ export default function AdminConvocatorias() {
                 </p>
 
                 <dl className="flex flex-wrap gap-x-5 gap-y-1 text-xs text-[var(--txt3)]">
+                  {item.organismo ? (
+                    <div>
+                      <dt className="sr-only">Organismo</dt>
+                      <dd className="font-semibold text-[var(--txt2)]">
+                        {item.organismo}
+                      </dd>
+                    </div>
+                  ) : null}
+                  {item.comunidad ? (
+                    <div>
+                      <dt className="sr-only">Comunidad</dt>
+                      <dd>{item.comunidad}</dd>
+                    </div>
+                  ) : null}
+                  {item.plazas ? (
+                    <div>
+                      <dt className="sr-only">Plazas</dt>
+                      <dd>{item.plazas} plazas</dd>
+                    </div>
+                  ) : null}
+                  {item.plazo ? (
+                    <div>
+                      <dt className="sr-only">Plazo</dt>
+                      <dd>Plazo: {item.plazo}</dd>
+                    </div>
+                  ) : null}
                   <div className="inline-flex items-center gap-1">
                     <CalendarClock className="h-3.5 w-3.5" aria-hidden="true" />
                     <dt className="sr-only">Publicación</dt>
@@ -422,6 +495,21 @@ export default function AdminConvocatorias() {
                       Caduca: {formatearFecha(item.fechaCaducidad)}
                     </dd>
                   </div>
+                  {item.enlace ? (
+                    <div>
+                      <dt className="sr-only">Fuente</dt>
+                      <dd>
+                        <a
+                          href={item.enlace}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="font-semibold text-[var(--azul)] underline underline-offset-2"
+                        >
+                          Fuente oficial
+                        </a>
+                      </dd>
+                    </div>
+                  ) : null}
                 </dl>
               </article>
             ))}
