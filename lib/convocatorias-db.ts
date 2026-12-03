@@ -1,0 +1,278 @@
+import { mkdirSync } from "node:fs";
+import path from "node:path";
+import { DatabaseSync } from "node:sqlite";
+import { RUTA_DATOS } from "@/lib/rutas";
+
+const DIRECTORIO = path.join(
+  /* turbopackIgnore: true */
+  RUTA_DATOS,
+  ".admin",
+);
+const ARCHIVO = path.join(
+  /* turbopackIgnore: true */
+  DIRECTORIO,
+  "convocatorias.sqlite",
+);
+
+export const ESTADOS_CONVOCATORIA = [
+  "pendiente",
+  "publicada",
+  "archivada",
+] as const;
+
+export type EstadoConvocatoria = (typeof ESTADOS_CONVOCATORIA)[number];
+
+export type Convocatoria = {
+  id: number;
+  titulo: string;
+  slug: string;
+  fechaPublicacion: string;
+  cuerpo: string;
+  fuente: string;
+  categoria: string;
+  duracionDias: number;
+  estado: EstadoConvocatoria;
+  fechaCaducidad: string;
+};
+
+type FilaConvocatoria = {
+  id: number;
+  titulo: string;
+  slug: string;
+  fecha_publicacion: string;
+  cuerpo: string;
+  fuente: string;
+  categoria: string;
+  duracion_dias: number;
+  estado: string;
+  fecha_caducidad: string;
+};
+
+type EntradaConvocatoria = {
+  titulo: string;
+  cuerpo: string;
+  fuente: string;
+  categoria: string;
+  duracionDias: number;
+  estado?: EstadoConvocatoria;
+  /** Solo para importaciones o pruebas; la API pública usa la fecha actual. */
+  fechaPublicacion?: string;
+};
+
+const globalDb = globalThis as typeof globalThis & {
+  __opogenConvocatoriasDb?: DatabaseSync;
+};
+
+function abrirDb(): DatabaseSync {
+  if (!globalDb.__opogenConvocatoriasDb) {
+    mkdirSync(DIRECTORIO, { recursive: true });
+    const db = new DatabaseSync(ARCHIVO);
+    db.exec("PRAGMA journal_mode = WAL;");
+    db.exec(`
+      CREATE TABLE IF NOT EXISTS convocatorias (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        titulo TEXT NOT NULL,
+        slug TEXT NOT NULL UNIQUE,
+        fecha_publicacion TEXT NOT NULL,
+        cuerpo TEXT NOT NULL,
+        fuente TEXT NOT NULL DEFAULT '',
+        categoria TEXT NOT NULL DEFAULT '',
+        duracion_dias INTEGER NOT NULL CHECK (duracion_dias > 0),
+        estado TEXT NOT NULL DEFAULT 'publicada'
+          CHECK (estado IN ('pendiente', 'publicada', 'archivada')),
+        fecha_caducidad TEXT NOT NULL,
+        creada_en TEXT NOT NULL
+      );
+      CREATE INDEX IF NOT EXISTS idx_convocatorias_publicas
+        ON convocatorias (estado, fecha_caducidad DESC);
+    `);
+    globalDb.__opogenConvocatoriasDb = db;
+  }
+
+  return globalDb.__opogenConvocatoriasDb;
+}
+
+function mapear(fila: FilaConvocatoria): Convocatoria {
+  return {
+    id: fila.id,
+    titulo: fila.titulo,
+    slug: fila.slug,
+    fechaPublicacion: fila.fecha_publicacion,
+    cuerpo: fila.cuerpo,
+    fuente: fila.fuente,
+    categoria: fila.categoria,
+    duracionDias: fila.duracion_dias,
+    estado: fila.estado as EstadoConvocatoria,
+    fechaCaducidad: fila.fecha_caducidad,
+  };
+}
+
+function normalizarTexto(valor: unknown, campo: string): string {
+  if (typeof valor !== "string" || !valor.trim()) {
+    throw new Error(`El campo ${campo} es obligatorio.`);
+  }
+  return valor.trim();
+}
+
+function crearSlug(titulo: string): string {
+  return titulo
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 90) || "noticia";
+}
+
+function slugUnico(db: DatabaseSync, base: string): string {
+  let slug = base;
+  let sufijo = 2;
+
+  while (
+    db.prepare("SELECT 1 FROM convocatorias WHERE slug = ?").get(slug)
+  ) {
+    slug = `${base.slice(0, 82)}-${sufijo}`;
+    sufijo += 1;
+  }
+
+  return slug;
+}
+
+export function archivarCaducadas(): number {
+  const db = abrirDb();
+  const resultado = db
+    .prepare(
+      `UPDATE convocatorias
+       SET estado = 'archivada'
+       WHERE estado IN ('pendiente', 'publicada')
+         AND fecha_caducidad <= ?`,
+    )
+    .run(new Date().toISOString());
+
+  return Number(resultado.changes);
+}
+
+export function listarConvocatoriasAdmin(): Convocatoria[] {
+  const db = abrirDb();
+  archivarCaducadas();
+
+  return db
+    .prepare("SELECT * FROM convocatorias ORDER BY fecha_publicacion DESC, id DESC")
+    .all()
+    .map((fila) => mapear(fila as FilaConvocatoria));
+}
+
+export function listarConvocatoriasPublicas(): Convocatoria[] {
+  const db = abrirDb();
+  archivarCaducadas();
+
+  return db
+    .prepare(
+      `SELECT * FROM convocatorias
+       WHERE estado = 'publicada' AND fecha_caducidad > ?
+       ORDER BY fecha_publicacion DESC, id DESC`,
+    )
+    .all(new Date().toISOString())
+    .map((fila) => mapear(fila as FilaConvocatoria));
+}
+
+export function obtenerConvocatoriaPublica(
+  slug: string,
+): Convocatoria | null {
+  const db = abrirDb();
+  archivarCaducadas();
+
+  const fila = db
+    .prepare(
+      `SELECT * FROM convocatorias
+       WHERE slug = ? AND estado = 'publicada' AND fecha_caducidad > ?`,
+    )
+    .get(slug, new Date().toISOString());
+
+  return fila ? mapear(fila as FilaConvocatoria) : null;
+}
+
+export function crearConvocatoria(
+  entrada: EntradaConvocatoria,
+): Convocatoria {
+  const db = abrirDb();
+  const titulo = normalizarTexto(entrada.titulo, "título");
+  const cuerpo = normalizarTexto(entrada.cuerpo, "cuerpo");
+  const fuente =
+    typeof entrada.fuente === "string" ? entrada.fuente.trim() : "";
+  const categoria =
+    typeof entrada.categoria === "string" ? entrada.categoria.trim() : "";
+  const duracionDias = Number(entrada.duracionDias);
+
+  if (!Number.isInteger(duracionDias) || duracionDias < 1 || duracionDias > 3650) {
+    throw new Error("La duración debe ser un número entero entre 1 y 3650 días.");
+  }
+
+  const fechaPublicacion = entrada.fechaPublicacion
+    ? new Date(entrada.fechaPublicacion)
+    : new Date();
+
+  if (Number.isNaN(fechaPublicacion.getTime())) {
+    throw new Error("La fecha de publicación no es válida.");
+  }
+
+  const fechaCaducidad = new Date(
+    fechaPublicacion.getTime() + duracionDias * 24 * 60 * 60 * 1000,
+  );
+  const estado: EstadoConvocatoria =
+    entrada.estado && ESTADOS_CONVOCATORIA.includes(entrada.estado)
+      ? entrada.estado
+      : "publicada";
+  const slug = slugUnico(db, crearSlug(titulo));
+
+  const resultado = db
+    .prepare(
+      `INSERT INTO convocatorias
+       (titulo, slug, fecha_publicacion, cuerpo, fuente, categoria,
+        duracion_dias, estado, fecha_caducidad, creada_en)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    )
+    .run(
+      titulo,
+      slug,
+      fechaPublicacion.toISOString(),
+      cuerpo,
+      fuente,
+      categoria,
+      duracionDias,
+      estado,
+      fechaCaducidad.toISOString(),
+      new Date().toISOString(),
+    );
+
+  const fila = db
+    .prepare("SELECT * FROM convocatorias WHERE id = ?")
+    .get(Number(resultado.lastInsertRowid));
+
+  return mapear(fila as FilaConvocatoria);
+}
+
+export function cambiarEstadoConvocatoria(
+  id: number,
+  estado: EstadoConvocatoria,
+): boolean {
+  if (!ESTADOS_CONVOCATORIA.includes(estado)) {
+    throw new Error("Estado no válido.");
+  }
+
+  const db = abrirDb();
+  const resultado = db
+    .prepare("UPDATE convocatorias SET estado = ? WHERE id = ?")
+    .run(estado, id);
+
+  return Number(resultado.changes) > 0;
+}
+
+export function eliminarConvocatoria(id: number): boolean {
+  const db = abrirDb();
+  const resultado = db
+    .prepare("DELETE FROM convocatorias WHERE id = ?")
+    .run(id);
+
+  return Number(resultado.changes) > 0;
+}

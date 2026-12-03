@@ -953,7 +953,8 @@
     "contact": "Contatti",
     "rights": "Tutti i diritti riservati.",
     "home": "OpoGen AI, pagina iniziale",
-    "tagline": "Il tuo compagno di studio intelligente."
+    "tagline": "Il tuo compagno di studio intelligente.",
+    "convocatorias": "Bandi"
   },
   "AdminPending": {
     "tab": "In attesa",
@@ -1140,5 +1141,15 @@
     "guestLogin": "Accedi",
     "backToDashboard": "Torna alla dashboard",
     "myAccount": "Il mio account"
+  },
+  "Convocatorias": {
+    "title": "Bandi e notizie",
+    "subtitle": "Gli ultimi bandi, borse e notizie per i tuoi concorsi.",
+    "empty": "Al momento non ci sono bandi attivi.",
+    "readMore": "Leggi la notizia",
+    "back": "Torna ai bandi",
+    "published": "Pubblicato",
+    "source": "Fonte",
+    "notFound": "Bando non trovato"
   }
 }

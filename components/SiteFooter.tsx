@@ -5,6 +5,7 @@ export default async function SiteFooter() {
   const t = await getTranslations("Footer");
 
   const enlacesLegales = [
+    { etiqueta: t("convocatorias"), href: "/convocatorias" },
     { etiqueta: t("legalNotice"), href: "/legal/aviso-legal" },
     { etiqueta: t("privacy"), href: "/legal/privacidad" },
     { etiqueta: t("contact"), href: "/contacto" },

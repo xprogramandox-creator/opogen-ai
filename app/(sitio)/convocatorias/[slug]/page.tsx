@@ -1,0 +1,126 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { getLocale, getTranslations } from "next-intl/server";
+import { connection } from "next/server";
+import { Link } from "@/i18n/navigation";
+import JsonLd from "@/components/JsonLd";
+import { obtenerConvocatoriaPublica } from "@/lib/convocatorias-db";
+import { alternativasIdioma } from "@/lib/seo";
+
+export const instant = false;
+
+type Props = { params: Promise<{ slug: string }> };
+
+function extracto(cuerpo: string): string {
+  const limpio = cuerpo.replace(/\s+/g, " ").trim();
+  return limpio.length > 160 ? `${limpio.slice(0, 157).trimEnd()}…` : limpio;
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  await connection();
+
+  const [{ slug }, locale, t] = await Promise.all([
+    params,
+    getLocale(),
+    getTranslations("Convocatorias"),
+  ]);
+  const noticia = obtenerConvocatoriaPublica(slug);
+
+  if (!noticia) {
+    return {
+      title: t("notFound"),
+      robots: { index: false, follow: false },
+    };
+  }
+
+  return {
+    title: noticia.titulo,
+    description: extracto(noticia.cuerpo),
+    alternates: {
+      canonical: `https://opogenai.com/${locale}/convocatorias/${noticia.slug}`,
+      languages: alternativasIdioma(`/convocatorias/${noticia.slug}`),
+    },
+  };
+}
+
+export default async function ConvocatoriaDetallePage({ params }: Props) {
+  await connection();
+
+  const [{ slug }, locale, t] = await Promise.all([
+    params,
+    getLocale(),
+    getTranslations("Convocatorias"),
+  ]);
+  const noticia = obtenerConvocatoriaPublica(slug);
+
+  if (!noticia) notFound();
+
+  const formato = new Intl.DateTimeFormat(locale, { dateStyle: "long" });
+  const articulo = {
+    "@context": "https://schema.org",
+    "@type": "NewsArticle",
+    headline: noticia.titulo,
+    description: extracto(noticia.cuerpo),
+    datePublished: noticia.fechaPublicacion,
+    dateModified: noticia.fechaPublicacion,
+    articleSection: noticia.categoria || undefined,
+    author: { "@type": "Organization", name: "OpoGen AI" },
+    publisher: {
+      "@type": "Organization",
+      name: "OpoGen AI",
+      logo: {
+        "@type": "ImageObject",
+        url: "https://opogenai.com/opogen-logo-nuevo.png",
+      },
+    },
+    mainEntityOfPage: `https://opogenai.com/${locale}/convocatorias/${noticia.slug}`,
+  };
+
+  return (
+    <main id="contenido" className="min-h-app bg-transparent font-sans">
+      <JsonLd data={articulo} />
+
+      <article className="mx-auto max-w-3xl px-5 py-12 sm:px-6 sm:py-16">
+        <Link
+          href="/convocatorias"
+          className="inline-flex items-center gap-2 rounded-xl border border-[var(--th)] bg-[var(--card)] px-3.5 py-2 text-sm font-bold text-[var(--txt2)] transition-colors hover:text-[var(--azul)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--azul)]"
+        >
+          <span aria-hidden="true">←</span>
+          {t("back")}
+        </Link>
+
+        <header className="mt-8">
+          <div className="flex flex-wrap items-center gap-2 text-xs">
+            {noticia.categoria ? (
+              <span className="rounded-full bg-[var(--azul)] px-2.5 py-1 font-bold text-white">
+                {noticia.categoria}
+              </span>
+            ) : null}
+            <time
+              dateTime={noticia.fechaPublicacion}
+              className="font-semibold text-[var(--txt3)]"
+            >
+              {formato.format(new Date(noticia.fechaPublicacion))}
+            </time>
+          </div>
+
+          <h1 className="mt-3 text-balance text-3xl font-bold tracking-tight text-[var(--txt)] sm:text-4xl">
+            {noticia.titulo}
+          </h1>
+
+          {noticia.fuente ? (
+            <p className="mt-3 text-sm text-[var(--txt3)]">
+              {t("source")}: {noticia.fuente}
+            </p>
+          ) : null}
+        </header>
+
+        <div className="mt-8 rounded-3xl border border-white/40 bg-gradient-to-br from-sky-100/80 to-blue-300/65 p-6 shadow-xl ring-1 ring-inset ring-sky-200/40 backdrop-blur-md dark:border-white/10 dark:bg-none dark:bg-[#141b2d]/50 dark:ring-sky-400/20 sm:p-8">
+          <p className="whitespace-pre-line text-base leading-relaxed text-[var(--txt2)]">
+            {noticia.cuerpo}
+          </p>
+        </div>
+      </article>
+    </main>
+  );
+}

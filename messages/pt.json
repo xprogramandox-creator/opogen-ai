@@ -953,7 +953,8 @@
     "contact": "Contacto",
     "rights": "Todos os direitos reservados.",
     "home": "OpoGen AI, página inicial",
-    "tagline": "O teu companheiro de estudo inteligente."
+    "tagline": "O teu companheiro de estudo inteligente.",
+    "convocatorias": "Concursos"
   },
   "AdminPending": {
     "tab": "Pendentes",
@@ -1140,5 +1141,15 @@
     "guestLogin": "Iniciar sessão",
     "backToDashboard": "Voltar ao painel",
     "myAccount": "A minha conta"
+  },
+  "Convocatorias": {
+    "title": "Concursos e notícias",
+    "subtitle": "Os últimos concursos, bolsas e notícias para os teus exames.",
+    "empty": "Não há concursos ativos neste momento.",
+    "readMore": "Ler notícia",
+    "back": "Voltar aos concursos",
+    "published": "Publicado",
+    "source": "Fonte",
+    "notFound": "Concurso não encontrado"
   }
 }

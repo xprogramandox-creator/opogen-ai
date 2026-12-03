@@ -953,7 +953,8 @@
     "contact": "Contact",
     "rights": "Tous droits réservés.",
     "home": "OpoGen AI, page d'accueil",
-    "tagline": "Votre compagnon d'étude intelligent."
+    "tagline": "Votre compagnon d'étude intelligent.",
+    "convocatorias": "Annonces"
   },
   "AdminPending": {
     "tab": "En attente",
@@ -1140,5 +1141,15 @@
     "guestLogin": "Se connecter",
     "backToDashboard": "Retour au tableau de bord",
     "myAccount": "Mon compte"
+  },
+  "Convocatorias": {
+    "title": "Annonces et actualités",
+    "subtitle": "Les dernières annonces, bourses et actualités pour vos concours.",
+    "empty": "Aucune annonce active pour le moment.",
+    "readMore": "Lire l'article",
+    "back": "Retour aux annonces",
+    "published": "Publié",
+    "source": "Source",
+    "notFound": "Annonce introuvable"
   }
 }

@@ -1,5 +1,7 @@
 import type { MetadataRoute } from "next";
+import { connection } from "next/server";
 import { alternativasIdioma, IDIOMAS_SITIO } from "@/lib/seo";
+import { listarConvocatoriasPublicas } from "@/lib/convocatorias-db";
 
 const BASE = "https://opogenai.com";
 
@@ -20,10 +22,18 @@ const PAGINAS = [
   },
 ];
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  await connection();
   const ahora = new Date();
+  let convocatorias: Awaited<ReturnType<typeof listarConvocatoriasPublicas>> = [];
 
-  return PAGINAS.flatMap(({ ruta, prioridad, frecuencia }) =>
+  try {
+    convocatorias = listarConvocatoriasPublicas();
+  } catch {
+    // El sitemap debe seguir respondiendo aunque la base aún no exista.
+  }
+
+  const paginas = PAGINAS.flatMap(({ ruta, prioridad, frecuencia }) =>
     IDIOMAS_SITIO.map((locale) => ({
       url: `${BASE}/${locale}${ruta}`,
       lastModified: ahora,
@@ -34,4 +44,18 @@ export default function sitemap(): MetadataRoute.Sitemap {
       },
     })),
   );
+
+  const noticias = convocatorias.flatMap((noticia) =>
+    IDIOMAS_SITIO.map((locale) => ({
+      url: `${BASE}/${locale}/convocatorias/${noticia.slug}`,
+      lastModified: new Date(noticia.fechaPublicacion),
+      changeFrequency: "monthly" as const,
+      priority: 0.7,
+      alternates: {
+        languages: alternativasIdioma(`/convocatorias/${noticia.slug}`),
+      },
+    })),
+  );
+
+  return [...paginas, ...noticias];
 }

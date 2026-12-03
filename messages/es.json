@@ -953,7 +953,8 @@
     "contact": "Contacto",
     "rights": "Todos los derechos reservados.",
     "home": "OpoGen AI, página de inicio",
-    "tagline": "Tu compañero de estudio inteligente."
+    "tagline": "Tu compañero de estudio inteligente.",
+    "convocatorias": "Convocatorias"
   },
   "AdminPending": {
     "tab": "Pendientes",
@@ -1140,5 +1141,15 @@
     "guestLogin": "Iniciar sesión",
     "backToDashboard": "Volver al panel",
     "myAccount": "Ver mi cuenta"
+  },
+  "Convocatorias": {
+    "title": "Convocatorias y Noticias",
+    "subtitle": "Últimas convocatorias, becas y noticias de interés para tus oposiciones.",
+    "empty": "No hay convocatorias activas en este momento.",
+    "readMore": "Leer noticia",
+    "back": "Volver a convocatorias",
+    "published": "Publicado",
+    "source": "Fuente",
+    "notFound": "Convocatoria no encontrada"
   }
 }

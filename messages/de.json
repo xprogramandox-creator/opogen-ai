@@ -953,7 +953,8 @@
     "contact": "Kontakt",
     "rights": "Alle Rechte vorbehalten.",
     "home": "OpoGen AI, Startseite",
-    "tagline": "Dein intelligenter Lernbegleiter."
+    "tagline": "Dein intelligenter Lernbegleiter.",
+    "convocatorias": "Ankündigungen"
   },
   "AdminPending": {
     "tab": "Ausstehend",
@@ -1140,5 +1141,15 @@
     "guestLogin": "Anmelden",
     "backToDashboard": "Zurück zum Dashboard",
     "myAccount": "Mein Konto"
+  },
+  "Convocatorias": {
+    "title": "Ankündigungen und Neuigkeiten",
+    "subtitle": "Die neuesten Ankündigungen, Stipendien und Neuigkeiten für deine Prüfungen.",
+    "empty": "Derzeit gibt es keine aktiven Ankündigungen.",
+    "readMore": "Beitrag lesen",
+    "back": "Zurück zu den Ankündigungen",
+    "published": "Veröffentlicht",
+    "source": "Quelle",
+    "notFound": "Ankündigung nicht gefunden"
   }
 }

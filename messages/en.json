@@ -953,7 +953,8 @@
     "contact": "Contact",
     "rights": "All rights reserved.",
     "home": "OpoGen AI, home page",
-    "tagline": "Your intelligent study companion."
+    "tagline": "Your intelligent study companion.",
+    "convocatorias": "Announcements"
   },
   "AdminPending": {
     "tab": "Pending",
@@ -1140,5 +1141,15 @@
     "guestLogin": "Log in",
     "backToDashboard": "Back to dashboard",
     "myAccount": "My account"
+  },
+  "Convocatorias": {
+    "title": "Announcements and News",
+    "subtitle": "The latest announcements, grants and news for your exams.",
+    "empty": "There are no active announcements right now.",
+    "readMore": "Read article",
+    "back": "Back to announcements",
+    "published": "Published",
+    "source": "Source",
+    "notFound": "Announcement not found"
   }
 }
