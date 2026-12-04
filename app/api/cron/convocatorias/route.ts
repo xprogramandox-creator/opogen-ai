@@ -3,20 +3,62 @@ import { ejecutarIngestaConvocatorias } from "@/lib/convocatorias-ingesta";
 
 export const maxDuration = 300;
 
-function autorizado(request: Request): boolean {
-  const secreto = process.env.CRON_SECRET;
-  if (!secreto) return false;
+function normalizarSecreto(valor: string | null | undefined): string {
+  return (valor ?? "")
+    .trim()
+    .replace(/^Bearer\s+/i, "")
+    .replace(/^["']+|["']+$/g, "")
+    .trim();
+}
 
-  const cabecera = request.headers.get("authorization");
-  if (cabecera === `Bearer ${secreto}`) return true;
+function tokenDe(request: Request): string {
+  const cabecera = request.headers.get("authorization")?.trim() ?? "";
+  const bearer = cabecera.match(/^Bearer\s+(.+)$/i)?.[1];
 
-  const parametro = new URL(request.url).searchParams.get("secret");
-  return parametro === secreto;
+  return normalizarSecreto(bearer ?? cabecera);
+}
+
+function autorizado(request: Request):
+  | { ok: true }
+  | { ok: false; motivo: string } {
+  const secreto = normalizarSecreto(process.env.CRON_SECRET);
+
+  if (!secreto) {
+    return {
+      ok: false,
+      motivo: "CRON_SECRET no está definido en el entorno de ejecución.",
+    };
+  }
+
+  const token = tokenDe(request);
+  if (token === secreto) return { ok: true };
+
+  const cabeceraDirecta = normalizarSecreto(
+    request.headers.get("x-cron-secret"),
+  );
+  if (cabeceraDirecta && cabeceraDirecta === secreto) return { ok: true };
+
+  const parametro = normalizarSecreto(
+    new URL(request.url).searchParams.get("secret"),
+  );
+  if (parametro && parametro === secreto) return { ok: true };
+
+  return {
+    ok: false,
+    motivo: token
+      ? "El token recibido no coincide con CRON_SECRET."
+      : "Falta la cabecera Authorization: Bearer <CRON_SECRET>.",
+  };
 }
 
 export async function GET(request: Request) {
-  if (!autorizado(request)) {
-    return NextResponse.json({ error: "No autorizado." }, { status: 401 });
+  const acceso = autorizado(request);
+
+  if (!acceso.ok) {
+    return NextResponse.json(
+      { error: "No autorizado.", motivo: acceso.motivo },
+      { status: 401 },
+    );
   }
 
   try {
