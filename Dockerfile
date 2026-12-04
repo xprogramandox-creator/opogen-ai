@@ -46,6 +46,9 @@ COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
 COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
 COPY --from=builder --chown=nextjs:nodejs /app/public ./public
 
+# Diagnóstico temporal de arranque. No imprimir el valor del secreto.
+RUN sed -i '1i console.log("[BOOT DEBUG] standalone", { cronSecret: Boolean(process.env.CRON_SECRET), length: process.env.CRON_SECRET?.length, nodeEnv: process.env.NODE_ENV });' server.js
+
 RUN mkdir -p /app/datos && chown -R nextjs:nodejs /app/datos
 
 USER nextjs
