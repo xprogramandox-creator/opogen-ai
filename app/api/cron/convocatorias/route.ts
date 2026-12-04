@@ -1,3 +1,4 @@
+import os from "node:os";
 import { NextResponse } from "next/server";
 import { ejecutarIngestaConvocatorias } from "@/lib/convocatorias-ingesta";
 
@@ -61,6 +62,30 @@ export async function GET(request: Request) {
     process.env.CRON_SECRET?.length,
   );
   console.log("[CRON DEBUG] NODE_ENV:", process.env.NODE_ENV);
+  console.log(
+    "[CRON DEBUG] APP_URL existe:",
+    Boolean(process.env.APP_URL),
+    "NEXT_PUBLIC_APP_URL existe:",
+    Boolean(process.env.NEXT_PUBLIC_APP_URL),
+  );
+  console.log(
+    "[CRON DEBUG] claves relevantes:",
+    Object.keys(process.env)
+      .filter((clave) => /CRON|SECRET|APP_URL|COOLIFY|RAILPACK|NIXPACK/i.test(clave))
+      .sort()
+      .join(",") || "(ninguna)",
+  );
+  console.log(
+    "[CRON DEBUG] runtime:",
+    JSON.stringify({
+      pid: process.pid,
+      hostname: os.hostname(),
+      cwd: process.cwd(),
+      argv: process.argv,
+      port: process.env.PORT,
+      hostnameEnv: process.env.HOSTNAME,
+    }),
+  );
 
   const acceso = autorizado(request);
 
