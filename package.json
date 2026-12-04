@@ -5,12 +5,13 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start",
+    "start": "node .next/standalone/server.js",
     "lint": "eslint",
     "seed:admin": "node scripts/seed-admin.mjs",
     "limpiar:estadisticas": "node scripts/limpiar-estadisticas.js",
     "geo:actualizar": "node scripts/actualizar-geolite2.mjs",
-    "cron:convocatorias": "node scripts/cron-convocatorias.mjs"
+    "cron:convocatorias": "node scripts/cron-convocatorias.mjs",
+    "prestart": "node scripts/preparar-standalone.mjs"
   },
   "dependencies": {
     "@google/genai": "^2.32.0",
