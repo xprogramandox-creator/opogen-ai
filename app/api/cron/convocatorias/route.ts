@@ -52,6 +52,16 @@ function autorizado(request: Request):
 }
 
 export async function GET(request: Request) {
+  console.log(
+    "[CRON DEBUG] CRON_SECRET existe:",
+    Boolean(process.env.CRON_SECRET),
+  );
+  console.log(
+    "[CRON DEBUG] Longitud:",
+    process.env.CRON_SECRET?.length,
+  );
+  console.log("[CRON DEBUG] NODE_ENV:", process.env.NODE_ENV);
+
   const acceso = autorizado(request);
 
   if (!acceso.ok) {
