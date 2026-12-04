@@ -1,18 +1,18 @@
 # syntax=docker/dockerfile:1.7
 
-FROM node:24-bookworm-slim AS deps
+# Next 16 + node:sqlite requieren Node >= 22.5. Node 20 no incluye node:sqlite.
+FROM node:22-alpine AS deps
 WORKDIR /app
 
 ENV NEXT_TELEMETRY_DISABLED=1
 ENV NPM_CONFIG_UPDATE_NOTIFIER=false
 
-COPY package.json package-lock.json ./
-RUN apt-get update \
-  && apt-get install -y --no-install-recommends python3 make g++ \
-  && rm -rf /var/lib/apt/lists/* \
-  && npm ci
+RUN apk add --no-cache libc6-compat python3 make g++
 
-FROM node:24-bookworm-slim AS builder
+COPY package.json package-lock.json ./
+RUN npm ci
+
+FROM node:22-alpine AS builder
 WORKDIR /app
 
 ENV NEXT_TELEMETRY_DISABLED=1
@@ -28,26 +28,30 @@ COPY . .
 
 RUN npm run build
 
-FROM node:24-bookworm-slim AS runner
+FROM node:22-alpine AS runner
 WORKDIR /app
 
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
 ENV PORT=3000
 ENV HOSTNAME=0.0.0.0
+ENV DATA_DIR=/app/datos
 
-RUN groupadd --system --gid 1001 nodejs \
-  && useradd --system --uid 1001 --gid nodejs nextjs
+RUN apk add --no-cache libc6-compat \
+  && addgroup -S nodejs -g 1001 \
+  && adduser -S nextjs -u 1001 -G nodejs
 
-COPY --from=builder --chown=nextjs:nodejs /app/public ./public
+# El servidor standalone debe ser el único punto de entrada.
 COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
 COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
+COPY --from=builder --chown=nextjs:nodejs /app/public ./public
 
-# El volumen persistente de datos se monta aquí en Coolify.
 RUN mkdir -p /app/datos && chown -R nextjs:nodejs /app/datos
 
 USER nextjs
 
 EXPOSE 3000
 
+# No usar "npm start" aquí: Coolify/Railpack podría sustituirlo.
+# server.js es el entrypoint generado por output: "standalone".
 CMD ["node", "server.js"]
