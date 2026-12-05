@@ -82,5 +82,15 @@ jobs:
             esac
           done
 
+          {
+            echo "### Coolify webhook"
+            echo ""
+            echo "HTTP: \`$estado\`"
+            echo ""
+            echo '\`\`\`text'
+            cat "$respuesta"
+            echo '\`\`\`'
+          } >> "$GITHUB_STEP_SUMMARY"
+
           echo "Coolify rechazó el deployment. Revisa COOLIFY_WEBHOOK y COOLIFY_TOKEN." >&2
           exit 1
