@@ -409,7 +409,7 @@ function parsearBoletinPdf(texto: string, enlacePdf: string): ItemDetectado[] {
       const continuacion =
         linea.endsWith("-") ||
         esContinuacionDeCiudad(linea, siguiente) ||
-        /^(DEL GOBIERNO|DE LA|FUNCIÓN|PÚBLICA|PUBLICA|CIA|CIÓN|TAL|Y PORTAVOCÍA)\b/i.test(
+        /^(DE|DEL|LA|EL|LOS|LAS|Y|EN|POR|PARA|CON|SIN|AL|DEL GOBIERNO|DE LA|FUNCIÓN|PÚBLICA|PUBLICA|CIA|CIÓN|TAL|Y PORTAVOCÍA)\b/i.test(
           siguiente,
         );
 
