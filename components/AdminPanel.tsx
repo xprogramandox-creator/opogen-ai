@@ -108,6 +108,16 @@ type AnaliticaAdmin = {
     premium: number;
     freemium: number;
     invitados: number;
+    total: number;
+    detalle: Array<{
+      sessionId: string;
+      usuarioClave: string;
+      usuario: string;
+      rol: "premium" | "freemium" | "invitado";
+      ip: string;
+      primeraVisita: string;
+      ultimaActividad: string;
+    }>;
   };
 };
 
@@ -1206,6 +1216,70 @@ export default function AdminPanel() {
                     </p>
                   </div>
                 ))}
+              </div>
+
+              <div className="mt-5 border-t border-[var(--th)] pt-4">
+                <div className="flex flex-wrap items-end justify-between gap-2">
+                  <div>
+                    <h3 className="text-sm font-bold text-[var(--txt)]">
+                      {tAnalitica("accessDetailTitle")}
+                    </h3>
+                    <p className="mt-0.5 text-xs text-[var(--txt3)]">
+                      {tAnalitica("accessDetailHint")}
+                    </p>
+                  </div>
+                  <p className="text-xs font-bold text-[var(--txt2)]">
+                    {tAnalitica("totalAccess")}:{" "}
+                    {analitica?.accesos.total || 0}
+                  </p>
+                </div>
+
+                {analitica?.accesos.detalle.length ? (
+                  <div className="mt-3 overflow-x-auto">
+                    <table className="w-full min-w-[680px] text-left text-xs">
+                      <thead className="text-[var(--txt3)]">
+                        <tr>
+                          <th className="px-2 py-2 font-bold">{tAnalitica("user")}</th>
+                          <th className="px-2 py-2 font-bold">{tAnalitica("role")}</th>
+                          <th className="px-2 py-2 font-bold">{tAnalitica("ip")}</th>
+                          <th className="px-2 py-2 font-bold">{tAnalitica("firstVisit")}</th>
+                          <th className="px-2 py-2 font-bold">{tAnalitica("lastActivity")}</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-[var(--th)] text-[var(--txt2)]">
+                        {analitica.accesos.detalle.map((acceso) => (
+                          <tr key={`${acceso.sessionId}-${acceso.ultimaActividad}`}>
+                            <td className="px-2 py-2 font-semibold text-[var(--txt)]">
+                              {acceso.usuario}
+                            </td>
+                            <td className="px-2 py-2">
+                              {tAnalitica(
+                                acceso.rol === "premium"
+                                  ? "premiumAccess"
+                                  : acceso.rol === "freemium"
+                                    ? "freeAccess"
+                                    : "guestAccess",
+                              )}
+                            </td>
+                            <td className="px-2 py-2 font-mono text-[11px]">
+                              {acceso.ip}
+                            </td>
+                            <td className="px-2 py-2">
+                              {new Date(acceso.primeraVisita).toLocaleString("es-ES")}
+                            </td>
+                            <td className="px-2 py-2">
+                              {new Date(acceso.ultimaActividad).toLocaleString("es-ES")}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                ) : (
+                  <p className="mt-3 text-xs text-[var(--txt3)]">
+                    {tAnalitica("noAccess")}
+                  </p>
+                )}
               </div>
             </div>
 

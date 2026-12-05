@@ -883,7 +883,15 @@
     "guestAccess": "Invités",
     "lastActivity": "Dernière activité",
     "loading": "Chargement de l'analytique…",
-    "error": "Impossible de charger les statistiques."
+    "error": "Impossible de charger les statistiques.",
+    "accessDetailTitle": "Utilisateurs connectés",
+    "accessDetailHint": "Sessions enregistrées pour le jour sélectionné.",
+    "user": "Utilisateur",
+    "role": "Type",
+    "ip": "IP",
+    "firstVisit": "Première visite",
+    "noAccess": "Aucune visite enregistrée pour ce jour.",
+    "totalAccess": "Sessions"
   },
   "AdminGuests": {
     "tab": "Invités",

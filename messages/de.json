@@ -883,7 +883,15 @@
     "guestAccess": "Gäste",
     "lastActivity": "Letzte Aktivität",
     "loading": "Analytik wird geladen…",
-    "error": "Statistiken konnten nicht geladen werden."
+    "error": "Statistiken konnten nicht geladen werden.",
+    "accessDetailTitle": "Zugriffe von Nutzern",
+    "accessDetailHint": "Sitzungen für den ausgewählten Tag.",
+    "user": "Nutzer",
+    "role": "Typ",
+    "ip": "IP",
+    "firstVisit": "Erster Besuch",
+    "noAccess": "Für diesen Tag sind keine Zugriffe erfasst.",
+    "totalAccess": "Sitzungen"
   },
   "AdminGuests": {
     "tab": "Gäste",

@@ -883,7 +883,15 @@
     "guestAccess": "Guests",
     "lastActivity": "Last activity",
     "loading": "Loading analytics…",
-    "error": "Could not load statistics."
+    "error": "Could not load statistics.",
+    "accessDetailTitle": "Users who visited",
+    "accessDetailHint": "Sessions recorded for the selected day.",
+    "user": "User",
+    "role": "Type",
+    "ip": "IP",
+    "firstVisit": "First visit",
+    "noAccess": "No visits recorded for this day.",
+    "totalAccess": "Sessions"
   },
   "AdminGuests": {
     "tab": "Guests",

@@ -1417,6 +1417,16 @@ export function borrarActividadInvitados(fecha?: string): number {
   return Number((resultado as { changes?: number }).changes || 0);
 }
 
+export type DetalleAccesoAdmin = {
+  sessionId: string;
+  usuarioClave: string;
+  usuario: string;
+  rol: "premium" | "freemium" | "invitado";
+  ip: string;
+  primeraVisita: string;
+  ultimaActividad: string;
+};
+
 export function obtenerAnaliticaAdmin(fecha?: string): {
   activos: {
     premium: Array<{
@@ -1436,6 +1446,8 @@ export function obtenerAnaliticaAdmin(fecha?: string): {
     premium: number;
     freemium: number;
     invitados: number;
+    total: number;
+    detalle: DetalleAccesoAdmin[];
   };
 } {
   const db = abrirDb();
@@ -1475,18 +1487,48 @@ export function obtenerAnaliticaAdmin(fecha?: string): {
     )
     .get(limiteActivo) as { total?: number };
 
-  const accesos = db
-    .prepare(
-      `SELECT rol, COUNT(*) AS total
-       FROM analitica_sesiones
-       WHERE dia = ?
-         AND ip NOT IN (SELECT ip FROM ips_admin)
-       GROUP BY rol`,
-    )
-    .all(dia) as Array<{
-    rol: "premium" | "freemium" | "invitado";
-    total: number;
-  }>;
+  const detalle = (
+    db
+      .prepare(
+        `SELECT session_id, usuario_clave, usuario_nombre, rol,
+                primera_visita, ultima_actividad, ip
+         FROM analitica_sesiones
+         WHERE dia = ?
+           AND ip NOT IN (SELECT ip FROM ips_admin)
+         ORDER BY ultima_actividad DESC`,
+      )
+      .all(dia) as Array<{
+      session_id: string;
+      usuario_clave: string;
+      usuario_nombre: string;
+      rol: "premium" | "freemium" | "invitado";
+      primera_visita: string;
+      ultima_actividad: string;
+      ip: string;
+    }>
+  ).map((fila) => ({
+    sessionId: fila.session_id,
+    usuarioClave: fila.usuario_clave,
+    usuario:
+      fila.usuario_nombre.trim() ||
+      fila.usuario_clave.trim() ||
+      (fila.rol === "invitado" ? "Invitado" : "Usuario"),
+    rol: fila.rol,
+    ip: fila.ip?.trim() || "No disponible",
+    primeraVisita: fila.primera_visita,
+    ultimaActividad: fila.ultima_actividad,
+  }));
+
+  const unicos = (rol: "premium" | "freemium" | "invitado") =>
+    new Set(
+      detalle
+        .filter((fila) => fila.rol === rol)
+        .map((fila) =>
+          rol === "invitado"
+            ? fila.sessionId
+            : fila.usuarioClave || fila.usuario,
+        ),
+    ).size;
 
   return {
     activos: {
@@ -1508,15 +1550,11 @@ export function obtenerAnaliticaAdmin(fecha?: string): {
     },
     accesos: {
       dia,
-      premium:
-        accesos.find((acceso) => acceso.rol === "premium")?.total ||
-        0,
-      freemium:
-        accesos.find((acceso) => acceso.rol === "freemium")?.total ||
-        0,
-      invitados:
-        accesos.find((acceso) => acceso.rol === "invitado")?.total ||
-        0,
+      premium: unicos("premium"),
+      freemium: unicos("freemium"),
+      invitados: unicos("invitado"),
+      total: detalle.length,
+      detalle,
     },
   };
 }

@@ -883,7 +883,15 @@
     "guestAccess": "Ospiti",
     "lastActivity": "Ultima attività",
     "loading": "Caricamento analisi…",
-    "error": "Impossibile caricare le statistiche."
+    "error": "Impossibile caricare le statistiche.",
+    "accessDetailTitle": "Utenti che hanno effettuato l'accesso",
+    "accessDetailHint": "Sessioni registrate per il giorno selezionato.",
+    "user": "Utente",
+    "role": "Tipo",
+    "ip": "IP",
+    "firstVisit": "Prima visita",
+    "noAccess": "Nessun accesso registrato per questo giorno.",
+    "totalAccess": "Sessioni"
   },
   "AdminGuests": {
     "tab": "Ospiti",

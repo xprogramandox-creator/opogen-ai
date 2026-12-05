@@ -883,7 +883,15 @@
     "guestAccess": "Convidados",
     "lastActivity": "Última atividade",
     "loading": "A carregar análise…",
-    "error": "Não foi possível carregar as estatísticas."
+    "error": "Não foi possível carregar as estatísticas.",
+    "accessDetailTitle": "Utilizadores que acederam",
+    "accessDetailHint": "Sessões registadas para o dia selecionado.",
+    "user": "Utilizador",
+    "role": "Tipo",
+    "ip": "IP",
+    "firstVisit": "Primeira visita",
+    "noAccess": "Não há acessos registados para este dia.",
+    "totalAccess": "Sessões"
   },
   "AdminGuests": {
     "tab": "Convidados",
