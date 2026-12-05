@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import OpenAI from "openai";
 import { generarTextoGemini } from "@/lib/gemini";
+import { MARCA_MARKDOWN } from "@/lib/markitdown";
 import { ThinkingLevel } from "@google/genai";
 import {
   leerUsoFreemium,
@@ -965,6 +966,27 @@ function construirEvitar(historial: string[]): string {
     .join("\n");
 }
 
+function construirPromptMarkdown(
+  cantidad: number,
+  texto: string,
+  evitar: string,
+  idioma: string,
+  tipoEstudio: string,
+): string {
+  return `Genera exactamente ${cantidad} preguntas tipo test sobre el siguiente Markdown.
+Nivel: ${tipoEstudio}. Idioma: ${idioma}.
+No repitas: ${evitar || "ninguna"}.
+Devuelve solo JSON válido, sin Markdown.
+
+FORMATO:
+{"preguntas":[{"enunciado":"...","opciones":["A","B","C","D"],"correcta":0,"explicacion":"..."}]}
+
+MATERIAL:
+"""
+${texto}
+"""`;
+}
+
 export function construirPrompt(
   cantidad: number,
   texto: string,
@@ -1128,27 +1150,45 @@ async function llamarProveedor(
 Es OBLIGATORIO que TODAS las preguntas traten exclusivamente sobre el tema '${trabajo.tema}'. No incluyas preguntas de cultura general ni de otros temas. Si el tema es 'Ríos de España', todas las preguntas deben ser sobre ríos de España.`
     : "";
 
-  const prompt = construirPrompt(
-    trabajo.cantidad,
+  const esMaterialMarkdown = textoParaIA.includes(MARCA_MARKDOWN);
+  if (esMaterialMarkdown) {
+    textoParaIA = textoParaIA.replaceAll(MARCA_MARKDOWN, "").trim();
+  }
+
+  const textoParaPrompt =
     trabajador.nombre === "Gemini"
       ? textoParaIA.slice(0, MAX_TEXTO_GEMINI)
-      : textoParaIA,
-    tipoEstudio,
-    dificultad,
-    evitar,
-    idioma,
-    esArcade,
-    semilla,
-    trabajo.tema,
-    edadNino,
-  );
+      : textoParaIA;
 
-  const instruccionesSistema = `${construirInstruccionesSistema(
-    tipoEstudio,
-    idioma,
-    semilla,
-    edadNino,
-  )}${reglaTema ? `\n\n${reglaTema}` : ""}`;
+  const prompt = esMaterialMarkdown
+    ? construirPromptMarkdown(
+        trabajo.cantidad,
+        textoParaPrompt,
+        evitar,
+        idioma,
+        tipoEstudio,
+      )
+    : construirPrompt(
+        trabajo.cantidad,
+        textoParaPrompt,
+        tipoEstudio,
+        dificultad,
+        evitar,
+        idioma,
+        esArcade,
+        semilla,
+        trabajo.tema,
+        edadNino,
+      );
+
+  const instruccionesSistema = esMaterialMarkdown
+    ? "Genera un test tipo test sobre el Markdown proporcionado. Devuelve solo JSON."
+    : `${construirInstruccionesSistema(
+        tipoEstudio,
+        idioma,
+        semilla,
+        edadNino,
+      )}${reglaTema ? `\n\n${reglaTema}` : ""}`;
 
   console.log(`[IA] Prompt final enviado a ${trabajador.nombre}`, {
     perfilKids: edadNino || "no-kids",

@@ -2,6 +2,10 @@ import { NextResponse } from "next/server";
 import { createHash } from "node:crypto";
 import { extractText } from "unpdf";
 import { extractRawText } from "mammoth";
+import {
+  convertirPdfConMarkitdown,
+  MARCA_MARKDOWN,
+} from "@/lib/markitdown";
 import { obtenerIpCliente } from "@/lib/ip";
 
 export const maxDuration = 60;
@@ -520,12 +524,28 @@ async function extraerTextoArchivo(
   mime: string,
 ): Promise<string> {
   if (mime === "application/pdf") {
+    // MarkItDown produce Markdown limpio y reduce el material enviado a la IA.
+    const markdown = await convertirPdfConMarkitdown(file);
+    if (markdown) {
+      const textoMarkdown = limpiarTexto(markdown);
+
+      if (textoMarkdown.length >= 40) {
+        console.log(
+          `[Extraer] PDF ${file.name}: MarkItDown ${textoMarkdown.length} caracteres`,
+        );
+        return `${MARCA_MARKDOWN}\n${textoMarkdown}`;
+      }
+    }
+
     const bytes = new Uint8Array(await file.arrayBuffer());
     const resultado = await extractText(bytes, {
       mergePages: true,
     });
 
     const texto = limpiarTexto(resultado.text || "");
+    console.log(
+      `[Extraer] PDF ${file.name}: respaldo unpdf ${texto.length} caracteres`,
+    );
 
     if (texto.length >= 40) {
       return texto;
