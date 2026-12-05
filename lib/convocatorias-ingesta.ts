@@ -4,6 +4,7 @@ import {
   eliminarCaducadas,
   guardarBorradorConvocatoria,
   limpiarConvocatoriasManuales,
+  limpiarTodasConvocatoriasUnaVez,
   publicarPendientes,
 } from "@/lib/convocatorias-db";
 import {
@@ -51,6 +52,7 @@ export type ResultadoFuente = {
 export type ResumenIngesta = {
   ejecutadaEn: string;
   limpieza: {
+    resetTotal: number;
     manualesEliminadas: number;
     caducadasEliminadas: number;
     pendientesPublicadas: number;
@@ -74,7 +76,28 @@ function limpiarHtml(valor: string): string {
 }
 
 function normalizarTitulo(valor: string): string {
-  return valor.replace(/\s+/g, " ").replace(/^convocatoria[.:\s-]*/i, "").trim();
+  let titulo = valor
+    .replace(/\s+/g, " ")
+    .replace(/^convocatoria[.:\s-]*/i, "")
+    .trim();
+
+  // Restos de columnas/saltos del PDF que llegan como prefijo de una palabra.
+  const reparaciones: Array<[RegExp, string]> = [
+    [/^NISTRACIÓN\b/i, "ADMINISTRACIÓN"],
+    [/^TARIAS\b/i, "SECRETARÍAS"],
+    [/^MIENTO\b/i, "AYUNTAMIENTO"],
+    [/^CIÓN\b/i, "DIPUTACIÓN"],
+  ];
+  for (const [patron, completo] of reparaciones) {
+    if (patron.test(titulo)) {
+      titulo = titulo.replace(patron, completo);
+      break;
+    }
+  }
+
+  return titulo
+    .replace(/^(FUNCIÓN PÚBLICA|DEL GOBIERNO|DE LA FUNCIÓN PÚBLICA)\s+/i, "")
+    .trim();
 }
 
 function absoluteUrl(href: string, base: string): string {
@@ -118,6 +141,23 @@ function categoriaDeTexto(texto: string, organismo = ""): string {
     return "Autonómica";
   }
   return "Estatal";
+}
+
+function categoriaFinal(
+  categoria: string,
+  organismo: string,
+  titulo: string,
+): string {
+  if (!esOrganismoEstatal(organismo, titulo)) return categoria;
+
+  if (/defensa/i.test(organismo)) return "Defensa";
+  if (/correos/i.test(organismo)) return "Correos";
+  if (/justicia/i.test(organismo)) return "Justicia";
+  if (/interior|polic[ií]a nacional|guardia civil|penitenciari/i.test(organismo)) {
+    return "Seguridad";
+  }
+
+  return categoria === "Sanidad" ? "Estatal" : categoria;
 }
 
 function extraerPlazas(texto: string): string {
@@ -244,7 +284,11 @@ function parsearBOE(xml: string): ItemDetectado[] {
 
       if (!esConvocatoria) continue;
 
-      const categoria = categoriaDeTexto(`${titulo} ${epigrafe}`, organismo);
+      const categoria = categoriaFinal(
+        categoriaDeTexto(`${titulo} ${epigrafe}`, organismo),
+        organismo,
+        `${titulo} ${epigrafe}`,
+      );
       const estatal = esOrganismoEstatal(organismo, titulo, epigrafe);
       const comunidad = estatal
         ? "Estatal"
@@ -340,10 +384,14 @@ function parsearBoletinPdf(texto: string, enlacePdf: string): ItemDetectado[] {
     while (indiceCuerpo < antesDeVia.length) {
       const linea = antesDeVia[indiceCuerpo];
       lineasOrganismo.push(linea);
-      if (
-        linea.endsWith("-") &&
-        indiceCuerpo + 1 < antesDeVia.length
-      ) {
+      const siguiente = antesDeVia[indiceCuerpo + 1] ?? "";
+      const continuacion =
+        linea.endsWith("-") ||
+        /^(DEL GOBIERNO|DE LA|FUNCIÓN|PÚBLICA|PUBLICA|CIA|CIÓN|TAL|Y PORTAVOCÍA)\b/i.test(
+          siguiente,
+        );
+
+      if (continuacion && indiceCuerpo + 1 < antesDeVia.length) {
         indiceCuerpo += 1;
         continue;
       }
@@ -359,11 +407,15 @@ function parsearBoletinPdf(texto: string, enlacePdf: string): ItemDetectado[] {
 
     const plazas = extraerPlazas(bloque);
     const plazo = extraerPlazo(bloque);
-    const categoria = categoriaDeTexto(`${titulo} ${organismo}`, organismo);
+    const categoria = categoriaFinal(
+      categoriaDeTexto(`${titulo} ${organismo}`, organismo),
+      organismo,
+      titulo,
+    );
     const estatal = esOrganismoEstatal(organismo, titulo);
     const comunidad =
-      comunidadEnPosicion(posicion) ||
       (estatal ? "Estatal" : inferirComunidad(organismo, titulo)) ||
+      comunidadEnPosicion(posicion) ||
       (categoria === "Estatal" ? "Estatal" : "");
 
     items.push({
@@ -588,6 +640,8 @@ async function ejecutarFuente(
 }
 
 export async function ejecutarIngestaConvocatorias(): Promise<ResumenIngesta> {
+  // Borrado único de la base heredada. La marca interna evita repetirlo.
+  const resetTotal = limpiarTodasConvocatoriasUnaVez();
   // Solo el cron puede insertar noticias: fuera filas manuales, caducadas y
   // cualquier pendiente antiguo.
   const manualesEliminadas = limpiarConvocatoriasManuales();
@@ -626,6 +680,7 @@ export async function ejecutarIngestaConvocatorias(): Promise<ResumenIngesta> {
   return {
     ejecutadaEn: new Date().toISOString(),
     limpieza: {
+      resetTotal,
       manualesEliminadas,
       caducadasEliminadas,
       pendientesPublicadas,

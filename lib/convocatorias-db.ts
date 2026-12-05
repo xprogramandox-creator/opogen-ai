@@ -221,6 +221,32 @@ export function publicarPendientes(): number {
   return Number(resultado.changes);
 }
 
+/**
+ * Limpieza única de la base anterior. La marca evita que un cron posterior
+ * vuelva a borrar las noticias recién importadas.
+ */
+export function limpiarTodasConvocatoriasUnaVez(): number {
+  const db = abrirDb();
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS convocatorias_meta (
+      clave TEXT PRIMARY KEY,
+      valor TEXT NOT NULL
+    );
+  `);
+  const marca = "reset_inicial_2026_12";
+  const yaHecho = db
+    .prepare("SELECT 1 FROM convocatorias_meta WHERE clave = ?")
+    .get(marca);
+
+  if (yaHecho) return 0;
+
+  const resultado = db.prepare("DELETE FROM convocatorias").run();
+  db.prepare("INSERT INTO convocatorias_meta (clave, valor) VALUES (?, ?)")
+    .run(marca, new Date().toISOString());
+
+  return Number(resultado.changes);
+}
+
 /** Limpia filas creadas a mano o sin origen; solo el cron inserta noticias. */
 export function limpiarConvocatoriasManuales(): number {
   const db = abrirDb();
