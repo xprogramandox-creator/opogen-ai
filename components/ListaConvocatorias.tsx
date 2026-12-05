@@ -187,17 +187,23 @@ export default function ListaConvocatorias({
                   {extracto(noticia.cuerpo)}
                 </p>
 
-                <dl className="mt-3 grid grid-cols-2 gap-2 text-xs">
+                <dl className="mt-3 grid grid-cols-3 gap-2 text-xs">
                   <div>
                     <dt className="text-[var(--txt3)]">{t("community")}</dt>
                     <dd className="font-semibold text-[var(--txt2)]">
-                      {noticia.comunidad || "—"}
+                      {noticia.comunidad || t("notSpecified")}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-[var(--txt3)]">{t("places")}</dt>
+                    <dd className="font-semibold text-[var(--txt2)]">
+                      {noticia.plazas || t("notSpecified")}
                     </dd>
                   </div>
                   <div>
                     <dt className="text-[var(--txt3)]">{t("deadline")}</dt>
                     <dd className="font-semibold text-[var(--txt2)]">
-                      {noticia.plazo || "—"}
+                      {noticia.plazo || t("notSpecified")}
                     </dd>
                   </div>
                 </dl>

@@ -1,6 +1,11 @@
 import { createHash } from "node:crypto";
 import { extractText } from "unpdf";
-import { guardarBorradorConvocatoria } from "@/lib/convocatorias-db";
+import {
+  eliminarCaducadas,
+  guardarBorradorConvocatoria,
+  limpiarConvocatoriasManuales,
+  publicarPendientes,
+} from "@/lib/convocatorias-db";
 import {
   esOrganismoEstatal,
   inferirComunidad,
@@ -45,6 +50,11 @@ export type ResultadoFuente = {
 
 export type ResumenIngesta = {
   ejecutadaEn: string;
+  limpieza: {
+    manualesEliminadas: number;
+    caducadasEliminadas: number;
+    pendientesPublicadas: number;
+  };
   resultados: ResultadoFuente[];
 };
 
@@ -535,6 +545,11 @@ async function ejecutarFuente(
 }
 
 export async function ejecutarIngestaConvocatorias(): Promise<ResumenIngesta> {
+  // Solo el cron puede insertar noticias: fuera filas manuales, caducadas y
+  // cualquier pendiente antiguo.
+  const manualesEliminadas = limpiarConvocatoriasManuales();
+  const caducadasEliminadas = eliminarCaducadas();
+  const pendientesPublicadas = publicarPendientes();
   const resultados: ResultadoFuente[] = [];
 
   resultados.push(
@@ -567,6 +582,11 @@ export async function ejecutarIngestaConvocatorias(): Promise<ResumenIngesta> {
 
   return {
     ejecutadaEn: new Date().toISOString(),
+    limpieza: {
+      manualesEliminadas,
+      caducadasEliminadas,
+      pendientesPublicadas,
+    },
     resultados,
   };
 }

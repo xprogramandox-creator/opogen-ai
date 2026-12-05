@@ -1162,6 +1162,9 @@
     "noResults": "Aucune annonce ne correspond à votre recherche.",
     "results": "annonces",
     "community": "Région",
-    "deadline": "Délai"
+    "deadline": "Délai",
+    "notSpecified": "Non spécifié",
+    "places": "Places",
+    "organism": "Organisme"
   }
 }

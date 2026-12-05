@@ -1162,6 +1162,9 @@
     "noResults": "Nenhum concurso corresponde à pesquisa.",
     "results": "concursos",
     "community": "Região",
-    "deadline": "Prazo"
+    "deadline": "Prazo",
+    "notSpecified": "Não especificado",
+    "places": "Vagas",
+    "organism": "Organismo"
   }
 }

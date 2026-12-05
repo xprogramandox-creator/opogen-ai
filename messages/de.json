@@ -1162,6 +1162,9 @@
     "noResults": "Keine Ankündigungen entsprechen deiner Suche.",
     "results": "Ankündigungen",
     "community": "Region",
-    "deadline": "Frist"
+    "deadline": "Frist",
+    "notSpecified": "Nicht angegeben",
+    "places": "Stellen",
+    "organism": "Organisation"
   }
 }

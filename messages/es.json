@@ -1162,6 +1162,9 @@
     "noResults": "No hay convocatorias que coincidan con tu búsqueda.",
     "results": "convocatorias",
     "community": "Comunidad",
-    "deadline": "Plazo"
+    "deadline": "Plazo",
+    "notSpecified": "No especificado",
+    "places": "Plazas",
+    "organism": "Organismo"
   }
 }

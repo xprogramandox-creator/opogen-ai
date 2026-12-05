@@ -1162,6 +1162,9 @@
     "noResults": "No announcements match your search.",
     "results": "announcements",
     "community": "Region",
-    "deadline": "Deadline"
+    "deadline": "Deadline",
+    "notSpecified": "Not specified",
+    "places": "Places",
+    "organism": "Organisation"
   }
 }

@@ -199,23 +199,43 @@ function slugUnico(db: DatabaseSync, base: string): string {
   return slug;
 }
 
-export function archivarCaducadas(): number {
+export function eliminarCaducadas(): number {
+  const db = abrirDb();
+  const resultado = db
+    .prepare("DELETE FROM convocatorias WHERE fecha_caducidad <= ?")
+    .run(new Date().toISOString());
+
+  return Number(resultado.changes);
+}
+
+export function publicarPendientes(): number {
   const db = abrirDb();
   const resultado = db
     .prepare(
       `UPDATE convocatorias
-       SET estado = 'archivada'
-       WHERE estado IN ('pendiente', 'publicada')
-         AND fecha_caducidad <= ?`,
+       SET estado = 'publicada'
+       WHERE estado = 'pendiente' AND fecha_caducidad > ?`,
     )
     .run(new Date().toISOString());
 
   return Number(resultado.changes);
 }
 
+/** Limpia filas creadas a mano o sin origen; solo el cron inserta noticias. */
+export function limpiarConvocatoriasManuales(): number {
+  const db = abrirDb();
+  const resultado = db
+    .prepare(
+      "DELETE FROM convocatorias WHERE TRIM(origen) = '' OR origen = 'manual'",
+    )
+    .run();
+
+  return Number(resultado.changes);
+}
+
 export function listarConvocatoriasAdmin(): Convocatoria[] {
   const db = abrirDb();
-  archivarCaducadas();
+  eliminarCaducadas();
 
   return db
     .prepare("SELECT * FROM convocatorias ORDER BY fecha_publicacion DESC, id DESC")
@@ -225,7 +245,7 @@ export function listarConvocatoriasAdmin(): Convocatoria[] {
 
 export function listarConvocatoriasPublicas(): Convocatoria[] {
   const db = abrirDb();
-  archivarCaducadas();
+  eliminarCaducadas();
 
   return db
     .prepare(
@@ -241,7 +261,7 @@ export function obtenerConvocatoriaPublica(
   slug: string,
 ): Convocatoria | null {
   const db = abrirDb();
-  archivarCaducadas();
+  eliminarCaducadas();
 
   const fila = db
     .prepare(
@@ -358,7 +378,7 @@ export function eliminarConvocatoria(id: number): boolean {
 }
 
 /**
- * Guarda una convocatoria detectada por el cron como borrador pendiente.
+ * Guarda una convocatoria detectada por el cron y la publica automáticamente.
  * La clave (origen, externaId) evita duplicados entre ejecuciones diarias.
  */
 export function guardarBorradorConvocatoria(

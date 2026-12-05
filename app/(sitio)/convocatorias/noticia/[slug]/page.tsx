@@ -113,6 +113,41 @@ export default async function ConvocatoriaDetallePage({ params }: Props) {
               {t("source")}: {noticia.fuente}
             </p>
           ) : null}
+
+          <dl className="mt-5 grid gap-3 rounded-2xl border border-[var(--th)] bg-[var(--card)] p-4 text-sm sm:grid-cols-2">
+            <div>
+              <dt className="text-xs font-bold uppercase tracking-wide text-[var(--txt3)]">
+                {t("organism")}
+              </dt>
+              <dd className="mt-0.5 font-semibold text-[var(--txt2)]">
+                {noticia.organismo || t("notSpecified")}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-xs font-bold uppercase tracking-wide text-[var(--txt3)]">
+                {t("community")}
+              </dt>
+              <dd className="mt-0.5 font-semibold text-[var(--txt2)]">
+                {noticia.comunidad || t("notSpecified")}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-xs font-bold uppercase tracking-wide text-[var(--txt3)]">
+                {t("places")}
+              </dt>
+              <dd className="mt-0.5 font-semibold text-[var(--txt2)]">
+                {noticia.plazas || t("notSpecified")}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-xs font-bold uppercase tracking-wide text-[var(--txt3)]">
+                {t("deadline")}
+              </dt>
+              <dd className="mt-0.5 font-semibold text-[var(--txt2)]">
+                {noticia.plazo || t("notSpecified")}
+              </dd>
+            </div>
+          </dl>
         </header>
 
         <div className="mt-8 rounded-3xl border border-white/40 bg-gradient-to-br from-sky-100/80 to-blue-300/65 p-6 shadow-xl ring-1 ring-inset ring-sky-200/40 backdrop-blur-md dark:border-white/10 dark:bg-none dark:bg-[#141b2d]/50 dark:ring-sky-400/20 sm:p-8">

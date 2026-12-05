@@ -1162,6 +1162,9 @@
     "noResults": "Nessun bando corrisponde alla ricerca.",
     "results": "bandi",
     "community": "Regione",
-    "deadline": "Scadenza"
+    "deadline": "Scadenza",
+    "notSpecified": "Non specificato",
+    "places": "Posti",
+    "organism": "Organismo"
   }
 }
