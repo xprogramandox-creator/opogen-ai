@@ -392,12 +392,27 @@ export function guardarBorradorConvocatoria(
     | undefined;
 
   if (existente) {
-    // Los borradores de versiones anteriores pasan a publicados en la
-    // siguiente ejecución del cron.
-    if (existente.estado === "pendiente") {
-      db.prepare("UPDATE convocatorias SET estado = 'publicada' WHERE id = ?")
-        .run(existente.id);
-    }
+    // Se actualizan también los registros ya existentes: así el cron corrige
+    // títulos/cuerpos antiguos (por ejemplo, títulos cortados por el PDF).
+    db.prepare(
+      `UPDATE convocatorias
+       SET titulo = ?, cuerpo = ?, fuente = ?, categoria = ?,
+           comunidad = ?, organismo = ?, plazas = ?, plazo = ?,
+           enlace = ?, estado = 'publicada'
+       WHERE id = ?`,
+    ).run(
+      entrada.titulo.trim(),
+      entrada.cuerpo.trim(),
+      entrada.fuente?.trim() ?? "",
+      entrada.categoria?.trim() ?? "",
+      entrada.comunidad?.trim() ?? "",
+      entrada.organismo?.trim() ?? "",
+      entrada.plazas?.trim() ?? "",
+      entrada.plazo?.trim() ?? "",
+      entrada.enlace?.trim() ?? "",
+      existente.id,
+    );
+
     return false;
   }
 
