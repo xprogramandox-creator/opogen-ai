@@ -1,8 +1,12 @@
-import { getLocale, getTranslations } from "next-intl/server";
+"use client";
+
+import { useMemo, useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import type { Convocatoria } from "@/lib/convocatorias-db";
 import {
   COMUNIDADES,
+  NOMBRE_NACIONAL,
   SLUG_NACIONAL,
   esNacional,
   inferirComunidad,
@@ -15,6 +19,13 @@ type Props = {
   titulo?: string;
   subtitulo?: string;
 };
+
+function sinAcentos(valor: string): string {
+  return valor
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase();
+}
 
 function extracto(cuerpo: string): string {
   const limpio = cuerpo.replace(/\s+/g, " ").trim();
@@ -49,25 +60,34 @@ export function filtrarConvocatorias(
   );
 }
 
-export default async function ListaConvocatorias({
+export default function ListaConvocatorias({
   noticias,
   activa,
   titulo,
   subtitulo,
 }: Props) {
-  const [locale, t] = await Promise.all([
-    getLocale(),
-    getTranslations("Convocatorias"),
-  ]);
-  const formato = new Intl.DateTimeFormat(locale, { dateStyle: "long" });
-  const visibles = filtrarConvocatorias(noticias, activa);
+  const t = useTranslations("Convocatorias");
+  const locale = useLocale();
+  const [comunidadActiva, setComunidadActiva] = useState(activa);
+  const [busqueda, setBusqueda] = useState("");
 
-  const enlaceClase = (slug: string) =>
-    `shrink-0 rounded-full border px-3.5 py-2 text-xs font-bold transition-colors ${
-      activa === slug
-        ? "border-[var(--azul)] bg-[var(--azul)] text-white"
-        : "border-[var(--th)] bg-[var(--card)] text-[var(--txt2)] hover:border-[var(--azul)]/50 hover:text-[var(--azul)]"
-    }`;
+  const formato = useMemo(
+    () => new Intl.DateTimeFormat(locale, { dateStyle: "long" }),
+    [locale],
+  );
+
+  const visibles = useMemo(() => {
+    const filtradas = filtrarConvocatorias(noticias, comunidadActiva);
+    const termino = sinAcentos(busqueda.trim());
+
+    if (!termino) return filtradas;
+
+    return filtradas.filter((noticia) =>
+      sinAcentos(
+        `${noticia.titulo} ${noticia.cuerpo} ${noticia.organismo} ${noticia.categoria} ${noticia.comunidad}`,
+      ).includes(termino),
+    );
+  }, [noticias, comunidadActiva, busqueda]);
 
   return (
     <main id="contenido" className="min-h-app bg-transparent font-sans">
@@ -84,36 +104,46 @@ export default async function ListaConvocatorias({
           </p>
         </header>
 
-        <nav
-          aria-label={t("filter")}
-          className="mt-7 flex gap-2 overflow-x-auto pb-2 [scrollbar-width:thin]"
-        >
-          <Link href="/convocatorias" className={enlaceClase("todas")}>
-            {t("all")}
-          </Link>
-          <Link
-            href={`/convocatorias/${SLUG_NACIONAL}`}
-            className={enlaceClase(SLUG_NACIONAL)}
-          >
-            {t("national")}
-          </Link>
-          {COMUNIDADES.map((comunidad) => (
-            <Link
-              key={comunidad.slug}
-              href={`/convocatorias/${comunidad.slug}`}
-              className={enlaceClase(comunidad.slug)}
+        <div className="mt-7 grid gap-3 sm:grid-cols-[minmax(0,1fr)_280px]">
+          <label className="grid gap-1.5 text-xs font-bold uppercase tracking-wide text-[var(--txt2)]">
+            {t("search")}
+            <input
+              type="search"
+              value={busqueda}
+              onChange={(evento) => setBusqueda(evento.target.value)}
+              placeholder={t("searchPlaceholder")}
+              className="h-11 w-full rounded-xl border border-[var(--th)] bg-[var(--card)] px-3.5 text-sm font-normal normal-case tracking-normal text-[var(--txt)] outline-none placeholder:text-[var(--txt3)] focus:border-[var(--azul)] focus:ring-2 focus:ring-[var(--azul)]/25"
+            />
+          </label>
+
+          <label className="grid gap-1.5 text-xs font-bold uppercase tracking-wide text-[var(--txt2)]">
+            {t("communityFilter")}
+            <select
+              value={comunidadActiva}
+              onChange={(evento) => setComunidadActiva(evento.target.value)}
+              className="h-11 w-full rounded-xl border border-[var(--th)] bg-[var(--card)] px-3.5 text-sm font-normal normal-case tracking-normal text-[var(--txt)] outline-none focus:border-[var(--azul)] focus:ring-2 focus:ring-[var(--azul)]/25"
             >
-              {comunidad.nombre}
-            </Link>
-          ))}
-        </nav>
+              <option value="todas">{t("all")}</option>
+              <option value={SLUG_NACIONAL}>{NOMBRE_NACIONAL}</option>
+              {COMUNIDADES.map((comunidad) => (
+                <option key={comunidad.slug} value={comunidad.slug}>
+                  {comunidad.nombre}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+
+        <p className="mt-4 text-xs font-semibold text-[var(--txt3)]" role="status">
+          {visibles.length} {t("results")}
+        </p>
 
         {visibles.length === 0 ? (
-          <p className="mt-10 rounded-2xl border border-dashed border-[var(--th)] bg-[var(--card)] p-6 text-sm text-[var(--txt2)]">
-            {t("empty")}
+          <p className="mt-6 rounded-2xl border border-dashed border-[var(--th)] bg-[var(--card)] p-6 text-sm text-[var(--txt2)]">
+            {t("noResults")}
           </p>
         ) : (
-          <div className="mt-8 grid gap-5 sm:grid-cols-2">
+          <div className="mt-6 grid gap-5 sm:grid-cols-2">
             {visibles.map((noticia) => (
               <article
                 key={noticia.id}
@@ -147,9 +177,30 @@ export default async function ListaConvocatorias({
                   </Link>
                 </h2>
 
+                {noticia.organismo ? (
+                  <p className="mt-2 text-xs font-bold text-[var(--txt2)]">
+                    {noticia.organismo}
+                  </p>
+                ) : null}
+
                 <p className="mt-2 flex-1 text-sm leading-relaxed text-[var(--txt2)]">
                   {extracto(noticia.cuerpo)}
                 </p>
+
+                <dl className="mt-3 grid grid-cols-2 gap-2 text-xs">
+                  <div>
+                    <dt className="text-[var(--txt3)]">{t("community")}</dt>
+                    <dd className="font-semibold text-[var(--txt2)]">
+                      {noticia.comunidad || "—"}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-[var(--txt3)]">{t("deadline")}</dt>
+                    <dd className="font-semibold text-[var(--txt2)]">
+                      {noticia.plazo || "—"}
+                    </dd>
+                  </div>
+                </dl>
 
                 <div className="mt-4 flex items-center justify-between gap-3 border-t border-white/40 pt-3 text-xs dark:border-white/10">
                   <span className="truncate text-[var(--txt3)]">

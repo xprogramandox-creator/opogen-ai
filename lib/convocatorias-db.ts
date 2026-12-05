@@ -364,12 +364,23 @@ export function eliminarConvocatoria(id: number): boolean {
 export function guardarBorradorConvocatoria(
   entrada: EntradaConvocatoria & { externaId: string },
 ): boolean {
-  const existente = abrirDb()
-    .prepare("SELECT 1 FROM convocatorias WHERE origen = ? AND externa_id = ?")
-    .get(entrada.origen ?? "", entrada.externaId);
+  const db = abrirDb();
+  const existente = db
+    .prepare("SELECT id, estado FROM convocatorias WHERE origen = ? AND externa_id = ?")
+    .get(entrada.origen ?? "", entrada.externaId) as
+    | { id: number; estado: string }
+    | undefined;
 
-  if (existente) return false;
+  if (existente) {
+    // Los borradores de versiones anteriores pasan a publicados en la
+    // siguiente ejecución del cron.
+    if (existente.estado === "pendiente") {
+      db.prepare("UPDATE convocatorias SET estado = 'publicada' WHERE id = ?")
+        .run(existente.id);
+    }
+    return false;
+  }
 
-  crearConvocatoria({ ...entrada, estado: "pendiente" });
+  crearConvocatoria({ ...entrada, estado: "publicada" });
   return true;
 }

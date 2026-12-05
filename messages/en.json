@@ -22,7 +22,8 @@
     "goPremium": "Go Premium",
     "agenda": "My Agenda",
     "adminPanel": "Admin panel",
-    "admin": "Admin panel"
+    "admin": "Admin panel",
+    "convocatorias": "Announcements"
   },
   "Agenda": {
     "kicker": "My diary",
@@ -953,8 +954,7 @@
     "contact": "Contact",
     "rights": "All rights reserved.",
     "home": "OpoGen AI, home page",
-    "tagline": "Your intelligent study companion.",
-    "convocatorias": "Announcements"
+    "tagline": "Your intelligent study companion."
   },
   "AdminPending": {
     "tab": "Pending",
@@ -1155,6 +1155,13 @@
     "national": "National / State",
     "filter": "Filter by region",
     "communitySubtitle": "Announcements and news from {comunidad}.",
-    "nationalSubtitle": "National or state-level exams and announcements."
+    "nationalSubtitle": "National or state-level exams and announcements.",
+    "search": "Search",
+    "searchPlaceholder": "Title, body, organisation...",
+    "communityFilter": "Region",
+    "noResults": "No announcements match your search.",
+    "results": "announcements",
+    "community": "Region",
+    "deadline": "Deadline"
   }
 }

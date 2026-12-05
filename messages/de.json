@@ -22,7 +22,8 @@
     "goPremium": "Premium werden",
     "agenda": "Mein Kalender",
     "adminPanel": "Admin-Panel",
-    "admin": "Admin-Panel"
+    "admin": "Admin-Panel",
+    "convocatorias": "Ankündigungen"
   },
   "Agenda": {
     "kicker": "Mein Kalender",
@@ -953,8 +954,7 @@
     "contact": "Kontakt",
     "rights": "Alle Rechte vorbehalten.",
     "home": "OpoGen AI, Startseite",
-    "tagline": "Dein intelligenter Lernbegleiter.",
-    "convocatorias": "Ankündigungen"
+    "tagline": "Dein intelligenter Lernbegleiter."
   },
   "AdminPending": {
     "tab": "Ausstehend",
@@ -1155,6 +1155,13 @@
     "national": "National / Staatlich",
     "filter": "Nach Region filtern",
     "communitySubtitle": "Ankündigungen und Neuigkeiten aus {comunidad}.",
-    "nationalSubtitle": "Prüfungen und Ankündigungen auf nationaler Ebene."
+    "nationalSubtitle": "Prüfungen und Ankündigungen auf nationaler Ebene.",
+    "search": "Suchen",
+    "searchPlaceholder": "Titel, Organismus, Inhalt...",
+    "communityFilter": "Region",
+    "noResults": "Keine Ankündigungen entsprechen deiner Suche.",
+    "results": "Ankündigungen",
+    "community": "Region",
+    "deadline": "Frist"
   }
 }

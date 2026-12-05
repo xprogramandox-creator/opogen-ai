@@ -22,7 +22,8 @@
     "goPremium": "Passar a Premium",
     "agenda": "A minha agenda",
     "adminPanel": "Painel administrativo",
-    "admin": "Painel administrativo"
+    "admin": "Painel administrativo",
+    "convocatorias": "Concursos"
   },
   "Agenda": {
     "kicker": "A minha agenda",
@@ -953,8 +954,7 @@
     "contact": "Contacto",
     "rights": "Todos os direitos reservados.",
     "home": "OpoGen AI, página inicial",
-    "tagline": "O teu companheiro de estudo inteligente.",
-    "convocatorias": "Concursos"
+    "tagline": "O teu companheiro de estudo inteligente."
   },
   "AdminPending": {
     "tab": "Pendentes",
@@ -1155,6 +1155,13 @@
     "national": "Nacional / Estatal",
     "filter": "Filtrar por região",
     "communitySubtitle": "Concursos e notícias de {comunidad}.",
-    "nationalSubtitle": "Concursos e avisos de âmbito nacional."
+    "nationalSubtitle": "Concursos e avisos de âmbito nacional.",
+    "search": "Pesquisar",
+    "searchPlaceholder": "Título, organismo, conteúdo...",
+    "communityFilter": "Região",
+    "noResults": "Nenhum concurso corresponde à pesquisa.",
+    "results": "concursos",
+    "community": "Região",
+    "deadline": "Prazo"
   }
 }

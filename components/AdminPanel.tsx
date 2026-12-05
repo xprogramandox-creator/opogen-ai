@@ -13,7 +13,6 @@ import {
   Home,
   MailWarning,
   MessageSquareQuote,
-  Newspaper,
   Pencil,
   Plus,
   RefreshCw,
@@ -1046,14 +1045,6 @@ export default function AdminPanel() {
             >
               <Home className="h-4 w-4 shrink-0" aria-hidden="true" />{" "}
               {tMenu("inicio")}
-            </Link>
-
-            <Link
-              href="/admin/convocatorias"
-              className="inline-flex shrink-0 items-center gap-2 rounded-xl border border-[var(--th)] bg-[var(--card)] px-3.5 py-2.5 text-sm font-bold text-[var(--txt2)] transition-colors hover:border-[var(--azul)]/40 hover:text-[var(--azul)] lg:w-full"
-            >
-              <Newspaper className="h-4 w-4 shrink-0" aria-hidden="true" />
-              Convocatorias
             </Link>
 
             {tabs.map(([id, etiqueta, Icono]) => (

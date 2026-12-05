@@ -22,7 +22,8 @@
     "goPremium": "Hazte Premium",
     "agenda": "Mi Agenda",
     "adminPanel": "Panel administrativo",
-    "admin": "Panel administrativo"
+    "admin": "Panel administrativo",
+    "convocatorias": "Convocatorias"
   },
   "Agenda": {
     "kicker": "Mi agenda",
@@ -953,8 +954,7 @@
     "contact": "Contacto",
     "rights": "Todos los derechos reservados.",
     "home": "OpoGen AI, página de inicio",
-    "tagline": "Tu compañero de estudio inteligente.",
-    "convocatorias": "Convocatorias"
+    "tagline": "Tu compañero de estudio inteligente."
   },
   "AdminPending": {
     "tab": "Pendientes",
@@ -1155,6 +1155,13 @@
     "national": "Nacional / Estatal",
     "filter": "Filtrar por comunidad",
     "communitySubtitle": "Convocatorias y noticias de {comunidad}.",
-    "nationalSubtitle": "Oposiciones y convocatorias de ámbito nacional o estatal."
+    "nationalSubtitle": "Oposiciones y convocatorias de ámbito nacional o estatal.",
+    "search": "Buscar",
+    "searchPlaceholder": "Título, organismo, cuerpo...",
+    "communityFilter": "Comunidad",
+    "noResults": "No hay convocatorias que coincidan con tu búsqueda.",
+    "results": "convocatorias",
+    "community": "Comunidad",
+    "deadline": "Plazo"
   }
 }

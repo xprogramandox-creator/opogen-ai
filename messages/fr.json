@@ -22,7 +22,8 @@
     "goPremium": "Passer à Premium",
     "agenda": "Mon agenda",
     "adminPanel": "Panneau d'administration",
-    "admin": "Panneau d'administration"
+    "admin": "Panneau d'administration",
+    "convocatorias": "Annonces"
   },
   "Agenda": {
     "kicker": "Mon agenda",
@@ -953,8 +954,7 @@
     "contact": "Contact",
     "rights": "Tous droits réservés.",
     "home": "OpoGen AI, page d'accueil",
-    "tagline": "Votre compagnon d'étude intelligent.",
-    "convocatorias": "Annonces"
+    "tagline": "Votre compagnon d'étude intelligent."
   },
   "AdminPending": {
     "tab": "En attente",
@@ -1155,6 +1155,13 @@
     "national": "National / État",
     "filter": "Filtrer par région",
     "communitySubtitle": "Annonces et actualités de {comunidad}.",
-    "nationalSubtitle": "Concours et annonces au niveau national."
+    "nationalSubtitle": "Concours et annonces au niveau national.",
+    "search": "Rechercher",
+    "searchPlaceholder": "Titre, organisme, contenu...",
+    "communityFilter": "Région",
+    "noResults": "Aucune annonce ne correspond à votre recherche.",
+    "results": "annonces",
+    "community": "Région",
+    "deadline": "Délai"
   }
 }

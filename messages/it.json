@@ -22,7 +22,8 @@
     "goPremium": "Passa a Premium",
     "agenda": "La mia agenda",
     "adminPanel": "Pannello di amministrazione",
-    "admin": "Pannello di amministrazione"
+    "admin": "Pannello di amministrazione",
+    "convocatorias": "Bandi"
   },
   "Agenda": {
     "kicker": "La mia agenda",
@@ -953,8 +954,7 @@
     "contact": "Contatti",
     "rights": "Tutti i diritti riservati.",
     "home": "OpoGen AI, pagina iniziale",
-    "tagline": "Il tuo compagno di studio intelligente.",
-    "convocatorias": "Bandi"
+    "tagline": "Il tuo compagno di studio intelligente."
   },
   "AdminPending": {
     "tab": "In attesa",
@@ -1155,6 +1155,13 @@
     "national": "Nazionale / Statale",
     "filter": "Filtra per regione",
     "communitySubtitle": "Bandi e notizie da {comunidad}.",
-    "nationalSubtitle": "Concorsi e bandi a livello nazionale."
+    "nationalSubtitle": "Concorsi e bandi a livello nazionale.",
+    "search": "Cerca",
+    "searchPlaceholder": "Titolo, organismo, contenuto...",
+    "communityFilter": "Regione",
+    "noResults": "Nessun bando corrisponde alla ricerca.",
+    "results": "bandi",
+    "community": "Regione",
+    "deadline": "Scadenza"
   }
 }

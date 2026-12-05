@@ -12,6 +12,7 @@ import {
   Gamepad2,
   Home,
   Lock,
+  Newspaper,
   ShieldCheck,
   Star,
   X,
@@ -24,6 +25,7 @@ type ItemNav = {
   href: string;
   clave:
     | "home"
+    | "convocatorias"
     | "mySpace"
     | "agenda"
     | "stats"
@@ -38,6 +40,7 @@ type ItemNav = {
 
 const ITEMS: ItemNav[] = [
   { href: "/", clave: "home", icono: Home },
+  { href: "/convocatorias", clave: "convocatorias", icono: Newspaper },
   {
     href: "/mi-espacio",
     clave: "mySpace",
