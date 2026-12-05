@@ -49,6 +49,38 @@ jobs:
 
       - name: Trigger Coolify deployment
         if: success()
+        env:
+          COOLIFY_WEBHOOK: ${{ secrets.COOLIFY_WEBHOOK }}
+          COOLIFY_TOKEN: ${{ secrets.COOLIFY_TOKEN }}
         run: |
-          curl --fail --request POST '${{ secrets.COOLIFY_WEBHOOK }}' \
-            --header 'Authorization: Bearer ${{ secrets.COOLIFY_TOKEN }}'
+          set -euo pipefail
+
+          if [ -z "${COOLIFY_WEBHOOK:-}" ] || [ -z "${COOLIFY_TOKEN:-}" ]; then
+            echo "Faltan COOLIFY_WEBHOOK o COOLIFY_TOKEN en los secrets de GitHub." >&2
+            exit 1
+          fi
+
+          respuesta="$(mktemp)"
+          estado=""
+
+          for intento in 1 2 3; do
+            estado="$(curl -sS -o "$respuesta" -w '%{http_code}' \
+              --connect-timeout 15 --max-time 60 \
+              --request POST "$COOLIFY_WEBHOOK" \
+              --header "Authorization: Bearer $COOLIFY_TOKEN")" || estado="000"
+
+            echo "Coolify respondió HTTP $estado (intento $intento/3)"
+            cat "$respuesta"
+
+            if [ "$estado" -ge 200 ] 2>/dev/null && [ "$estado" -lt 300 ] 2>/dev/null; then
+              exit 0
+            fi
+
+            case "$estado" in
+              429|500|502|503|504|000) sleep 10 ;;
+              *) break ;;
+            esac
+          done
+
+          echo "Coolify rechazó el deployment. Revisa COOLIFY_WEBHOOK y COOLIFY_TOKEN." >&2
+          exit 1
