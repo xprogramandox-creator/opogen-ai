@@ -134,6 +134,31 @@ function extraerPlazo(texto: string): string {
   return match?.[1]?.trim() ?? "";
 }
 
+/**
+ * Une líneas del PDF respetando palabras partidas con guion:
+ * "INFORMA-" + "CIÓN" -> "INFORMACIÓN".
+ */
+function unirLineasTitulo(lineas: string[]): string {
+  let resultado = "";
+
+  for (const linea of lineas) {
+    const limpia = linea.trim();
+    if (!limpia) continue;
+    if (/^convocatorias de empleo p[uú]blico$/i.test(limpia)) continue;
+    if (/^\d+$/.test(limpia)) continue;
+
+    if (!resultado) {
+      resultado = limpia;
+    } else if (resultado.endsWith("-")) {
+      resultado = `${resultado.slice(0, -1)}${limpia}`;
+    } else {
+      resultado = `${resultado} ${limpia}`;
+    }
+  }
+
+  return normalizarTitulo(resultado);
+}
+
 async function fetchTexto(url: string): Promise<string> {
   const controller = new AbortController();
   const temporizador = setTimeout(() => controller.abort(), 25_000);
@@ -301,16 +326,34 @@ function parsearBoletinPdf(texto: string, enlacePdf: string): ItemDetectado[] {
       .filter(Boolean);
 
     const indiceVia = lineas.findIndex((linea) => /^v[ií]a:/i.test(linea));
-    const antesDeVia = (indiceVia >= 0 ? lineas.slice(0, indiceVia) : lineas).slice(-6);
-    const organismo =
-      antesDeVia.find((linea) =>
-        /^(MINISTERIO|CONSEJER[IÍ]A|CONSELL|DEPARTAMENTO|AYUNTAMIENTO|DIPUTACI[OÓ]N|UNIVERSIDAD|COMUNIDAD|SERVICIO|GERENCIA|AGENCIA|ENTIDAD|CORTES|PARLAMENTO)/i.test(
-          linea,
-        ),
-      ) ?? antesDeVia[0] ?? "";
-    const cuerpo = antesDeVia.at(-1) ?? organismo;
+    // Sin Vía no es una ficha de convocatoria; evita colar portadas o índices.
+    if (indiceVia < 0) continue;
+    const antesDeVia = lineas.slice(0, indiceVia);
+    const indiceOrganismo = antesDeVia.findIndex((linea) =>
+      /^(MINISTERIO|CONSEJER[IÍ]A|CONSELL|DEPARTAMENTO|AYUNTAMIENTO|DIPUTACI[OÓ]N|UNIVERSIDAD|COMUNIDAD|SERVICIO|GERENCIA|AGENCIA|ENTIDAD|CORTES|PARLAMENTO|SOCIEDAD|INSTITUTO|CONSORCIO|FUNDACI[OÓ]N|ORGANISMO|ADMINISTRACI[OÓ]N|CIUDAD)/i.test(
+        linea,
+      ),
+    );
+    let indiceCuerpo = indiceOrganismo >= 0 ? indiceOrganismo : 0;
+    const lineasOrganismo: string[] = [];
+
+    while (indiceCuerpo < antesDeVia.length) {
+      const linea = antesDeVia[indiceCuerpo];
+      lineasOrganismo.push(linea);
+      if (
+        linea.endsWith("-") &&
+        indiceCuerpo + 1 < antesDeVia.length
+      ) {
+        indiceCuerpo += 1;
+        continue;
+      }
+      break;
+    }
+
+    const organismo = unirLineasTitulo(lineasOrganismo);
+    const cuerpo = unirLineasTitulo(antesDeVia.slice(indiceCuerpo + 1));
     const titulo = normalizarTitulo(
-      `${cuerpo}${organismo && organismo !== cuerpo ? ` - ${organismo}` : ""}`,
+      `${cuerpo || organismo}${organismo && cuerpo ? ` - ${organismo}` : ""}`,
     );
     if (!titulo || !referencia) continue;
 
