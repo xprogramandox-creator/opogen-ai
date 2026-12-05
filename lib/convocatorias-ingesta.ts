@@ -174,6 +174,27 @@ function extraerPlazo(texto: string): string {
   return match?.[1]?.trim() ?? "";
 }
 
+/** Pares de ciudad que el PDF suele partir en dos líneas. */
+const CIUDADES_EN_DOS_LINEAS: Array<[string, string]> = [
+  ["CIUDAD", "REAL"],
+  ["PALMA DE", "MALLORCA"],
+  ["SANTA CRUZ DE", "TENERIFE"],
+  ["LAS", "PALMAS"],
+  ["SAN", "SEBASTIÁN"],
+  ["SANTIAGO DE", "COMPOSTELA"],
+  ["ALCALÁ DE", "HENARES"],
+  ["CASTELLÓN DE LA", "PLANA"],
+  ["VITORIA", "GASTEIZ"],
+];
+
+function esContinuacionDeCiudad(actual: string, siguiente: string): boolean {
+  const a = actual.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase();
+  const b = siguiente.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase();
+  return CIUDADES_EN_DOS_LINEAS.some(
+    ([inicio, fin]) => a.endsWith(inicio) && b.startsWith(fin),
+  );
+}
+
 /**
  * Une líneas del PDF respetando palabras partidas con guion:
  * "INFORMA-" + "CIÓN" -> "INFORMACIÓN".
@@ -387,6 +408,7 @@ function parsearBoletinPdf(texto: string, enlacePdf: string): ItemDetectado[] {
       const siguiente = antesDeVia[indiceCuerpo + 1] ?? "";
       const continuacion =
         linea.endsWith("-") ||
+        esContinuacionDeCiudad(linea, siguiente) ||
         /^(DEL GOBIERNO|DE LA|FUNCIÓN|PÚBLICA|PUBLICA|CIA|CIÓN|TAL|Y PORTAVOCÍA)\b/i.test(
           siguiente,
         );
