@@ -35,9 +35,13 @@ export default function BotonVolverArriba() {
         })
       }
       aria-label={t("backToTop")}
-      className="fixed bottom-5 right-5 z-40 inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/50 bg-white/70 text-[var(--azul)] shadow-xl backdrop-blur-md transition-transform hover:-translate-y-0.5 hover:bg-white/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--azul)] focus-visible:ring-offset-2 dark:border-white/15 dark:bg-[#141b2d]/75 dark:text-sky-200"
+      className="fixed bottom-6 right-6 z-40 inline-flex h-14 w-14 items-center justify-center rounded-full border border-white/60 bg-rose-400/90 text-white shadow-xl backdrop-blur-md transition-all hover:-translate-y-1 hover:bg-rose-500/95 hover:shadow-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-rose-500 dark:border-white/20 dark:bg-rose-500/70 dark:hover:bg-rose-500/85 sm:h-16 sm:w-16"
     >
-      <ArrowUp className="h-5 w-5" strokeWidth={2.5} aria-hidden="true" />
+      <ArrowUp
+        className="h-6 w-6 sm:h-7 sm:w-7"
+        strokeWidth={2.5}
+        aria-hidden="true"
+      />
     </button>
   );
 }
