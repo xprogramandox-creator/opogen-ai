@@ -4,6 +4,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { connection } from "next/server";
 import { Link } from "@/i18n/navigation";
 import JsonLd from "@/components/JsonLd";
+import BotonVolverArriba from "@/components/BotonVolverArriba";
 import { obtenerConvocatoriaPublica } from "@/lib/convocatorias-db";
 import { alternativasIdioma } from "@/lib/seo";
 
@@ -156,6 +157,8 @@ export default async function ConvocatoriaDetallePage({ params }: Props) {
           </p>
         </div>
       </article>
+
+      <BotonVolverArriba />
     </main>
   );
 }

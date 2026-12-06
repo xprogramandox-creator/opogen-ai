@@ -1173,6 +1173,7 @@
     "deadline": "Deadline",
     "notSpecified": "Not specified",
     "places": "Places",
-    "organism": "Organisation"
+    "organism": "Organisation",
+    "backToTop": "Back to top"
   }
 }
