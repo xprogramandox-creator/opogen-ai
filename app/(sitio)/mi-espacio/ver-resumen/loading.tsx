@@ -4,7 +4,7 @@ export default function CargandoResumen() {
   return (
     <main className="flex min-h-app items-center justify-center bg-[var(--fondo)] px-6">
       <Image
-        src="/logo-rojo.png"
+        src="/logo-completo.png"
         alt=""
         width={1062}
         height={810}

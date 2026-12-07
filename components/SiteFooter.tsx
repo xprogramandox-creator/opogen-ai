@@ -21,7 +21,7 @@ export default async function SiteFooter() {
             aria-label={t("home")}
           >
             <Image
-              src="/logo-rojo.png"
+              src="/logo-completo.png"
               alt="OpoGen AI"
               width={1062}
               height={810}

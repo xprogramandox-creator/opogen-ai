@@ -5,7 +5,7 @@ export default function Loading() {
     <main className="flex min-h-app items-center justify-center bg-[var(--fondo)] px-6">
       <div className="flex flex-col items-center gap-4">
         <Image
-          src="/logo-rojo.png"
+          src="/logo-completo.png"
           alt=""
           width={1062}
           height={810}

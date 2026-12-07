@@ -8,7 +8,7 @@ import { useTranslations } from "next-intl";
 const RESUELTO = [0, 1, 2, 3, 4, 5, 6, 7, 8];
 
 const IMAGENES_PUZZLE = [
-  "/logo-rojo.png",
+  "/logo-completo.png",
   "/rompecabezas-cohete.svg",
   "/rompecabezas-arcoiris.svg",
   "/rompecabezas-animales.svg",

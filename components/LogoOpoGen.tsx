@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useState } from "react";
-import logoOpoGenSimbolo from "@/public/logo-rojo-simbolo.png";
+import logoOpoGenSimbolo from "@/public/logo-simbolo.png";
 
 export default function LogoOpoGen() {
   const [fallo, setFallo] = useState(false);
@@ -22,11 +22,11 @@ export default function LogoOpoGen() {
     <Image
       src={logoOpoGenSimbolo}
       alt="OpoGen AI"
-      width={546}
-      height={528}
+      width={567}
+      height={633}
       priority
-      sizes="(max-width: 640px) 48px, 56px"
-      className="h-10 w-auto max-w-[64px] shrink-0 object-contain drop-shadow-md sm:h-12 sm:max-w-[72px]"
+      sizes="(max-width: 640px) 40px, 48px"
+      className="h-10 w-10 shrink-0 object-contain drop-shadow-md dark:brightness-110 sm:h-12 sm:w-12"
       onError={() => setFallo(true)}
     />
   );
