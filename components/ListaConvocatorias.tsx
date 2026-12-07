@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import BotonVolverArriba from "@/components/BotonVolverArriba";
+import MarcaOpoGen from "@/components/MarcaOpoGen";
 import type { Convocatoria } from "@/lib/convocatorias-db";
 import {
   COMUNIDADES,
@@ -95,7 +96,7 @@ export default function ListaConvocatorias({
       <section className="mx-auto max-w-5xl px-5 py-12 sm:px-6 sm:py-16">
         <header className="max-w-2xl">
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--azul)]">
-            OpoGen AI
+            <MarcaOpoGen />
           </p>
           <h1 className="mt-2 text-balance text-3xl font-bold tracking-tight text-[var(--txt)] sm:text-4xl">
             {titulo ?? t("title")}

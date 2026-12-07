@@ -1,5 +1,6 @@
 import Image from "next/image";
 import logoTurquesa from "@/public/logo-turquesa.png";
+import MarcaOpoGen from "@/components/MarcaOpoGen";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 
@@ -30,9 +31,7 @@ export default async function SiteFooter() {
               unoptimized
               className="h-auto w-28 object-contain drop-shadow-sm sm:w-32 dark:brightness-110"
             />
-            <span className="text-lg font-semibold text-slate-900 dark:text-white">
-              OpoGen AI
-            </span>
+            <MarcaOpoGen className="text-lg font-semibold" />
           </Link>
 
           <p className="mt-3 text-sm leading-relaxed">
@@ -64,10 +63,7 @@ export default async function SiteFooter() {
         <div className="mx-auto w-full max-w-7xl px-5 py-5 text-center text-xs sm:px-6">
           <p>
             © 2026{" "}
-            <span className="bg-gradient-to-r from-[var(--azul)] via-[#7c3aed] to-[#06b6d4] bg-clip-text font-semibold text-transparent dark:via-[#a78bfa] dark:to-[#22d3ee]">
-              OpoGen
-            </span>{" "}
-            AI. {t("rights")}
+            <MarcaOpoGen className="font-semibold" />. {t("rights")}
           </p>
         </div>
       </div>

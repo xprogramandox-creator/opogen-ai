@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 import Link from "next/link";
 import AuthControls from "@/components/AuthControls";
 import LogoOpoGen from "@/components/LogoOpoGen";
+import MarcaOpoGen from "@/components/MarcaOpoGen";
 import SelectorIdioma from "@/components/SelectorIdioma";
 import SidebarToggle from "@/components/SidebarToggle";
 import ThemeToggle from "@/components/ThemeToggle";
@@ -70,9 +71,7 @@ export default async function SiteHeader({
             >
               <LogoOpoGen />
 
-              <span className="hidden whitespace-nowrap text-3xl font-semibold text-slate-900 dark:text-white sm:inline">
-                OpoGen AI
-              </span>
+              <MarcaOpoGen className="hidden whitespace-nowrap text-3xl font-semibold sm:inline" />
             </Link>
           ) : null}
 
