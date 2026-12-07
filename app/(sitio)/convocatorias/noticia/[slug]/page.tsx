@@ -56,6 +56,7 @@ export default async function ConvocatoriaDetallePage({ params }: Props) {
 
   if (!noticia) notFound();
 
+  const esCorreccion = /corrigen? errores|correcci[oó]n de errores|rectificaci[oó]n/i.test(noticia.titulo);
   const formato = new Intl.DateTimeFormat(locale, { dateStyle: "long" });
   const articulo = {
     "@context": "https://schema.org",
@@ -132,14 +133,16 @@ export default async function ConvocatoriaDetallePage({ params }: Props) {
                 {noticia.comunidad || t("notSpecified")}
               </dd>
             </div>
-            <div>
-              <dt className="text-xs font-bold uppercase tracking-wide text-[var(--txt3)]">
-                {t("places")}
-              </dt>
-              <dd className="mt-0.5 font-semibold text-[var(--txt2)]">
-                {noticia.plazas || t("notSpecified")}
-              </dd>
-            </div>
+            {!esCorreccion ? (
+              <div>
+                <dt className="text-xs font-bold uppercase tracking-wide text-[var(--txt3)]">
+                  {t("places")}
+                </dt>
+                <dd className="mt-0.5 font-semibold text-[var(--txt2)]">
+                  {noticia.plazas || t("seeBases")}
+                </dd>
+              </div>
+            ) : null}
             <div>
               <dt className="text-xs font-bold uppercase tracking-wide text-[var(--txt3)]">
                 {t("deadline")}

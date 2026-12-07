@@ -146,7 +146,12 @@ export default function ListaConvocatorias({
           </p>
         ) : (
           <div className="mt-6 grid gap-5 sm:grid-cols-2">
-            {visibles.map((noticia) => (
+            {visibles.map((noticia) => {
+              const esCorreccion = /corrigen? errores|correcci[oó]n de errores|rectificaci[oó]n/i.test(
+                noticia.titulo,
+              );
+
+              return (
               <article
                 key={noticia.id}
                 className="group flex flex-col rounded-3xl border border-white/40 bg-gradient-to-br from-sky-100/80 to-blue-300/65 p-5 shadow-xl ring-1 ring-inset ring-sky-200/40 backdrop-blur-md transition-transform duration-300 hover:-translate-y-1 dark:border-white/10 dark:bg-none dark:bg-[#141b2d]/50 dark:ring-sky-400/20 motion-reduce:transform-none sm:p-6"
@@ -189,19 +194,25 @@ export default function ListaConvocatorias({
                   {extracto(noticia.cuerpo)}
                 </p>
 
-                <dl className="mt-3 grid grid-cols-3 gap-2 text-xs">
+                <dl
+                  className={`mt-3 grid gap-2 text-xs ${
+                    esCorreccion ? "grid-cols-2" : "grid-cols-3"
+                  }`}
+                >
                   <div>
                     <dt className="text-[var(--txt3)]">{t("community")}</dt>
                     <dd className="font-semibold text-[var(--txt2)]">
                       {noticia.comunidad || t("notSpecified")}
                     </dd>
                   </div>
-                  <div>
-                    <dt className="text-[var(--txt3)]">{t("places")}</dt>
-                    <dd className="font-semibold text-[var(--txt2)]">
-                      {noticia.plazas || t("notSpecified")}
-                    </dd>
-                  </div>
+                  {!esCorreccion ? (
+                    <div>
+                      <dt className="text-[var(--txt3)]">{t("places")}</dt>
+                      <dd className="font-semibold text-[var(--txt2)]">
+                        {noticia.plazas || t("seeBases")}
+                      </dd>
+                    </div>
+                  ) : null}
                   <div>
                     <dt className="text-[var(--txt3)]">{t("deadline")}</dt>
                     <dd className="font-semibold text-[var(--txt2)]">
@@ -222,7 +233,8 @@ export default function ListaConvocatorias({
                   </Link>
                 </div>
               </article>
-            ))}
+              );
+            })}
           </div>
         )}
       </section>

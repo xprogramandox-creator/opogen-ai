@@ -161,10 +161,18 @@ function categoriaFinal(
 }
 
 function extraerPlazas(texto: string): string {
-  const match = texto.match(
-    /plazas?\s*[:=]?\s*(?:convocadas\s*[:=]?\s*)?([0-9][0-9.]*)/i,
-  );
-  return match?.[1] ?? "";
+  const patrones = [
+    /(?:n[uú]mero de\s+)?(?:plazas?|puestos?|vacantes?)\s*[:=]?\s*(?:convocad[oa]s?\s*[:=]?\s*)?([0-9][0-9.]*)/i,
+    /([0-9][0-9.]*)\s*(?:plazas?|puestos?|vacantes?)\b/i,
+    /(?:se convocan|convocad[oa]s?|se ofertan)\s*(?:un total de\s*)?([0-9][0-9.]*)\s*(?:plazas?|puestos?|vacantes?)/i,
+  ];
+
+  for (const patron of patrones) {
+    const match = texto.match(patron);
+    if (match?.[1]) return match[1];
+  }
+
+  return "";
 }
 
 function extraerPlazo(texto: string): string {
