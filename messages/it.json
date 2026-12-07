@@ -1175,6 +1175,10 @@
     "places": "Posti",
     "organism": "Organismo",
     "backToTop": "Torna su",
-    "seeBases": "Vedi basi"
+    "seeBases": "Vedi basi",
+    "pagination": "Paginazione",
+    "previous": "Precedente",
+    "next": "Successivo",
+    "page": "Pagina"
   }
 }

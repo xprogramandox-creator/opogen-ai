@@ -1175,6 +1175,10 @@
     "places": "Vagas",
     "organism": "Organismo",
     "backToTop": "Voltar ao topo",
-    "seeBases": "Ver bases"
+    "seeBases": "Ver bases",
+    "pagination": "Paginação",
+    "previous": "Anterior",
+    "next": "Seguinte",
+    "page": "Página"
   }
 }

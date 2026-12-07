@@ -269,25 +269,112 @@ export function listarConvocatoriasAdmin(): Convocatoria[] {
     .map((fila) => mapear(fila as FilaConvocatoria));
 }
 
-export function listarConvocatoriasPublicas(): Convocatoria[] {
+export type OpcionesListaConvocatorias = {
+  limite?: number;
+  desplazamiento?: number;
+  comunidad?: string;
+  nacional?: boolean;
+  busqueda?: string;
+  resumen?: boolean;
+};
+
+const CAMPOS_RESUMEN = `
+  id, titulo, slug, fecha_publicacion,
+  substr(cuerpo, 1, 320) AS cuerpo,
+  fuente, categoria, comunidad, organismo,
+  plazas, plazo, enlace, origen, externa_id,
+  duracion_dias, estado, fecha_caducidad
+`;
+
+function filtroPublico(opciones: OpcionesListaConvocatorias): {
+  where: string;
+  parametros: Array<string | number>;
+} {
+  const condiciones = [
+    "estado = 'publicada'",
+    "fecha_caducidad > ?",
+  ];
+  const parametros: Array<string | number> = [
+    new Date().toISOString(),
+  ];
+
+  if (opciones.nacional) {
+    condiciones.push(
+      "(comunidad = 'Estatal' OR categoria IN ('Estatal', 'Defensa', 'Correos', 'Seguridad', 'Justicia'))",
+    );
+  } else if (opciones.comunidad?.trim()) {
+    const comunidad = opciones.comunidad.trim();
+    condiciones.push(
+      "(comunidad = ? OR (TRIM(comunidad) = '' AND (organismo LIKE ? OR titulo LIKE ?)))",
+    );
+    parametros.push(comunidad, `%${comunidad}%`, `%${comunidad}%`);
+  }
+
+  const busqueda = opciones.busqueda?.trim();
+
+  if (busqueda) {
+    const patron = `%${busqueda}%`;
+    condiciones.push(
+      "(titulo LIKE ? OR cuerpo LIKE ? OR organismo LIKE ? OR categoria LIKE ? OR comunidad LIKE ?)",
+    );
+    parametros.push(patron, patron, patron, patron, patron);
+  }
+
+  return {
+    where: condiciones.join(" AND "),
+    parametros,
+  };
+}
+
+export function listarConvocatoriasPublicas(
+  opciones: OpcionesListaConvocatorias = {},
+): Convocatoria[] {
   const db = abrirDb();
-  eliminarCaducadas();
+  const { where, parametros } = filtroPublico(opciones);
+  const campos = opciones.resumen ? CAMPOS_RESUMEN : "*";
+  const limite =
+    typeof opciones.limite === "number" && opciones.limite > 0
+      ? Math.floor(opciones.limite)
+      : null;
+  const desplazamiento =
+    typeof opciones.desplazamiento === "number" &&
+    opciones.desplazamiento > 0
+      ? Math.floor(opciones.desplazamiento)
+      : 0;
+  const paginacion = limite ? " LIMIT ? OFFSET ?" : "";
+  const parametrosConsulta = limite
+    ? [...parametros, limite, desplazamiento]
+    : parametros;
 
   return db
     .prepare(
-      `SELECT * FROM convocatorias
-       WHERE estado = 'publicada' AND fecha_caducidad > ?
-       ORDER BY fecha_publicacion DESC, id DESC`,
+      `SELECT ${campos} FROM convocatorias
+       WHERE ${where}
+       ORDER BY fecha_publicacion DESC, id DESC${paginacion}`,
     )
-    .all(new Date().toISOString())
+    .all(...parametrosConsulta)
     .map((fila) => mapear(fila as FilaConvocatoria));
+}
+
+export function contarConvocatoriasPublicas(
+  opciones: Pick<
+    OpcionesListaConvocatorias,
+    "comunidad" | "nacional" | "busqueda"
+  > = {},
+): number {
+  const db = abrirDb();
+  const { where, parametros } = filtroPublico(opciones);
+  const fila = db
+    .prepare(`SELECT COUNT(*) AS total FROM convocatorias WHERE ${where}`)
+    .get(...parametros) as { total?: number } | undefined;
+
+  return Number(fila?.total || 0);
 }
 
 export function obtenerConvocatoriaPublica(
   slug: string,
 ): Convocatoria | null {
   const db = abrirDb();
-  eliminarCaducadas();
 
   const fila = db
     .prepare(

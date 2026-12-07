@@ -1175,6 +1175,10 @@
     "places": "Stellen",
     "organism": "Organisation",
     "backToTop": "Nach oben",
-    "seeBases": "Ausschreibung ansehen"
+    "seeBases": "Ausschreibung ansehen",
+    "pagination": "Seitennavigation",
+    "previous": "Zurück",
+    "next": "Weiter",
+    "page": "Seite"
   }
 }

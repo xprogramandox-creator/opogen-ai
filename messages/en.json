@@ -1175,6 +1175,10 @@
     "places": "Places",
     "organism": "Organisation",
     "backToTop": "Back to top",
-    "seeBases": "View bases"
+    "seeBases": "View bases",
+    "pagination": "Pagination",
+    "previous": "Previous",
+    "next": "Next",
+    "page": "Page"
   }
 }

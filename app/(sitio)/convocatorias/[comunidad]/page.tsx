@@ -4,7 +4,16 @@ import { obtenerConvocatoriaPublica } from "@/lib/convocatorias-db";
 import { connection } from "next/server";
 import { getLocale, getTranslations } from "next-intl/server";
 import ListaConvocatorias from "@/components/ListaConvocatorias";
-import { listarConvocatoriasPublicas } from "@/lib/convocatorias-db";
+import {
+  contarConvocatoriasPublicas,
+  listarConvocatoriasPublicas,
+} from "@/lib/convocatorias-db";
+import {
+  CONVOCATORIAS_POR_PAGINA,
+  desplazamientoDePagina,
+  paginaDesde,
+  totalDePaginas,
+} from "@/lib/convocatorias-paginacion";
 import {
   NOMBRE_NACIONAL,
   SLUG_NACIONAL,
@@ -14,7 +23,10 @@ import { alternativasIdioma } from "@/lib/seo";
 
 export const instant = false;
 
-type Props = { params: Promise<{ comunidad: string }> };
+type Props = {
+  params: Promise<{ comunidad: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+};
 
 function datosComunidad(slug: string) {
   if (slug === SLUG_NACIONAL) {
@@ -54,7 +66,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export default async function ConvocatoriasComunidadPage({ params }: Props) {
+export default async function ConvocatoriasComunidadPage({
+  params,
+  searchParams,
+}: Props) {
   await connection();
 
   const [{ comunidad: slug }, t] = await Promise.all([
@@ -68,12 +83,31 @@ export default async function ConvocatoriasComunidadPage({ params }: Props) {
     notFound();
   }
 
-  const noticias = await Promise.resolve(listarConvocatoriasPublicas());
+  const parametros = await searchParams;
+  const busqueda =
+    typeof parametros.q === "string" ? parametros.q.trim().slice(0, 120) : "";
+  const solicitada = paginaDesde(parametros.page);
+  const filtro = comunidad.nacional
+    ? { nacional: true as const, busqueda }
+    : { comunidad: comunidad.nombre, busqueda };
+  const total = contarConvocatoriasPublicas(filtro);
+  const totalPaginas = totalDePaginas(total);
+  const pagina = Math.min(solicitada, totalPaginas);
+  const noticias = listarConvocatoriasPublicas({
+    ...filtro,
+    limite: CONVOCATORIAS_POR_PAGINA,
+    desplazamiento: desplazamientoDePagina(pagina),
+    resumen: true,
+  });
 
   return (
     <ListaConvocatorias
       noticias={noticias}
       activa={slug}
+      pagina={pagina}
+      totalPaginas={totalPaginas}
+      total={total}
+      busquedaInicial={busqueda}
       titulo={comunidad.nombre}
       subtitulo={
         comunidad.nacional

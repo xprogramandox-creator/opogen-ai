@@ -1175,6 +1175,10 @@
     "places": "Places",
     "organism": "Organisme",
     "backToTop": "Retour en haut",
-    "seeBases": "Voir les bases"
+    "seeBases": "Voir les bases",
+    "pagination": "Pagination",
+    "previous": "Précédent",
+    "next": "Suivant",
+    "page": "Page"
   }
 }

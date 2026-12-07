@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import BotonVolverArriba from "@/components/BotonVolverArriba";
@@ -20,6 +21,10 @@ type Props = {
   activa: string;
   titulo?: string;
   subtitulo?: string;
+  pagina?: number;
+  totalPaginas?: number;
+  total?: number;
+  busquedaInicial?: string;
 };
 
 function sinAcentos(valor: string): string {
@@ -27,6 +32,13 @@ function sinAcentos(valor: string): string {
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase();
+}
+
+function paginasVisibles(actual: number, total: number): number[] {
+  if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1);
+
+  const inicio = Math.max(1, Math.min(actual - 2, total - 6));
+  return Array.from({ length: 7 }, (_, i) => inicio + i);
 }
 
 function extracto(cuerpo: string): string {
@@ -67,29 +79,72 @@ export default function ListaConvocatorias({
   activa,
   titulo,
   subtitulo,
+  pagina = 1,
+  totalPaginas = 1,
+  total,
+  busquedaInicial = "",
 }: Props) {
   const t = useTranslations("Convocatorias");
   const locale = useLocale();
-  const [comunidadActiva, setComunidadActiva] = useState(activa);
-  const [busqueda, setBusqueda] = useState("");
+  const router = useRouter();
+  const pathname = usePathname();
+  const [busqueda, setBusqueda] = useState(busquedaInicial);
 
   const formato = useMemo(
     () => new Intl.DateTimeFormat(locale, { dateStyle: "long" }),
     [locale],
   );
 
+  useEffect(() => {
+    if (busqueda === busquedaInicial) return;
+
+    const id = window.setTimeout(() => {
+      const parametros = new URLSearchParams();
+
+      if (busqueda.trim()) parametros.set("q", busqueda.trim());
+
+      const query = parametros.toString();
+      router.replace(`${pathname}${query ? `?${query}` : ""}`, {
+        scroll: false,
+      });
+    }, 350);
+
+    return () => window.clearTimeout(id);
+  }, [busqueda, busquedaInicial, pathname, router]);
+
   const visibles = useMemo(() => {
-    const filtradas = filtrarConvocatorias(noticias, comunidadActiva);
     const termino = sinAcentos(busqueda.trim());
 
-    if (!termino) return filtradas;
+    if (!termino) return noticias;
 
-    return filtradas.filter((noticia) =>
+    return noticias.filter((noticia) =>
       sinAcentos(
         `${noticia.titulo} ${noticia.cuerpo} ${noticia.organismo} ${noticia.categoria} ${noticia.comunidad}`,
       ).includes(termino),
     );
-  }, [noticias, comunidadActiva, busqueda]);
+  }, [noticias, busqueda]);
+
+  const totalResultados = total ?? noticias.length;
+
+  function cambiarPagina(destino: number): void {
+    if (destino < 1 || destino > totalPaginas || destino === pagina) return;
+
+    const parametros = new URLSearchParams();
+    if (busqueda.trim()) parametros.set("q", busqueda.trim());
+    if (destino > 1) parametros.set("page", String(destino));
+
+    const query = parametros.toString();
+    router.push(`${pathname}${query ? `?${query}` : ""}`);
+  }
+
+  function cambiarComunidad(destino: string): void {
+    const base = pathname.replace(/\/convocatorias(?:\/.*)?$/, "");
+    const ruta = `${base}/convocatorias${destino === "todas" ? "" : `/${destino}`}`;
+    const parametros = new URLSearchParams();
+    if (busqueda.trim()) parametros.set("q", busqueda.trim());
+    const query = parametros.toString();
+    router.push(`${ruta}${query ? `?${query}` : ""}`);
+  }
 
   return (
     <main id="contenido" className="min-h-app bg-transparent font-sans">
@@ -121,8 +176,8 @@ export default function ListaConvocatorias({
           <label className="grid gap-1.5 text-xs font-bold uppercase tracking-wide text-[var(--txt2)]">
             {t("communityFilter")}
             <select
-              value={comunidadActiva}
-              onChange={(evento) => setComunidadActiva(evento.target.value)}
+              value={activa}
+              onChange={(evento) => cambiarComunidad(evento.target.value)}
               className="h-11 w-full rounded-xl border border-[var(--th)] bg-[var(--card)] px-3.5 text-sm font-normal normal-case tracking-normal text-[var(--txt)] outline-none focus:border-[var(--azul)] focus:ring-2 focus:ring-[var(--azul)]/25"
             >
               <option value="todas">{t("all")}</option>
@@ -137,7 +192,7 @@ export default function ListaConvocatorias({
         </div>
 
         <p className="mt-4 text-xs font-semibold text-[var(--txt3)]" role="status">
-          {visibles.length} {t("results")}
+          {totalResultados} {t("results")}
         </p>
 
         {visibles.length === 0 ? (
@@ -178,6 +233,7 @@ export default function ListaConvocatorias({
                 <h2 className="mt-3 text-xl font-bold leading-snug text-[var(--txt)]">
                   <Link
                     href={`/convocatorias/noticia/${noticia.slug}`}
+                    prefetch={false}
                     className="rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--azul)]"
                   >
                     {noticia.titulo}
@@ -227,6 +283,7 @@ export default function ListaConvocatorias({
                   </span>
                   <Link
                     href={`/convocatorias/noticia/${noticia.slug}`}
+                    prefetch={false}
                     className="shrink-0 font-bold text-[var(--azul)] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--azul)]"
                   >
                     {t("readMore")} →
@@ -237,6 +294,50 @@ export default function ListaConvocatorias({
             })}
           </div>
         )}
+        {totalPaginas > 1 ? (
+          <nav
+            aria-label={t("pagination")}
+            className="mt-8 flex flex-wrap items-center justify-center gap-2 rounded-2xl border border-white/40 bg-[var(--card)]/70 p-3 shadow-lg backdrop-blur-md dark:border-white/10 dark:bg-[#141b2d]/60"
+          >
+            <button
+              type="button"
+              onClick={() => cambiarPagina(pagina - 1)}
+              disabled={pagina <= 1}
+              className="rounded-xl border border-[var(--th)] bg-[var(--card2)] px-3 py-2 text-sm font-bold text-[var(--txt)] disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              ← {t("previous")}
+            </button>
+
+            {paginasVisibles(pagina, totalPaginas).map((numero) => (
+              <button
+                key={numero}
+                type="button"
+                onClick={() => cambiarPagina(numero)}
+                aria-current={numero === pagina ? "page" : undefined}
+                className={`h-10 min-w-10 rounded-xl px-3 text-sm font-bold transition-colors ${
+                  numero === pagina
+                    ? "bg-[var(--azul)] text-white"
+                    : "border border-[var(--th)] bg-[var(--card2)] text-[var(--txt2)] hover:text-[var(--txt)]"
+                }`}
+              >
+                {numero}
+              </button>
+            ))}
+
+            <button
+              type="button"
+              onClick={() => cambiarPagina(pagina + 1)}
+              disabled={pagina >= totalPaginas}
+              className="rounded-xl border border-[var(--th)] bg-[var(--card2)] px-3 py-2 text-sm font-bold text-[var(--txt)] disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              {t("next")} →
+            </button>
+
+            <span className="w-full text-center text-xs font-semibold text-[var(--txt3)] sm:w-auto">
+              {t("page")} {pagina} / {totalPaginas}
+            </span>
+          </nav>
+        ) : null}
       </section>
 
       <BotonVolverArriba />
