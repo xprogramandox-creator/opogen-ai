@@ -1,4 +1,5 @@
 import Image from "next/image";
+import logoCompleto from "@/public/logo-completo.png";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 
@@ -21,11 +22,12 @@ export default async function SiteFooter() {
             aria-label={t("home")}
           >
             <Image
-              src="/logo-completo.png"
+              src={logoCompleto}
               alt="OpoGen AI"
               width={1062}
               height={810}
               sizes="(max-width: 640px) 176px, 208px"
+              unoptimized
               className="h-auto w-44 object-contain drop-shadow-sm sm:w-52 dark:brightness-110"
             />
           </Link>

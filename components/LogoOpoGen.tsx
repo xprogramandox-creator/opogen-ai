@@ -25,8 +25,8 @@ export default function LogoOpoGen() {
       width={567}
       height={633}
       priority
-      sizes="(max-width: 640px) 40px, 48px"
-      className="h-10 w-10 shrink-0 object-contain drop-shadow-md dark:brightness-110 sm:h-12 sm:w-12"
+      sizes="(max-width: 640px) 48px, 56px"
+      className="h-12 w-12 shrink-0 object-contain drop-shadow-md dark:brightness-110 sm:h-14 sm:w-14"
       onError={() => setFallo(true)}
     />
   );

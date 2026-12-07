@@ -1,11 +1,12 @@
 import Image from "next/image";
+import logoCompleto from "@/public/logo-completo.png";
 
 export default function Loading() {
   return (
     <main className="flex min-h-app items-center justify-center bg-[var(--fondo)] px-6">
       <div className="flex flex-col items-center gap-4">
         <Image
-          src="/logo-completo.png"
+          src={logoCompleto}
           alt=""
           width={1062}
           height={810}
