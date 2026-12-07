@@ -1,5 +1,5 @@
 import Image from "next/image";
-import logoCompleto from "@/public/logo-completo.png";
+import logoTurquesa from "@/public/logo-turquesa.png";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 
@@ -18,18 +18,21 @@ export default async function SiteFooter() {
         <div className="max-w-sm">
           <Link
             href="/"
-            className="inline-flex items-center gap-2.5 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--azul)] focus-visible:ring-offset-2"
+            className="inline-flex flex-col items-start gap-2 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--azul)] focus-visible:ring-offset-2"
             aria-label={t("home")}
           >
             <Image
-              src={logoCompleto}
+              src={logoTurquesa}
               alt="OpoGen AI"
-              width={1062}
-              height={810}
-              sizes="(max-width: 640px) 176px, 208px"
+              width={792}
+              height={852}
+              sizes="(max-width: 640px) 112px, 128px"
               unoptimized
-              className="h-auto w-44 object-contain drop-shadow-sm sm:w-52 dark:brightness-110"
+              className="h-auto w-28 object-contain drop-shadow-sm sm:w-32 dark:brightness-110"
             />
+            <span className="text-lg font-semibold text-slate-900 dark:text-white">
+              OpoGen AI
+            </span>
           </Link>
 
           <p className="mt-3 text-sm leading-relaxed">
