@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 
@@ -19,30 +20,14 @@ export default async function SiteFooter() {
             className="inline-flex items-center gap-2.5 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--azul)] focus-visible:ring-offset-2"
             aria-label={t("home")}
           >
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--azul)] text-white shadow-sm">
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="20"
-                height="20"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-                focusable="false"
-              >
-                <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
-              </svg>
-            </span>
-
-            <span className="text-lg font-semibold text-[var(--txt)]">
-              <span className="bg-gradient-to-r from-[var(--azul)] via-[#7c3aed] to-[#06b6d4] bg-clip-text text-transparent dark:via-[#a78bfa] dark:to-[#22d3ee]">
-                OpoGen
-              </span>{" "}
-              <span className="text-[var(--azul)]">AI</span>
-            </span>
+            <Image
+              src="/logo-rojo.png"
+              alt="OpoGen AI"
+              width={1062}
+              height={810}
+              sizes="(max-width: 640px) 176px, 208px"
+              className="h-auto w-44 object-contain drop-shadow-sm sm:w-52 dark:brightness-110"
+            />
           </Link>
 
           <p className="mt-3 text-sm leading-relaxed">

@@ -5,13 +5,13 @@ export default function Loading() {
     <main className="flex min-h-app items-center justify-center bg-[var(--fondo)] px-6">
       <div className="flex flex-col items-center gap-4">
         <Image
-          src="/logo-3d.png"
+          src="/logo-rojo.png"
           alt=""
-          width={534}
-          height={554}
+          width={1062}
+          height={810}
           priority
-          sizes="(max-width: 640px) 160px, 192px"
-          className="logo-carga h-auto w-40 sm:w-48"
+          sizes="(max-width: 640px) 192px, 224px"
+          className="logo-carga h-auto w-48 sm:w-56"
         />
       </div>
     </main>

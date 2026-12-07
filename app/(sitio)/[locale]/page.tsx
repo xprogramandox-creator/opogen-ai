@@ -123,7 +123,7 @@ export default async function LandingPage({
     "@type": "Organization",
     name: "OpoGen AI",
     url: "https://opogenai.com",
-    logo: "https://opogenai.com/opogen-logo-nuevo.png",
+    logo: "https://opogenai.com/logo-rojo.png",
   };
 
   return (

@@ -71,7 +71,7 @@ export default async function ConvocatoriaDetallePage({ params }: Props) {
       name: "OpoGen AI",
       logo: {
         "@type": "ImageObject",
-        url: "https://opogenai.com/opogen-logo-nuevo.png",
+        url: "https://opogenai.com/logo-rojo.png",
       },
     },
     mainEntityOfPage: `https://opogenai.com/${locale}/convocatorias/noticia/${noticia.slug}`,

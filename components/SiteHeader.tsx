@@ -71,10 +71,10 @@ export default async function SiteHeader({
               <LogoOpoGen />
 
               <span className="hidden whitespace-nowrap text-3xl font-semibold text-[var(--txt)] sm:inline">
-                <span className="bg-gradient-to-r from-[var(--azul)] via-[#7c3aed] to-[#06b6d4] dark:via-[#a78bfa] dark:to-[#22d3ee] bg-clip-text text-transparent">
+                <span className="bg-gradient-to-r from-[#7f1d1d] via-[#b91c1c] to-[#9ca3af] dark:from-[#fca5a5] dark:via-[#f87171] dark:to-[#e5e7eb] bg-clip-text text-transparent">
                   OpoGen
                 </span>{" "}
-                <span className="text-[var(--azul)]">AI</span>
+                <span className="text-[#9f1d1d] dark:text-[#fca5a5]">AI</span>
               </span>
             </Link>
           ) : null}
