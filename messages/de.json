@@ -1179,7 +1179,11 @@
     "pagination": "Seitennavigation",
     "previous": "Zurück",
     "next": "Weiter",
-    "page": "Seite"
+    "page": "Seite",
+    "share": "Teilen",
+    "shareNative": "Nativ teilen",
+    "shareCopy": "Link kopieren",
+    "shareCopied": "Link kopiert"
   },
   "Empieza": {
     "metaTitle": "Kostenlos starten | OpoGen AI",

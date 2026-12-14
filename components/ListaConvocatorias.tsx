@@ -6,6 +6,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import BotonVolverArriba from "@/components/BotonVolverArriba";
 import MarcaOpoGen from "@/components/MarcaOpoGen";
+import BotonCompartir from "@/components/BotonCompartir";
 import type { Convocatoria } from "@/lib/convocatorias-db";
 import {
   COMUNIDADES,
@@ -277,10 +278,15 @@ export default function ListaConvocatorias({
                   </div>
                 </dl>
 
-                <div className="mt-4 flex items-center justify-between gap-3 border-t border-white/40 pt-3 text-xs dark:border-white/10">
+                <div className="mt-4 flex items-center justify-between gap-2 border-t border-white/40 pt-3 text-xs dark:border-white/10">
                   <span className="truncate text-[var(--txt3)]">
                     {noticia.fuente ? `${t("source")}: ${noticia.fuente}` : ""}
                   </span>
+                  <BotonCompartir
+                    titulo={noticia.titulo}
+                    url={`/convocatorias/noticia/${noticia.slug}`}
+                    className="shrink-0"
+                  />
                   <Link
                     href={`/convocatorias/noticia/${noticia.slug}`}
                     prefetch={false}

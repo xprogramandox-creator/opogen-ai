@@ -1179,7 +1179,11 @@
     "pagination": "Pagination",
     "previous": "Previous",
     "next": "Next",
-    "page": "Page"
+    "page": "Page",
+    "share": "Share",
+    "shareNative": "Share natively",
+    "shareCopy": "Copy link",
+    "shareCopied": "Link copied"
   },
   "Empieza": {
     "metaTitle": "Start for free | OpoGen AI",

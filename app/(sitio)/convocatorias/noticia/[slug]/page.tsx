@@ -5,6 +5,7 @@ import { connection } from "next/server";
 import { Link } from "@/i18n/navigation";
 import JsonLd from "@/components/JsonLd";
 import BotonVolverArriba from "@/components/BotonVolverArriba";
+import BotonCompartir from "@/components/BotonCompartir";
 import { obtenerConvocatoriaPublica } from "@/lib/convocatorias-db";
 import { alternativasIdioma } from "@/lib/seo";
 
@@ -110,11 +111,14 @@ export default async function ConvocatoriaDetallePage({ params }: Props) {
             {noticia.titulo}
           </h1>
 
-          {noticia.fuente ? (
-            <p className="mt-3 text-sm text-[var(--txt3)]">
-              {t("source")}: {noticia.fuente}
-            </p>
-          ) : null}
+          <div className="mt-3 flex flex-wrap items-center gap-3">
+            <BotonCompartir titulo={noticia.titulo} />
+            {noticia.fuente ? (
+              <p className="text-sm text-[var(--txt3)]">
+                {t("source")}: {noticia.fuente}
+              </p>
+            ) : null}
+          </div>
 
           <dl className="mt-5 grid gap-3 rounded-2xl border border-[var(--th)] bg-[var(--card)] p-4 text-sm sm:grid-cols-2">
             <div>

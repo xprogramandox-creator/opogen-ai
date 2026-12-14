@@ -1179,7 +1179,11 @@
     "pagination": "Pagination",
     "previous": "Précédent",
     "next": "Suivant",
-    "page": "Page"
+    "page": "Page",
+    "share": "Partager",
+    "shareNative": "Partager nativement",
+    "shareCopy": "Copier le lien",
+    "shareCopied": "Lien copié"
   },
   "Empieza": {
     "metaTitle": "Commencez gratuitement | OpoGen AI",
