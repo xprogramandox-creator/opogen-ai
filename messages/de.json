@@ -1180,5 +1180,30 @@
     "previous": "Zurück",
     "next": "Weiter",
     "page": "Seite"
+  },
+  "Empieza": {
+    "metaTitle": "Kostenlos starten | OpoGen AI",
+    "metaDescription": "Verwandle deine Notizen in individuelle Multiple-Choice-Tests. Erstelle deinen ersten Test kostenlos mit OpoGen AI.",
+    "heroAlt": "OpoGen AI Übersicht: Statistiken, Prüfungen, Arcade und Kids-Bereich",
+    "eyebrow": "Deine nächste Prüfung beginnt hier",
+    "title": "Verwandle deine Notizen in wenigen Minuten in einen Test",
+    "subtitle": "Lade ein PDF, Word-Dokument oder Foto deiner Notizen hoch. Die KI erstellt Multiple-Choice-Fragen, die zu deinem Niveau passen.",
+    "cta": "Meinen ersten Test kostenlos erstellen",
+    "login": "Ich habe bereits ein Konto",
+    "noCard": "Keine Karte. Keine Umstände.",
+    "proof1": "In weniger als einer Minute starten",
+    "proof2": "Deine Notizen, deine Regeln",
+    "benefitsEyebrow": "Alles an einem Ort",
+    "benefitsTitle": "Lerne mit einer Methode, die wirklich funktioniert",
+    "benefit1Title": "Notizen hochladen",
+    "benefit1Desc": "PDF, Word, Text oder Foto. Wir extrahieren den Inhalt und machen daraus Lernmaterial.",
+    "benefit2Title": "Tests nach Maß",
+    "benefit2Desc": "Wähle Thema, Schwierigkeit und Anzahl der Fragen. OpoGen AI erstellt einen einzigartigen Test für dich.",
+    "benefit3Title": "Aus jedem Fehler lernen",
+    "benefit3Desc": "Sofortige Korrekturen, Erklärungen und Statistiken, damit du genau das vertiefst, was du brauchst.",
+    "ctaTitle": "Bereit zum Ausprobieren?",
+    "ctaText": "Erstelle deinen ersten Test kostenlos und entdecke, wie schnell du mit OpoGen AI lernen kannst.",
+    "footer": "Gemacht, damit du bestehst.",
+    "home": "Zurück zur Startseite"
   }
 }

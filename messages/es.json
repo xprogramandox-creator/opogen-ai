@@ -1180,5 +1180,30 @@
     "previous": "Anterior",
     "next": "Siguiente",
     "page": "Página"
+  },
+  "Empieza": {
+    "metaTitle": "Empieza gratis | OpoGen AI",
+    "metaDescription": "Convierte tus apuntes en tests tipo test personalizados. Crea tu primer test gratis con OpoGen AI.",
+    "heroAlt": "Vista general de OpoGen AI: estadísticas, exámenes, Arcade y Zona Kids",
+    "eyebrow": "Tu próximo examen empieza aquí",
+    "title": "Convierte tus apuntes en un test en minutos",
+    "subtitle": "Sube un PDF, Word o una foto de tus apuntes. La IA crea preguntas tipo test adaptadas a tu nivel para que estudies mejor y llegues preparado.",
+    "cta": "Crear mi primer test gratis",
+    "login": "Ya tengo cuenta",
+    "noCard": "Sin tarjeta. Sin complicaciones.",
+    "proof1": "Empieza en menos de un minuto",
+    "proof2": "Tus apuntes, tus reglas",
+    "benefitsEyebrow": "Todo en un solo lugar",
+    "benefitsTitle": "Estudia con un método que sí funciona",
+    "benefit1Title": "Sube tus apuntes",
+    "benefit1Desc": "PDF, Word, texto o una foto. Nosotros extraemos el contenido y lo convertimos en material de estudio.",
+    "benefit2Title": "Genera tests a tu medida",
+    "benefit2Desc": "Elige tema, dificultad y número de preguntas. OpoGen AI crea un test único para ti.",
+    "benefit3Title": "Aprende de cada fallo",
+    "benefit3Desc": "Correcciones instantáneas, explicaciones y estadísticas para que refuerces justo lo que necesitas.",
+    "ctaTitle": "¿Listo para probarlo?",
+    "ctaText": "Crea tu primer test gratis y descubre lo rápido que puedes estudiar con OpoGen AI.",
+    "footer": "Hecho para ayudarte a aprobar.",
+    "home": "Volver al inicio"
   }
 }

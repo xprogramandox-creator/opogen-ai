@@ -1180,5 +1180,30 @@
     "previous": "Anterior",
     "next": "Seguinte",
     "page": "Página"
+  },
+  "Empieza": {
+    "metaTitle": "Comece grátis | OpoGen AI",
+    "metaDescription": "Transforme os seus apontamentos em testes de escolha múltipla personalizados. Crie o seu primeiro teste grátis com OpoGen AI.",
+    "heroAlt": "Visão geral do OpoGen AI: estatísticas, exames, Arcade e zona Kids",
+    "eyebrow": "O seu próximo exame começa aqui",
+    "title": "Transforme os seus apontamentos num teste em minutos",
+    "subtitle": "Carregue um PDF, documento Word ou foto dos seus apontamentos. A IA cria perguntas de escolha múltipla adaptadas ao seu nível.",
+    "cta": "Criar o meu primeiro teste grátis",
+    "login": "Já tenho conta",
+    "noCard": "Sem cartão. Sem complicações.",
+    "proof1": "Comece em menos de um minuto",
+    "proof2": "Os seus apontamentos, as suas regras",
+    "benefitsEyebrow": "Tudo num só lugar",
+    "benefitsTitle": "Estude com um método que funciona mesmo",
+    "benefit1Title": "Carregue os seus apontamentos",
+    "benefit1Desc": "PDF, Word, texto ou foto. Extraímos o conteúdo e transformamo-lo em material de estudo.",
+    "benefit2Title": "Gere testes à sua medida",
+    "benefit2Desc": "Escolha o tema, a dificuldade e o número de perguntas. O OpoGen AI cria um teste único para si.",
+    "benefit3Title": "Aprenda com cada erro",
+    "benefit3Desc": "Correções instantâneas, explicações e estatísticas para reforçar exatamente o que precisa.",
+    "ctaTitle": "Pronto para experimentar?",
+    "ctaText": "Crie o seu primeiro teste grátis e descubra como pode estudar rapidamente com OpoGen AI.",
+    "footer": "Feito para o ajudar a passar.",
+    "home": "Voltar ao início"
   }
 }

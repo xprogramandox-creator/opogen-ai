@@ -1180,5 +1180,30 @@
     "previous": "Previous",
     "next": "Next",
     "page": "Page"
+  },
+  "Empieza": {
+    "metaTitle": "Start for free | OpoGen AI",
+    "metaDescription": "Turn your notes into personalised multiple-choice tests. Create your first test for free with OpoGen AI.",
+    "heroAlt": "OpoGen AI overview: statistics, exams, Arcade and Kids Zone",
+    "eyebrow": "Your next exam starts here",
+    "title": "Turn your notes into a test in minutes",
+    "subtitle": "Upload a PDF, Word document or photo of your notes. AI creates multiple-choice questions adapted to your level so you can study smarter and arrive prepared.",
+    "cta": "Create my first test for free",
+    "login": "I already have an account",
+    "noCard": "No card. No hassle.",
+    "proof1": "Get started in under a minute",
+    "proof2": "Your notes, your rules",
+    "benefitsEyebrow": "Everything in one place",
+    "benefitsTitle": "Study with a method that actually works",
+    "benefit1Title": "Upload your notes",
+    "benefit1Desc": "PDF, Word, text or a photo. We extract the content and turn it into study material.",
+    "benefit2Title": "Generate tests your way",
+    "benefit2Desc": "Choose the topic, difficulty and number of questions. OpoGen AI creates a unique test for you.",
+    "benefit3Title": "Learn from every mistake",
+    "benefit3Desc": "Instant corrections, explanations and statistics so you can focus on exactly what you need.",
+    "ctaTitle": "Ready to try it?",
+    "ctaText": "Create your first test for free and see how quickly you can study with OpoGen AI.",
+    "footer": "Built to help you pass.",
+    "home": "Back to home"
   }
 }

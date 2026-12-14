@@ -1180,5 +1180,30 @@
     "previous": "Précédent",
     "next": "Suivant",
     "page": "Page"
+  },
+  "Empieza": {
+    "metaTitle": "Commencez gratuitement | OpoGen AI",
+    "metaDescription": "Transformez vos notes en QCM personnalisés. Créez votre premier test gratuitement avec OpoGen AI.",
+    "heroAlt": "Aperçu d'OpoGen AI : statistiques, examens, Arcade et espace Kids",
+    "eyebrow": "Votre prochain examen commence ici",
+    "title": "Transformez vos notes en test en quelques minutes",
+    "subtitle": "Importez un PDF, un document Word ou une photo de vos notes. L'IA crée des QCM adaptés à votre niveau pour étudier plus efficacement.",
+    "cta": "Créer mon premier test gratuitement",
+    "login": "J'ai déjà un compte",
+    "noCard": "Sans carte bancaire. Sans complications.",
+    "proof1": "Commencez en moins d'une minute",
+    "proof2": "Vos notes, vos règles",
+    "benefitsEyebrow": "Tout au même endroit",
+    "benefitsTitle": "Étudiez avec une méthode qui fonctionne vraiment",
+    "benefit1Title": "Importez vos notes",
+    "benefit1Desc": "PDF, Word, texte ou photo. Nous extrayons le contenu et le transformons en support d'étude.",
+    "benefit2Title": "Générez des tests sur mesure",
+    "benefit2Desc": "Choisissez le thème, la difficulté et le nombre de questions. OpoGen AI crée un test unique pour vous.",
+    "benefit3Title": "Apprenez de chaque erreur",
+    "benefit3Desc": "Corrections instantanées, explications et statistiques pour renforcer précisément ce dont vous avez besoin.",
+    "ctaTitle": "Prêt à essayer ?",
+    "ctaText": "Créez votre premier test gratuitement et découvrez la rapidité d'étude avec OpoGen AI.",
+    "footer": "Conçu pour vous aider à réussir.",
+    "home": "Retour à l'accueil"
   }
 }
