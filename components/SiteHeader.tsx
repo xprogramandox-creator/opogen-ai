@@ -69,10 +69,6 @@ export default async function SiteHeader({
               aria-label="OpoGen AI, página de inicio"
             >
               <LogoOpoGen />
-
-              <span className="hidden whitespace-nowrap text-3xl font-semibold text-slate-900 dark:text-white sm:inline">
-                OpoGen AI
-              </span>
             </Link>
           ) : null}
 
