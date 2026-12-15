@@ -22,11 +22,11 @@ export default function LogoOpoGen() {
     <Image
       src={logoHeader3d}
       alt="OpoGen AI"
-      width={2212}
-      height={871}
+      width={2310}
+      height={709}
       priority
-      sizes="(max-width: 640px) 122px, 152px"
-      className="h-12 w-auto max-w-[72vw] shrink-0 object-contain drop-shadow-md dark:brightness-[2] sm:h-14"
+      sizes="(max-width: 640px) 130px, 156px"
+      className="h-10 w-auto max-w-[72vw] shrink-0 object-contain drop-shadow-md dark:brightness-[2] sm:h-12"
       onError={() => setFallo(true)}
     />
   );
