@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useState } from "react";
-import logoOpoGenSimbolo from "@/public/logo-turquesa.png";
+import logoOpoGenSimbolo from "@/public/logo-simbolo.png";
 
 export default function LogoOpoGen() {
   const [fallo, setFallo] = useState(false);
@@ -22,8 +22,8 @@ export default function LogoOpoGen() {
     <Image
       src={logoOpoGenSimbolo}
       alt="OpoGen AI"
-      width={792}
-      height={852}
+      width={242}
+      height={256}
       priority
       sizes="(max-width: 640px) 48px, 56px"
       className="h-12 w-12 shrink-0 object-contain drop-shadow-md dark:brightness-110 sm:h-14 sm:w-14"

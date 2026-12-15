@@ -1,17 +1,17 @@
 import Image from "next/image";
-import logoTurquesa from "@/public/logo-turquesa.png";
+import logoCompleto from "@/public/logo-completo.png";
 
 export default function CargandoResumen() {
   return (
     <main className="flex min-h-app items-center justify-center bg-[var(--fondo)] px-6">
       <Image
-        src={logoTurquesa}
+        src={logoCompleto}
         alt=""
-        width={792}
-        height={852}
+        width={442}
+        height={446}
         priority
-        sizes="(max-width: 640px) 192px, 224px"
-        className="logo-carga h-auto w-48 sm:w-56"
+        sizes="(max-width: 640px) 208px, 256px"
+        className="logo-carga h-auto w-52 sm:w-64"
       />
     </main>
   );

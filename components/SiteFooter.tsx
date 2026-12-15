@@ -1,5 +1,5 @@
 import Image from "next/image";
-import logoTurquesa from "@/public/logo-turquesa.png";
+import logoCompleto from "@/public/logo-completo.png";
 import MarcaOpoGen from "@/components/MarcaOpoGen";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
@@ -23,15 +23,15 @@ export default async function SiteFooter() {
             aria-label={t("home")}
           >
             <Image
-              src={logoTurquesa}
+              src={logoCompleto}
               alt="OpoGen AI"
-              width={792}
-              height={852}
-              sizes="(max-width: 640px) 112px, 128px"
+              width={442}
+              height={446}
+              sizes="(max-width: 640px) 144px, 176px"
+              loading="eager"
               unoptimized
-              className="h-auto w-28 object-contain drop-shadow-sm sm:w-32 dark:brightness-110"
+              className="h-auto w-36 object-contain drop-shadow-sm sm:w-44 dark:brightness-110"
             />
-            <MarcaOpoGen className="text-lg font-semibold" />
           </Link>
 
           <p className="mt-3 text-sm leading-relaxed">
