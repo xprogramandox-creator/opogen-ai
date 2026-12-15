@@ -156,6 +156,11 @@ Varía la posición de la respuesta correcta.
 No pongas siempre la respuesta correcta en la primera opción.
 `.trim();
 
+const REGLA_PREGUNTAS_DIRECTAS = `PREGUNTAS DIRECTAS:
+Las preguntas deben ser directas. NO empieces los enunciados con expresiones como "Según el texto", "De acuerdo con el texto", "Conforme al texto", "Según la denominación oficial citada en el material", "Según el material", etc. Ve directamente al contenido de la pregunta.
+Ejemplo incorrecto: "Según el texto, ¿cuál es la capital de Francia?".
+Ejemplo correcto: "¿Cuál es la capital de Francia?".`;
+
 /** Alias aceptados para el campo `idioma` (todo lo no reconocido cae a español). */
 const ALIAS_IDIOMAS: Record<string, string> = {
   es: "español",
@@ -976,6 +981,7 @@ function construirPromptMarkdown(
   return `Genera exactamente ${cantidad} preguntas tipo test sobre el siguiente Markdown.
 Nivel: ${tipoEstudio}. Idioma: ${idioma}.
 No repitas: ${evitar || "ninguna"}.
+${REGLA_PREGUNTAS_DIRECTAS}
 Devuelve solo JSON válido, sin Markdown.
 
 FORMATO:
@@ -1052,6 +1058,7 @@ INSTRUCCIONES:
 - La franja de edad obligatoria es ${edadNino || tipoEstudio}; no mezcles ejemplos de otras edades.
 - No repitas: ${evitar}
 - Preguntas y opciones cortas, claras y autocontenidas.
+- ${REGLA_PREGUNTAS_DIRECTAS}
 - Exactamente 4 opciones. "correcta" es el índice numérico 0-3.
 - Respeta estrictamente el perfil de edad; no subas el nivel.
 - No devuelvas un array de preguntas vacío.
