@@ -278,7 +278,7 @@
         "detail": "Forever",
         "cta": "Create free account",
         "benefits": {
-          "daily": "5 questions per test per day."
+          "daily": "3 tests of 10 questions per day."
         },
         "limits": {
           "noKids": "No access to Kids",
@@ -366,10 +366,10 @@
     "studyTypeHelp": "Adjust the level and vocabulary to the age.",
     "languageHelp": "Only change this if you choose another language.",
     "freemiumHelp": "Freemium plan: maximum {max} questions per test and {limit} tests per day. Go Premium to remove the limits.",
-    "guestHelp": "As a guest you can generate 3 tests per day with 5 questions. Sign up to generate more.",
+    "guestHelp": "As a guest you can generate 1 test per day with 10 questions. Sign up for free to generate 3 tests per day.",
     "errors": {
-      "guestLimit": "You have used your 3 guest generations for today. Sign up or log in to keep generating tests.",
-      "freemiumLimit": "You have reached your limit of 3 tests per day on the Freemium plan. Go Premium to keep studying without limits!",
+      "guestLimit": "You have reached your daily limit of 1 test. Sign up for free to generate 3 tests per day.",
+      "freemiumLimit": "You have reached your daily limit of 3 tests. Go Premium to generate unlimited tests.",
       "loginToSave": "Log in to save to My Space.",
       "loginToPdf": "Log in to download the PDF.",
       "tooShort": "The extracted content is too short.",
@@ -437,7 +437,8 @@
       "title": "The test could not be generated",
       "retry": "Try again"
     },
-    "savePrompt": "Save the test to your space so you can review the questions you missed later."
+    "savePrompt": "Save the test to your space so you can review the questions you missed later.",
+    "guestRemaining": "You have {count} free test left today"
   },
   "MiEspacio": {
     "newFolder": "New Folder",

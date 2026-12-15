@@ -9,6 +9,12 @@ import {
   registrarUsoFreemium,
 } from "@/lib/auth-server";
 import { obtenerIpCliente } from "@/lib/ip";
+import {
+  describirLimiteDiario,
+  leerLimiteDiario,
+  registrarUsoDiario,
+  type EstadoLimiteDiario,
+} from "@/lib/limites-diarios";
 import { normalizarTipoEstudio } from "@/lib/tipos-estudio";
 import { barajarPreguntas } from "@/lib/tipos";
 import {
@@ -1671,6 +1677,8 @@ export async function POST(req: Request) {
   // no se acepta para invitados ni Freemium aunque envíen esKids: true.
   const esKids =
     body.esKids === true && usuario?.rol === "premium";
+  const esArcade =
+    body.modoArcade === true || body.tipoEstudio === "Arcade";
 
   const edadNino =
     esKids &&
@@ -1704,8 +1712,36 @@ export async function POST(req: Request) {
   }
 
   let limiteInvitado: EstadoLimiteInvitado | null = null;
+  let limiteTests: EstadoLimiteDiario | null = null;
 
-  if (!esKids && esInvitado) {
+  // Límite diario de tests: invitado 1, Freemium 3. Se reinicia a las 00:00
+  // de Europe/Madrid. El Arcade mantiene su límite específico.
+  if (!esKids && !esArcade && (esInvitado || usuarioFreemium)) {
+    const ambito = esInvitado ? "invitado" : "freemium";
+    const identificador = esInvitado
+      ? obtenerIpCliente(req) || "desconocida"
+      : usuarioFreemium!.clave;
+    limiteTests = leerLimiteDiario(ambito, identificador);
+
+    if (limiteTests.agotado) {
+      return NextResponse.json(
+        {
+          error: limiteTests.mensaje,
+          codigo: esInvitado ? "LIMITE_INVITADO" : "LIMITE_FREEMIUM",
+          limiteTests: describirLimiteDiario(limiteTests),
+        },
+        {
+          status: 429,
+          headers: {
+            "Retry-After": String(limiteTests.segundosRestantes),
+            "Cache-Control": "no-store",
+          },
+        },
+      );
+    }
+  }
+
+  if (!esKids && esInvitado && esArcade) {
     limiteInvitado = await leerLimiteInvitado(req);
 
     if (limiteInvitado.usos >= MAX_GENERACIONES_INVITADO) {
@@ -1762,11 +1798,9 @@ export async function POST(req: Request) {
   }
 
   const numeroSolicitado = Number(body.numPreguntas);
-  const esArcade =
-    body.modoArcade === true || body.tipoEstudio === "Arcade";
 
-  // Límites diarios del plan Freemium (se reinician cada día en Madrid).
-  if (usuarioFreemium) {
+  // El Arcade conserva su límite diario específico.
+  if (usuarioFreemium && esArcade) {
     const uso = await leerUsoFreemium(usuarioFreemium.clave);
     const usadosHoy = esArcade ? uso.arcadeHoy : uso.testsHoy;
     const limite = esArcade
@@ -1858,21 +1892,23 @@ export async function POST(req: Request) {
       )
     : preguntasRecibidas;
 
-  async function registrarUsoGeneracion(): Promise<void> {
-    if (!usuarioFreemium || esKids) {
-      return;
+  async function registrarUsoGeneracion(): Promise<EstadoLimiteDiario | null> {
+    if (limiteTests) {
+      return registrarUsoDiario(limiteTests.ambito, limiteTests.identificador);
     }
 
-    await registrarUsoFreemium(
-      usuarioFreemium.clave,
-      esArcade ? "arcade" : "test",
-    );
+    if (!usuarioFreemium || esKids || !esArcade) {
+      return null;
+    }
+
+    await registrarUsoFreemium(usuarioFreemium.clave, "arcade");
+    return null;
   }
 
   // No hay caché de preguntas. Si el cliente ya aporta suficientes, se
   // devuelven tal cual; si no, se generan todas las que falten contra la IA.
   if (pool.length >= totalSolicitado) {
-    await registrarUsoGeneracion();
+    const estadoTests = await registrarUsoGeneracion();
 
     const estadoLimite = !esKids && limiteInvitado
       ? await registrarUsoInvitado(req, limiteInvitado)
@@ -1888,6 +1924,9 @@ export async function POST(req: Request) {
         idioma,
         limiteInvitado: estadoLimite
           ? describirLimiteInvitado(estadoLimite)
+          : undefined,
+        limiteTests: estadoTests
+          ? describirLimiteDiario(estadoTests)
           : undefined,
       },
       {
@@ -2102,7 +2141,7 @@ export async function POST(req: Request) {
     totalSolicitado - pool.length,
   );
 
-  await registrarUsoGeneracion();
+  const estadoTests = await registrarUsoGeneracion();
 
   const estadoLimite = !esKids && limiteInvitado
     ? await registrarUsoInvitado(req, limiteInvitado)
@@ -2121,6 +2160,9 @@ export async function POST(req: Request) {
       idioma,
       limiteInvitado: estadoLimite
         ? describirLimiteInvitado(estadoLimite)
+        : undefined,
+      limiteTests: estadoTests
+        ? describirLimiteDiario(estadoTests)
         : undefined,
     },
     {

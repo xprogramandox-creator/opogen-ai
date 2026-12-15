@@ -278,7 +278,7 @@
         "detail": "Para siempre",
         "cta": "Crear cuenta gratis",
         "benefits": {
-          "daily": "5 preguntas por test al día."
+          "daily": "3 tests de 10 preguntas al día."
         },
         "limits": {
           "noKids": "Sin acceso a Kids",
@@ -366,10 +366,10 @@
     "studyTypeHelp": "Ajusta el nivel y el vocabulario a la edad.",
     "languageHelp": "Solo cambia si eliges otro idioma.",
     "freemiumHelp": "Plan Freemium: máximo {max} preguntas por test y {limit} tests al día. Hazte Premium para quitar los límites.",
-    "guestHelp": "Como invitado puedes generar 3 tests al día de 5 preguntas. Regístrate para generar más.",
+    "guestHelp": "Como invitado puedes generar 1 test al día de 10 preguntas. Regístrate gratis para generar 3 tests al día.",
     "errors": {
-      "guestLimit": "Has agotado tus 3 generaciones de invitado por hoy. Regístrate o inicia sesión para seguir generando tests.",
-      "freemiumLimit": "Has alcanzado tu límite de 3 tests diarios en el plan Freemium. ¡Hazte Premium para seguir estudiando sin límites!",
+      "guestLimit": "Has alcanzado tu límite diario de 1 test. Regístrate gratis para generar 3 tests al día.",
+      "freemiumLimit": "Has alcanzado tu límite diario de 3 tests. Hazte Premium para generar tests ilimitados.",
       "loginToSave": "Inicia sesión para guardar en Mi Espacio.",
       "loginToPdf": "Inicia sesión para descargar el PDF.",
       "tooShort": "El contenido extraído es demasiado corto.",
@@ -437,7 +437,8 @@
       "title": "No se pudo generar el test",
       "retry": "Reintentar"
     },
-    "savePrompt": "Guarda el test en tu espacio para poder repasar después las preguntas falladas."
+    "savePrompt": "Guarda el test en tu espacio para poder repasar después las preguntas falladas.",
+    "guestRemaining": "Te queda {count} test gratis hoy"
   },
   "MiEspacio": {
     "newFolder": "Nueva Carpeta",

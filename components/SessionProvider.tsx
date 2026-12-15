@@ -39,15 +39,18 @@ type RespuestaSesion = {
   fechaCaducidadPremium?: unknown;
   emailVerificado?: unknown;
   limiteInvitado?: unknown;
+  limiteTests?: unknown;
 };
 
 type ContextoSesion = {
   sesion: SesionUsuario | null;
   cargando: boolean;
   limiteInvitado: LimiteInvitadoPublico | null;
+  limiteTests: LimiteInvitadoPublico | null;
   iniciarSesion: (nombre: string, rol?: RolUsuario) => void;
   cerrarSesion: () => void;
   actualizarLimiteInvitado: (valor: unknown) => void;
+  actualizarLimiteTests: (valor: unknown) => void;
   recargarSesion: () => Promise<void>;
 };
 
@@ -101,6 +104,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const { notificar } = useNotification();
   const [sesion, setSesion] = useState<SesionUsuario | null>(null);
   const [limiteInvitado, setLimiteInvitado] =
+    useState<LimiteInvitadoPublico | null>(null);
+  const [limiteTests, setLimiteTests] =
     useState<LimiteInvitadoPublico | null>(null);
   const [cargando, setCargando] = useState(true);
   const verificadoAnterior = useRef<boolean | null>(null);
@@ -168,6 +173,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
           emailVerificado,
         });
         setLimiteInvitado(null);
+        setLimiteTests(normalizarLimiteInvitado(datos.limiteTests));
         return;
       }
 
@@ -176,9 +182,11 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       setLimiteInvitado(
         normalizarLimiteInvitado(datos.limiteInvitado),
       );
+      setLimiteTests(normalizarLimiteInvitado(datos.limiteTests));
     } catch {
       setSesion(null);
       setLimiteInvitado(null);
+      setLimiteTests(null);
     } finally {
       window.clearTimeout(temporizador);
       setCargando(false);
@@ -238,6 +246,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         emailVerificado: false,
       });
       setLimiteInvitado(null);
+      setLimiteTests(null);
       setCargando(false);
       void recargarSesion();
     },
@@ -248,6 +257,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     verificadoAnterior.current = null;
     setSesion(null);
     setLimiteInvitado(null);
+    setLimiteTests(null);
     setCargando(false);
   }, []);
 
@@ -262,23 +272,38 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     [],
   );
 
+  const actualizarLimiteTests = useCallback(
+    (valor: unknown) => {
+      const limite = normalizarLimiteInvitado(valor);
+
+      if (limite) {
+        setLimiteTests(limite);
+      }
+    },
+    [],
+  );
+
   const valor = useMemo(
     () => ({
       sesion,
       cargando,
       limiteInvitado,
+      limiteTests,
       iniciarSesion,
       cerrarSesion,
       actualizarLimiteInvitado,
+      actualizarLimiteTests,
       recargarSesion,
     }),
     [
       sesion,
       cargando,
       limiteInvitado,
+      limiteTests,
       iniciarSesion,
       cerrarSesion,
       actualizarLimiteInvitado,
+      actualizarLimiteTests,
       recargarSesion,
     ],
   );

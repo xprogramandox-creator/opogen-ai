@@ -16,8 +16,8 @@ import {
 } from "@/lib/tipos-estudio";
 import { opcionesIdiomaExamen } from "@/lib/idiomas-examen";
 import {
-  MAX_GENERACIONES_INVITADO,
   MAX_PREGUNTAS_INVITADO,
+  MAX_TESTS_INVITADO,
 } from "@/lib/limites-invitado-constantes";
 import {
   LIMITE_TESTS_FREEMIUM,
@@ -290,11 +290,19 @@ type RespuestaGuardado = {
 export default function Home() {
   const t = useTranslations("CrearTest");
   const locale = useLocale();
-  const { sesion, cargando: cargandoSesion, limiteInvitado, actualizarLimiteInvitado } = useSesion();
+  const {
+    sesion,
+    cargando: cargandoSesion,
+    limiteTests,
+    actualizarLimiteInvitado,
+    actualizarLimiteTests,
+  } = useSesion();
   const { notificar } = useNotification();
   const esFreemium = sesion?.rol === "freemium";
-  const limiteAgotado = !sesion && Boolean(limiteInvitado?.agotado);
-  const mensajeLimite = t("errors.guestLimit");
+  const limiteAgotado = Boolean(limiteTests?.agotado);
+  const mensajeLimite = esFreemium
+    ? t("errors.freemiumLimit")
+    : t("errors.guestLimit");
   const [modoEntrada, setModoEntrada] = useState<ModoEntrada>("archivo");
   const [archivos, setArchivos] = useState<File[]>([]);
   const [textoPegado, setTextoPegado] = useState("");
@@ -478,13 +486,15 @@ export default function Home() {
         unknown
       > | null;
 
-      if (d?.limiteInvitado) {
+      if (d?.limiteTests) {
+        actualizarLimiteTests(d.limiteTests);
+      } else if (d?.limiteInvitado) {
         actualizarLimiteInvitado(d.limiteInvitado);
       } else if (response.status === 429 && !sesion) {
-        actualizarLimiteInvitado({
-          usos: MAX_GENERACIONES_INVITADO,
+        actualizarLimiteTests({
+          usos: MAX_TESTS_INVITADO,
           restantes: 0,
-          maximo: MAX_GENERACIONES_INVITADO,
+          maximo: MAX_TESTS_INVITADO,
           agotado: true,
           mensaje: t("errors.guestLimit"),
         });
@@ -513,6 +523,7 @@ export default function Home() {
 
     const data = await leerJson(response);
 
+    if (data.limiteTests) actualizarLimiteTests(data.limiteTests);
     if (data.limiteInvitado) actualizarLimiteInvitado(data.limiteInvitado);
 
     const preguntas = normalizarPreguntas(data.preguntas);
@@ -1037,14 +1048,18 @@ export default function Home() {
                     <select value={sesion ? preguntasSeleccionadas : "5"} onChange={(e) => setNumPreguntas(e.target.value)} disabled={!sesion || esFreemium} className="block w-full cursor-pointer rounded-lg border border-[var(--th)] bg-[var(--card2)] p-3 text-[var(--txt)] outline-none backdrop-blur-sm focus:border-[var(--azul)] focus:ring-2 focus:ring-[var(--azul)]/30 disabled:cursor-not-allowed disabled:opacity-70">
                       {sesion ? (
                         esFreemium ? (
-                          <option value="5">{t("questionFreemium", { count: 5 })}</option>
+                          <option value={String(MAX_PREGUNTAS_FREEMIUM)}>
+                          {t("questionFreemium", { count: MAX_PREGUNTAS_FREEMIUM })}
+                        </option>
                         ) : (
                           <>
                             <option value="10">{t("questionOption", { count: 10 })}</option><option value="25">{t("questionOption", { count: 25 })}</option><option value="50">{t("questionOption", { count: 50 })}</option>
                           </>
                         )
                       ) : (
-                        <option value="5">{t("questionGuest", { count: 5 })}</option>
+                        <option value={String(MAX_PREGUNTAS_INVITADO)}>
+                          {t("questionGuest", { count: MAX_PREGUNTAS_INVITADO })}
+                        </option>
                       )}
                     </select>
                     {!cargandoSesion && esFreemium && (
@@ -1055,7 +1070,16 @@ export default function Home() {
                         })}
                       </p>
                     )}
-                    {!cargandoSesion && !sesion && <p className="mt-2 text-xs text-[var(--txt3)]">{t("guestHelp")}</p>}
+                    {!cargandoSesion && !sesion && (
+                      <>
+                        <p className="mt-2 text-xs text-[var(--txt3)]">{t("guestHelp")}</p>
+                        {limiteTests && !limiteTests.agotado ? (
+                          <p className="mt-2 text-xs font-bold text-emerald-700 dark:text-emerald-300">
+                            {t("guestRemaining", { count: limiteTests.restantes })}
+                          </p>
+                        ) : null}
+                      </>
+                    )}
                   </div>
                 </div>
                 {limiteAgotado && <div role="alert" className="rounded-lg border border-[var(--err-b)] bg-[var(--err)] p-4 text-sm font-medium text-[var(--err-t)]">{mensajeLimite}</div>}

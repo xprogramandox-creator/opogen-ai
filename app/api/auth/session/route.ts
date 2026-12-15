@@ -5,6 +5,11 @@ import {
 } from "@/lib/auth-server";
 import { obtenerFechaCaducidadPremium } from "@/lib/suscripcion";
 import { CLAVE_ADMIN } from "@/lib/planes";
+import { obtenerIpCliente } from "@/lib/ip";
+import {
+  describirLimiteDiario,
+  leerLimiteDiario,
+} from "@/lib/limites-diarios";
 import {
   describirLimiteInvitado,
   leerLimiteInvitado,
@@ -31,6 +36,12 @@ export async function GET(request: Request) {
         planContratado: usuario.planContratado ?? null,
         fechaCaducidadPremium,
         emailVerificado: usuario.emailVerificado === true,
+        limiteTests:
+          usuario.rol === "freemium"
+            ? describirLimiteDiario(
+                leerLimiteDiario("freemium", usuario.clave),
+              )
+            : null,
       },
       {
         headers: {
@@ -41,11 +52,16 @@ export async function GET(request: Request) {
   }
 
   const limite = await leerLimiteInvitado(request);
+  const limiteTests = leerLimiteDiario(
+    "invitado",
+    obtenerIpCliente(request) || "desconocida",
+  );
 
   return NextResponse.json(
     {
       autenticado: false,
       limiteInvitado: describirLimiteInvitado(limite),
+      limiteTests: describirLimiteDiario(limiteTests),
     },
     {
       headers: {

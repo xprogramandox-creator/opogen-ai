@@ -278,7 +278,7 @@
         "detail": "Pour toujours",
         "cta": "Créer un compte gratuit",
         "benefits": {
-          "daily": "5 questions par test et par jour."
+          "daily": "3 tests de 10 questions par jour."
         },
         "limits": {
           "noKids": "Pas d'accès à Kids",
@@ -366,10 +366,10 @@
     "studyTypeHelp": "Adjustez le niveau et le vocabulaire à l'âge.",
     "languageHelp": "Ne changez ceci que si vous choisissez une autre langue.",
     "freemiumHelp": "Forfait Freemium : maximum {max} questions par test et {limit} tests par jour. Passez à Premium pour supprimer les limites.",
-    "guestHelp": "En tant qu'invité, vous pouvez générer 3 tests par jour de 5 questions. Inscrivez-vous pour en générer davantage.",
+    "guestHelp": "En tant qu'invité, vous pouvez générer 1 test par jour de 10 questions. Inscrivez-vous gratuitement pour générer 3 tests par jour.",
     "errors": {
-      "guestLimit": "Vous avez utilisé vos 3 générations d'invité pour aujourd'hui. Inscrivez-vous ou connectez-vous pour continuer à générer des tests.",
-      "freemiumLimit": "Vous avez atteint votre limite de 3 tests par jour avec le forfait Freemium. Passez à Premium pour continuer à étudier sans limites !",
+      "guestLimit": "Vous avez atteint votre limite quotidienne de 1 test. Inscrivez-vous gratuitement pour générer 3 tests par jour.",
+      "freemiumLimit": "Vous avez atteint votre limite quotidienne de 3 tests. Passez à Premium pour générer des tests illimités.",
       "loginToSave": "Connectez-vous pour enregistrer dans Mon espace.",
       "loginToPdf": "Connectez-vous pour télécharger le PDF.",
       "tooShort": "Le contenu extrait est trop court.",
@@ -437,7 +437,8 @@
       "title": "Impossible de générer le test",
       "retry": "Réessayer"
     },
-    "savePrompt": "Enregistre le test dans ton espace pour pouvoir revoir plus tard les questions ratées."
+    "savePrompt": "Enregistre le test dans ton espace pour pouvoir revoir plus tard les questions ratées.",
+    "guestRemaining": "Il vous reste {count} test gratuit aujourd'hui"
   },
   "MiEspacio": {
     "newFolder": "Nouveau dossier",

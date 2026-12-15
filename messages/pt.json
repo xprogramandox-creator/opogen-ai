@@ -278,7 +278,7 @@
         "detail": "Para sempre",
         "cta": "Criar conta grátis",
         "benefits": {
-          "daily": "5 perguntas por teste por dia."
+          "daily": "3 testes de 10 perguntas por dia."
         },
         "limits": {
           "noKids": "Sem acesso ao Kids",
@@ -366,10 +366,10 @@
     "studyTypeHelp": "Ajuste o nível e o vocabulário à idade.",
     "languageHelp": "Altere apenas se escolher outro idioma.",
     "freemiumHelp": "Plano Freemium: máximo de {max} perguntas por teste e {limit} testes por dia. Passe a Premium para remover os limites.",
-    "guestHelp": "Como convidado pode gerar 3 testes por dia com 5 perguntas. Registe-se para gerar mais.",
+    "guestHelp": "Como convidado pode gerar 1 teste por dia com 10 perguntas. Registe-se gratuitamente para gerar 3 testes por dia.",
     "errors": {
-      "guestLimit": "Esgotou as suas 3 gerações de convidado por hoje. Registe-se ou inicie sessão para continuar a gerar testes.",
-      "freemiumLimit": "Atingiu o limite de 3 testes por dia no plano Freemium. Passe a Premium para continuar a estudar sem limites!",
+      "guestLimit": "Atingiu o limite diário de 1 teste. Registe-se gratuitamente para gerar 3 testes por dia.",
+      "freemiumLimit": "Atingiu o limite diário de 3 testes. Passe a Premium para gerar testes ilimitados.",
       "loginToSave": "Inicie sessão para guardar no meu espaço.",
       "loginToPdf": "Inicie sessão para descarregar o PDF.",
       "tooShort": "O conteúdo extraído é demasiado curto.",
@@ -437,7 +437,8 @@
       "title": "Não foi possível gerar o teste",
       "retry": "Tentar novamente"
     },
-    "savePrompt": "Guarda o teste no teu espaço para poderes rever mais tarde as perguntas erradas."
+    "savePrompt": "Guarda o teste no teu espaço para poderes rever mais tarde as perguntas erradas.",
+    "guestRemaining": "Ainda lhe resta {count} teste gratuito hoje"
   },
   "MiEspacio": {
     "newFolder": "Nova pasta",

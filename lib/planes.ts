@@ -2,10 +2,10 @@
 export const CLAVE_ADMIN = "34_601040557";
 export const LIMITE_TESTS_FREEMIUM = 3;
 export const LIMITE_ARCADE_FREEMIUM = 3;
-export const MAX_PREGUNTAS_FREEMIUM = 5;
+export const MAX_PREGUNTAS_FREEMIUM = 10;
 
 export const MENSAJE_LIMITE_TESTS_FREEMIUM =
-  "Has alcanzado tu límite de 3 tests diarios en el plan Freemium. ¡Hazte Premium para seguir estudiando sin límites!";
+  "Has alcanzado tu límite diario de 3 tests. Hazte Premium para generar tests ilimitados.";
 
 export const MENSAJE_LIMITE_ARCADE_FREEMIUM =
   "Has alcanzado tu límite de 3 partidas diarias en el plan Freemium. ¡Hazte Premium para seguir jugando sin límites!";
