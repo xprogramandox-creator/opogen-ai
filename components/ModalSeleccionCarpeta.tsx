@@ -68,7 +68,7 @@ export default function ModalSeleccionCarpeta({
         role="dialog"
         aria-modal="true"
         aria-labelledby="titulo-carpeta-resumen"
-        className="w-full max-w-md rounded-3xl border border-[var(--th)] bg-[var(--card)] p-6 shadow-2xl sm:p-8"
+        className="w-full max-w-md rounded-3xl border border-white/60 bg-white/75 p-6 shadow-2xl backdrop-blur-xl dark:border-white/10 dark:bg-[#141b2d]/80 sm:p-8"
       >
         <div className="flex items-start justify-between gap-4">
           <div>
@@ -120,21 +120,23 @@ export default function ModalSeleccionCarpeta({
             <FolderPlus className="h-4 w-4 text-[var(--azul)]" />
             {t("folderModal.newFolder")}
           </p>
-          <div className="mt-2 flex gap-2">
+          <div className="mt-2 flex flex-col gap-2 sm:flex-row">
             <input
+              type="text"
               value={nombreNueva}
               onChange={(event) => {
                 setNombreNueva(event.target.value);
                 setError("");
               }}
               placeholder={t("folderModal.placeholder")}
-              className="min-w-0 flex-1 rounded-xl border border-[var(--th)] bg-[var(--card2)] px-3 py-2.5 text-sm text-[var(--txt)] outline-none focus:border-[var(--azul)] focus:ring-2 focus:ring-[var(--azul)]/30"
+              autoFocus
+              className="min-w-[200px] w-full flex-1 rounded-xl border border-white/50 bg-white/60 px-3.5 py-2.5 text-sm text-[var(--txt)] outline-none backdrop-blur-md placeholder:text-[var(--txt3)] focus:border-[var(--azul)] focus:ring-2 focus:ring-[var(--azul)]/30 dark:border-white/10 dark:bg-white/10"
             />
             <button
               type="button"
               disabled={creando}
               onClick={() => void crearCarpeta()}
-              className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-[var(--azul)] px-4 py-2.5 text-sm font-bold text-[var(--btn-txt)] hover:bg-[var(--azul-hover)] disabled:cursor-wait disabled:opacity-60"
+              className="inline-flex w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-[var(--azul)] px-4 py-2.5 text-sm font-bold text-[var(--btn-txt)] hover:bg-[var(--azul-hover)] disabled:cursor-wait disabled:opacity-60 sm:w-auto"
             >
               {creando ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
