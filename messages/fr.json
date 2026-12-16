@@ -1210,5 +1210,10 @@
     "ctaText": "Créez votre premier test gratuitement et découvrez la rapidité d'étude avec OpoGen AI.",
     "footer": "Conçu pour vous aider à réussir.",
     "home": "Retour à l'accueil"
+  },
+  "NotFound": {
+    "title": "Page introuvable",
+    "description": "La page que vous recherchez n'existe pas ou a été déplacée. Revenez à l'accueil et continuez à étudier.",
+    "home": "Retour à l'accueil"
   }
 }

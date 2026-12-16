@@ -30,7 +30,7 @@ const newsreader = Newsreader({
   variable: "--font-newsreader",
   subsets: ["latin"],
   display: "swap",
-  preload: false,
+  preload: true,
 });
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -77,10 +77,6 @@ export async function generateMetadata(): Promise<Metadata> {
         name: "OpoGen AI",
       },
     ],
-    icons: {
-      icon: "/favicon.ico",
-      shortcut: "/favicon.ico",
-    },
     openGraph: {
       title: "OpoGen AI",
       description:

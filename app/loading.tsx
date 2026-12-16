@@ -10,7 +10,6 @@ export default function Loading() {
           alt=""
           width={442}
           height={446}
-          priority
           sizes="(max-width: 640px) 208px, 256px"
           className="logo-carga h-auto w-52 sm:w-64"
         />

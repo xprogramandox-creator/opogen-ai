@@ -1210,5 +1210,10 @@
     "ctaText": "Crea il tuo primo test gratis e scopri quanto velocemente puoi studiare con OpoGen AI.",
     "footer": "Creato per aiutarti a superare l'esame.",
     "home": "Torna alla home"
+  },
+  "NotFound": {
+    "title": "Pagina non trovata",
+    "description": "La pagina che cerchi non esiste o è stata spostata. Torna alla home e continua a studiare.",
+    "home": "Torna alla home"
   }
 }

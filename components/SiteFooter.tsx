@@ -28,7 +28,6 @@ export default async function SiteFooter() {
               width={442}
               height={446}
               sizes="(max-width: 640px) 144px, 176px"
-              loading="eager"
               unoptimized
               className="h-auto w-36 object-contain drop-shadow-sm sm:w-44 dark:brightness-110"
             />

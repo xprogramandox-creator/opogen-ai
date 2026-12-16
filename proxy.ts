@@ -35,12 +35,12 @@ function cspConNonce(nonce: string): string {
 
   return [
     "default-src 'self'",
-    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${evalDesarrollo} https://js.stripe.com`,
+    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${evalDesarrollo}`,
     "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' blob: data: https://*.stripe.com",
+    "img-src 'self' blob: data:",
     "font-src 'self'",
-    "connect-src 'self' https://api.stripe.com https://js.stripe.com https://hooks.stripe.com https://api.deepseek.com https://generativelanguage.googleapis.com https://api.resend.com",
-    "frame-src 'self' https://js.stripe.com https://hooks.stripe.com https://checkout.stripe.com",
+    "connect-src 'self'",
+    "frame-src 'none'",
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",
@@ -456,6 +456,36 @@ function enrutarConLocale(
 }
 
 /* =========================================================
+   Rutas válidas y 404
+   ========================================================= */
+
+const RUTAS_LOCALIZADAS_VALIDAS = new Set([
+  "convocatorias",
+  "agenda",
+  "arcade",
+  "checkout",
+  "contacto",
+  "crear",
+  "cuenta",
+  "dashboard",
+  "estadisticas",
+  "forgot-password",
+  "kids",
+  "legal",
+  "mi-espacio",
+  "premium",
+  "reset-password",
+  "restablecer-contrasena",
+  "empieza",
+  "_not-found",
+]);
+
+const RUTAS_SIN_LOCALE_VALIDAS = new Set([
+  ...RUTAS_LOCALIZADAS_VALIDAS,
+  "empieza",
+]);
+
+/* =========================================================
    Proxy
    ========================================================= */
 
@@ -469,6 +499,13 @@ export default async function proxy(request: NextRequest) {
   const conCsp = (respuesta: NextResponse): NextResponse => {
     respuesta.headers.set("Content-Security-Policy", cspConNonce(nonce));
     return respuesta;
+  };
+
+  const noEncontrada = (): NextResponse => {
+    const url = request.nextUrl.clone();
+    url.pathname = "/_not-found";
+    url.search = "";
+    return conCsp(NextResponse.rewrite(url, { status: 404 }));
   };
 
   // El panel de administración no debe revelar su existencia. Comprobamos
@@ -498,6 +535,13 @@ export default async function proxy(request: NextRequest) {
     // La portada localizada (/es, /it...) la resuelve next-intl.
     if (esPortada) {
       return conCsp(handleI18nRouting(request));
+    }
+
+    const resto = pathname.replace(new RegExp(`^/${primerSegmento}`), "") || "/";
+    const primerResto = resto.split("/")[1] ?? "";
+
+    if (!RUTAS_LOCALIZADAS_VALIDAS.has(primerResto)) {
+      return noEncontrada();
     }
 
     // Rutas internas sin prefijo, pero con idioma en la URL: se reescriben a
@@ -581,6 +625,12 @@ export default async function proxy(request: NextRequest) {
     }
 
     return conCsp(response);
+  }
+
+  // Una URL sin prefijo que no es la portada ni una ruta raíz conocida no
+  // debe caer en la página de inicio: se devuelve un 404 real.
+  if (!RUTAS_SIN_LOCALE_VALIDAS.has(primerSegmento)) {
+    return noEncontrada();
   }
 
   // Resto de rutas sin prefijo: se determina el idioma para que la cabecera
