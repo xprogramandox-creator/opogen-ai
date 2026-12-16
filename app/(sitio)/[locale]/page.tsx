@@ -17,7 +17,7 @@ import { routing } from "@/i18n/routing";
 import RedirigirSiSesion from "@/components/RedirigirSiSesion";
 import JsonLd from "@/components/JsonLd";
 import { alternativasIdioma } from "@/lib/seo";
-import TarjetaOferta from "@/components/TarjetaOferta";
+import TarjetaOfertaDiferida from "@/components/TarjetaOfertaDiferida";
 import ExamenHero from "@/components/ExamenHero";
 import RegistrarEventoInvitado from "@/components/RegistrarEventoInvitado";
 import TestimoniosDiferidos from "@/components/TestimoniosDiferidos";
@@ -197,7 +197,7 @@ export default async function LandingPage({
         {/* OFERTA PREMIUM */}
         {mostrarOfertaPremium ? (
           <div className="relative z-10 mx-auto max-w-5xl px-5 pb-4 sm:px-6">
-            <TarjetaOferta />
+            <TarjetaOfertaDiferida />
           </div>
         ) : null}
 

@@ -1,12 +1,10 @@
-"use client";
-
 import { Check, X } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { getTranslations } from "next-intl/server";
 
 type Estado = "correcta" | "fallo" | null;
 
-export default function ExamenHero() {
-  const t = useTranslations("ExamenHero");
+export default async function ExamenHero() {
+  const t = await getTranslations("ExamenHero");
 
   const opciones: { letra: string; texto: string; estado: Estado }[] = [
     { letra: "A", texto: t("optionA"), estado: null },
