@@ -259,53 +259,58 @@ function normalizarNumeroTexto(valor: string): number | null {
 }
 
 function extraerNumeroMasCercano(oracion: string, posicion: number): number | null {
-  const tokenRe = new RegExp(`\\b(?:${PATRON_NUMERO})\\b`, "gi");
-  let mejor: { distancia: number; numero: number } | null = null;
+  // Solo cantidades seguidas de "plazas", "puestos" o "vacantes". Así se
+  // descartan fechas, años, números de boletín y referencias.
+  const cantidadRe = new RegExp(
+    `(${PATRON_NUMERO})\\s+(?:plazas?|puestos?|vacantes?)`,
+    "gi",
+  );
+  let mejorAntes: { distancia: number; numero: number } | null = null;
+  let mejorDespues: { distancia: number; numero: number } | null = null;
 
-  for (const coincidencia of oracion.matchAll(tokenRe)) {
+  for (const coincidencia of oracion.matchAll(cantidadRe)) {
     const inicio = coincidencia.index ?? 0;
     const fin = inicio + coincidencia[0].length;
-    const numero = normalizarNumeroTexto(coincidencia[0]);
+    const numero = normalizarNumeroTexto(coincidencia[1] ?? "");
 
     if (numero === null || numero <= 0) continue;
 
-    const esAnio =
-      /^(?:19|20)\d{2}$/.test(coincidencia[0].trim()) ||
-      (numero >= 1900 && numero <= 2100);
-    const despues = oracion.slice(fin, fin + 20);
-    if (esAnio && !/^\s*(?:plazas?|puestos?|vacantes?)/i.test(despues)) {
-      continue;
-    }
-
-    const esArticulo = /^(?:un|uno|una)$/.test(
-      normalizarParaComparar(coincidencia[0]),
-    );
-    if (esArticulo && !/^\s*(?:plazas?|puestos?|vacantes?)/i.test(despues)) {
-      continue;
-    }
-
-    const distancia = fin <= posicion ? posicion - fin : inicio - posicion;
-
-    if (!mejor || distancia < mejor.distancia) {
-      mejor = { distancia, numero };
+    if (fin <= posicion) {
+      const distancia = posicion - fin;
+      if (!mejorAntes || distancia < mejorAntes.distancia) {
+        mejorAntes = { distancia, numero };
+      }
+    } else {
+      const distancia = inicio - posicion;
+      if (!mejorDespues || distancia < mejorDespues.distancia) {
+        mejorDespues = { distancia, numero };
+      }
     }
   }
 
-  return mejor?.numero ?? null;
+  // En textos como "quince plazas ... turno de acceso libre, trece plazas
+  // ... promoción interna", la cantidad del turno va antes del nombre del
+  // turno. Si existe una cantidad anterior, tiene prioridad.
+  return mejorAntes?.numero ?? mejorDespues?.numero ?? null;
 }
 
 function etiquetaTurno(valor: string): string {
   const turno = normalizarParaComparar(valor);
 
+  if (turno.includes("promocion interna vertical")) {
+    return "Promoción interna vertical";
+  }
   if (turno.includes("promocion interna")) return "Promoción interna";
   if (turno.includes("discapacidad")) return "Discapacidad";
-  if (turno.includes("reserva")) return "Turno de reserva";
-  if (turno.includes("libre")) return "Turno libre";
+  if (turno.includes("reserva")) return "Reserva";
+  if (turno.includes("acceso libre") || turno.includes("libre")) {
+    return "Turno libre";
+  }
 
   return valor.trim();
 }
 
-const TURNO_RE = /\b(?:turno\s+(?:de\s+)?libre|promoci[oó]n\s+interna|turno\s+de\s+discapacidad|discapacidad|turno\s+de\s+reserva)\b/gi;
+const TURNO_RE = /\b(?:promoci[oó]n\s+interna\s+vertical|promoci[oó]n\s+interna|turno\s+(?:de\s+)?acceso\s+libre|acceso\s+libre|turno\s+(?:de\s+)?libre|discapacidad|turno\s+de\s+reserva|reserva)\b/gi;
 
 export function extraerPlazasPorTurno(texto: string): {
   plazasPorTurno: PlazaPorTurno[];
