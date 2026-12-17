@@ -48,6 +48,7 @@ export type ResultadoFuente = {
   estado: "ok" | "sin_novedades" | "bloqueado" | "error";
   detectadas: number;
   importadas: number;
+  actualizadas: number;
   avisos: string[];
 };
 
@@ -1011,6 +1012,7 @@ async function ejecutarFuente(
   try {
     const items = await cargar();
     let importadas = 0;
+    let actualizadas = 0;
 
     for (const item of items) {
       if (
@@ -1031,6 +1033,8 @@ async function ejecutarFuente(
         })
       ) {
         importadas += 1;
+      } else {
+        actualizadas += 1;
       }
     }
 
@@ -1039,6 +1043,7 @@ async function ejecutarFuente(
       estado: items.length > 0 ? "ok" : estadoVacio,
       detectadas: items.length,
       importadas,
+      actualizadas,
       avisos: [],
     };
   } catch (error) {
@@ -1047,6 +1052,7 @@ async function ejecutarFuente(
       estado: "error",
       detectadas: 0,
       importadas: 0,
+      actualizadas: 0,
       avisos: [error instanceof Error ? error.message : "Error desconocido."],
     };
   }
