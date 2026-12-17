@@ -1,10 +1,10 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { useSesion } from "@/components/SessionProvider";
 
-const TarjetaOferta = dynamic(() => import("@/components/TarjetaOferta"), {
-  ssr: false,
-  loading: () => (
+function SkeletonOferta() {
+  return (
     <section aria-hidden="true" className="relative mb-8">
       <div className="mt-4 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4 lg:gap-8">
         {Array.from({ length: 4 }, (_, indice) => (
@@ -21,9 +21,22 @@ const TarjetaOferta = dynamic(() => import("@/components/TarjetaOferta"), {
         ))}
       </div>
     </section>
-  ),
+  );
+}
+
+const TarjetaOferta = dynamic(() => import("@/components/TarjetaOferta"), {
+  ssr: false,
+  loading: () => <SkeletonOferta />,
 });
 
 export default function TarjetaOfertaDiferida() {
+  const { cargando } = useSesion();
+
+  // En la landing estática no hay sesión en servidor: esperamos a que el
+  // SessionProvider resuelva la sesión antes de montar la oferta personalizada.
+  if (cargando) {
+    return <SkeletonOferta />;
+  }
+
   return <TarjetaOferta />;
 }

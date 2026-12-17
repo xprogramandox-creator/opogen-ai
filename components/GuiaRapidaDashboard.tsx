@@ -5,7 +5,7 @@ import {
   FolderOpen,
   Gamepad2,
 } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { traductorEstatico } from "@/lib/traductor-estatico";
 
 const TARJETAS = [
   {
@@ -47,6 +47,7 @@ const TARJETAS = [
 type Props = {
   /** Permite ajustar el espaciado exterior (por defecto, el del Dashboard). */
   className?: string;
+  locale?: string;
 };
 
 /**
@@ -54,8 +55,8 @@ type Props = {
  * alargadas, con fondo pastel e icono grande. Son informativas: no tienen
  * enlaces ni acciones.
  */
-export default function GuiaRapidaDashboard({ className }: Props) {
-  const t = useTranslations("Dashboard.guiaRapida");
+export default function GuiaRapidaDashboard({ className, locale = "es" }: Props) {
+  const t = traductorEstatico(locale, "Dashboard.guiaRapida");
 
   return (
     <section

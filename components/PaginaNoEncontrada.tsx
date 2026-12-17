@@ -1,8 +1,8 @@
-import { getTranslations } from "next-intl/server";
-import { Link } from "@/i18n/navigation";
+import Link from "next/link";
+import { traductorEstatico } from "@/lib/traductor-estatico";
 
-export default async function PaginaNoEncontrada() {
-  const t = await getTranslations("NotFound");
+export default function PaginaNoEncontrada({ locale = "es" }: { locale?: string }) {
+  const t = traductorEstatico(locale, "NotFound");
 
   return (
     <main
