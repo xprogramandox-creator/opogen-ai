@@ -1,6 +1,7 @@
 import type { UsuarioRegistrado } from "@/lib/auth-server";
 import type { SesionUsuario } from "@/components/SessionProvider";
 import { CLAVE_ADMIN } from "@/lib/planes";
+import { esFechaValida } from "@/lib/fechas";
 
 export function crearSesionInicial(
   usuario: UsuarioRegistrado | null,
@@ -15,7 +16,9 @@ export function crearSesionInicial(
     rol: usuario.rol === "freemium" ? "freemium" : "premium",
     esAdmin: usuario.clave === CLAVE_ADMIN,
     planContratado: usuario.planContratado ?? null,
-    fechaCaducidadPremium: usuario.fechaCaducidad ?? null,
+    fechaCaducidadPremium: esFechaValida(usuario.fechaCaducidad)
+      ? usuario.fechaCaducidad
+      : null,
     emailVerificado: usuario.emailVerificado === true,
   };
 }

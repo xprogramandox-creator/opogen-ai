@@ -6,6 +6,7 @@ import { Link } from "@/i18n/navigation";
 import JsonLd from "@/components/JsonLd";
 import BotonVolverArriba from "@/components/BotonVolverArriba";
 import PlazasConvocatoria from "@/components/PlazasConvocatoria";
+import { esFechaValida } from "@/lib/fechas";
 import BotonCompartir from "@/components/BotonCompartir";
 import { obtenerConvocatoriaPublica } from "@/lib/convocatorias-db";
 import { alternativasIdioma } from "@/lib/seo";
@@ -101,10 +102,16 @@ export default async function ConvocatoriaDetallePage({ params }: Props) {
               </span>
             ) : null}
             <time
-              dateTime={noticia.fechaPublicacion}
+              dateTime={
+                esFechaValida(noticia.fechaPublicacion)
+                  ? noticia.fechaPublicacion
+                  : undefined
+              }
               className="font-semibold text-[var(--txt3)]"
             >
-              {formato.format(new Date(noticia.fechaPublicacion))}
+              {esFechaValida(noticia.fechaPublicacion)
+                ? formato.format(new Date(noticia.fechaPublicacion))
+                : noticia.fechaPublicacion || t("notSpecified")}
             </time>
           </div>
 

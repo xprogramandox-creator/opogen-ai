@@ -8,6 +8,7 @@ import BotonVolverArriba from "@/components/BotonVolverArriba";
 import MarcaOpoGen from "@/components/MarcaOpoGen";
 import BotonCompartir from "@/components/BotonCompartir";
 import PlazasConvocatoria from "@/components/PlazasConvocatoria";
+import { esFechaValida } from "@/lib/fechas";
 import type { Convocatoria } from "@/lib/convocatorias-db";
 import {
   COMUNIDADES,
@@ -225,10 +226,16 @@ export default function ListaConvocatorias({
                     </span>
                   ) : null}
                   <time
-                    dateTime={noticia.fechaPublicacion}
+                    dateTime={
+                      esFechaValida(noticia.fechaPublicacion)
+                        ? noticia.fechaPublicacion
+                        : undefined
+                    }
                     className="font-semibold text-[var(--txt2)]"
                   >
-                    {formato.format(new Date(noticia.fechaPublicacion))}
+                    {esFechaValida(noticia.fechaPublicacion)
+                      ? formato.format(new Date(noticia.fechaPublicacion))
+                      : noticia.fechaPublicacion || t("notSpecified")}
                   </time>
                 </div>
 

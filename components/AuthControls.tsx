@@ -7,7 +7,7 @@ import LogoutButton from "@/components/LogoutButton";
 import ModalSesion from "@/components/ModalSesion";
 import { useAuthModal } from "@/components/AuthModalProvider";
 import { useSesion } from "@/components/SessionProvider";
-import { diasHastaFecha, formatearFecha } from "@/lib/fechas";
+import { diasHastaFecha, esFechaValida, formatearFecha } from "@/lib/fechas";
 
 const CLASE_BOTON_CABECERA =
   "inline-flex h-9 shrink-0 items-center justify-center whitespace-nowrap rounded-full px-1.5 text-[10px] font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--azul)] focus-visible:ring-offset-2 sm:h-10 sm:px-2.5 sm:text-xs xl:px-3 xl:text-[13px]";
@@ -23,11 +23,14 @@ export default function AuthControls() {
   const [perfilAbierto, setPerfilAbierto] = useState(false);
 
   const fechaCaducidad = sesion?.fechaCaducidadPremium ?? null;
-  const fechaCaducidadLegible = fechaCaducidad
-    ? formatearFecha(fechaCaducidad, locale)
+  const fechaCaducidadValida = esFechaValida(fechaCaducidad)
+    ? fechaCaducidad
     : null;
-  const caducidadUrgente = fechaCaducidad
-    ? diasHastaFecha(fechaCaducidad) <= 5
+  const fechaCaducidadLegible = fechaCaducidadValida
+    ? formatearFecha(fechaCaducidadValida, locale)
+    : null;
+  const caducidadUrgente = fechaCaducidadValida
+    ? diasHastaFecha(fechaCaducidadValida) <= 5
     : false;
   const planMostrado =
     sesion?.rol === "premium" && sesion.planContratado

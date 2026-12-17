@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
+import { esFechaValida } from "@/lib/fechas";
 import { ChevronLeft, ChevronRight, Quote } from "lucide-react";
 
 type Testimonio = {
@@ -138,7 +139,9 @@ export default function TestimoniosCarrusel() {
     return new Map(
       testimonios.map((testimonio) => [
         testimonio.id,
-        formato.format(new Date(testimonio.fecha)),
+        esFechaValida(testimonio.fecha)
+          ? formato.format(new Date(testimonio.fecha))
+          : testimonio.fecha,
       ]),
     );
   }, [testimonios, locale]);
