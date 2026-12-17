@@ -12,6 +12,7 @@ import {
   inferirComunidad,
   normalizarComunidad,
 } from "@/lib/convocatorias-comunidades";
+import type { PlazaPorTurno } from "@/lib/convocatorias-db";
 
 const UA =
   "Mozilla/5.0 (compatible; OpoGenBot/1.0; +https://opogenai.com)";
@@ -31,6 +32,7 @@ export type ItemDetectado = {
   titulo: string;
   organismo: string;
   plazas: string;
+  plazasPorTurno?: PlazaPorTurno[];
   plazo: string;
   enlace: string;
   categoria: string;
@@ -173,6 +175,207 @@ function extraerPlazas(texto: string): string {
   }
 
   return "";
+}
+
+const NUMEROS_PALABRA: Record<string, number> = {
+  cero: 0,
+  un: 1,
+  uno: 1,
+  una: 1,
+  dos: 2,
+  tres: 3,
+  cuatro: 4,
+  cinco: 5,
+  seis: 6,
+  siete: 7,
+  ocho: 8,
+  nueve: 9,
+  diez: 10,
+  once: 11,
+  doce: 12,
+  trece: 13,
+  catorce: 14,
+  quince: 15,
+  dieciseis: 16,
+  diecisiete: 17,
+  dieciocho: 18,
+  diecinueve: 19,
+  veinte: 20,
+  veintiuno: 21,
+  veintidos: 22,
+  veintitres: 23,
+  veinticuatro: 24,
+  veinticinco: 25,
+  veintiseis: 26,
+  veintisiete: 27,
+  veintiocho: 28,
+  veintinueve: 29,
+  treinta: 30,
+  cuarenta: 40,
+  cincuenta: 50,
+  sesenta: 60,
+  setenta: 70,
+  ochenta: 80,
+  noventa: 90,
+  cien: 100,
+  ciento: 100,
+  doscientos: 200,
+  trescientos: 300,
+  cuatrocientos: 400,
+  quinientos: 500,
+  seiscientos: 600,
+  setecientos: 700,
+  ochocientos: 800,
+  novecientos: 900,
+};
+
+const PALABRAS_NUMERO = Object.keys(NUMEROS_PALABRA).join("|");
+const PATRON_NUMERO = `\\d{1,4}(?:[.,]\\d{3})?|(?:${PALABRAS_NUMERO})(?:\\s+(?:(?:y)\\s+)?(?:${PALABRAS_NUMERO})){0,4}`;
+
+function normalizarParaComparar(valor: string): string {
+  return valor
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function normalizarNumeroTexto(valor: string): number | null {
+  const limpio = normalizarParaComparar(valor).replace(/[.,]/g, "");
+
+  if (/^\d+$/.test(limpio)) return Number(limpio);
+
+  let total = 0;
+
+  for (const token of limpio.split(" ")) {
+    if (token === "y") continue;
+    const numero = NUMEROS_PALABRA[token];
+    if (numero === undefined) return null;
+    total += numero;
+  }
+
+  return total;
+}
+
+function extraerNumeroMasCercano(oracion: string, posicion: number): number | null {
+  const tokenRe = new RegExp(`\\b(?:${PATRON_NUMERO})\\b`, "gi");
+  let mejor: { distancia: number; numero: number } | null = null;
+
+  for (const coincidencia of oracion.matchAll(tokenRe)) {
+    const inicio = coincidencia.index ?? 0;
+    const fin = inicio + coincidencia[0].length;
+    const numero = normalizarNumeroTexto(coincidencia[0]);
+
+    if (numero === null || numero <= 0) continue;
+
+    const esAnio =
+      /^(?:19|20)\d{2}$/.test(coincidencia[0].trim()) ||
+      (numero >= 1900 && numero <= 2100);
+    const despues = oracion.slice(fin, fin + 20);
+    if (esAnio && !/^\s*(?:plazas?|puestos?|vacantes?)/i.test(despues)) {
+      continue;
+    }
+
+    const esArticulo = /^(?:un|uno|una)$/.test(
+      normalizarParaComparar(coincidencia[0]),
+    );
+    if (esArticulo && !/^\s*(?:plazas?|puestos?|vacantes?)/i.test(despues)) {
+      continue;
+    }
+
+    const distancia = fin <= posicion ? posicion - fin : inicio - posicion;
+
+    if (!mejor || distancia < mejor.distancia) {
+      mejor = { distancia, numero };
+    }
+  }
+
+  return mejor?.numero ?? null;
+}
+
+function etiquetaTurno(valor: string): string {
+  const turno = normalizarParaComparar(valor);
+
+  if (turno.includes("promocion interna")) return "Promoción interna";
+  if (turno.includes("discapacidad")) return "Discapacidad";
+  if (turno.includes("reserva")) return "Turno de reserva";
+  if (turno.includes("libre")) return "Turno libre";
+
+  return valor.trim();
+}
+
+const TURNO_RE = /\b(?:turno\s+(?:de\s+)?libre|promoci[oó]n\s+interna|turno\s+de\s+discapacidad|discapacidad|turno\s+de\s+reserva)\b/gi;
+
+export function extraerPlazasPorTurno(texto: string): {
+  plazasPorTurno: PlazaPorTurno[];
+  plazas: string;
+} {
+  const limpio = texto.replace(/\.{3,}|…/g, " ").replace(/\s+/g, " ").trim();
+  const oraciones = limpio.split(/(?<=[.!?;])\s+|\n+/);
+  const acumulado = new Map<string, number>();
+
+  for (const oracion of oraciones) {
+    const etiquetas = [...oracion.matchAll(TURNO_RE)];
+    if (etiquetas.length === 0) continue;
+
+    for (let indice = 0; indice < etiquetas.length; indice += 1) {
+      const etiqueta = etiquetas[indice];
+      const posicion = etiqueta.index ?? 0;
+      const numero = extraerNumeroMasCercano(oracion, posicion);
+      const turno = etiquetaTurno(etiqueta[0]);
+
+      if (numero !== null && numero > 0) {
+        acumulado.set(turno, (acumulado.get(turno) ?? 0) + numero);
+      }
+    }
+  }
+
+  const plazasPorTurno = [...acumulado.entries()].map(([turno, plazas]) => ({
+    turno,
+    plazas,
+  }));
+  const total = plazasPorTurno.reduce((suma, turno) => suma + turno.plazas, 0);
+
+  return {
+    plazasPorTurno,
+    plazas: total > 0 ? String(total) : "",
+  };
+}
+
+export function extraerTextoBOE(html: string): string {
+  const inicio = html.search(/<div[^>]+id=["']textoxslt["'][^>]*>/i);
+
+  if (inicio >= 0) {
+    const resto = html.slice(inicio);
+    const fin = resto.search(
+      /id=["'](?:panelAnalisis|analisis)["']/i,
+    );
+    return limpiarHtml(fin >= 0 ? resto.slice(0, fin) : resto);
+  }
+
+  return limpiarHtml(html);
+}
+
+async function enriquecerItemBOE(item: ItemDetectado): Promise<ItemDetectado> {
+  try {
+    const html = await fetchTexto(item.enlace);
+    const texto = extraerTextoBOE(html);
+    const extraido = extraerPlazasPorTurno(texto);
+
+    if (extraido.plazasPorTurno.length > 0) {
+      return {
+        ...item,
+        plazas: extraido.plazas,
+        plazasPorTurno: extraido.plazasPorTurno,
+      };
+    }
+
+    const total = extraerPlazas(texto) || item.plazas;
+    return { ...item, plazas: total };
+  } catch {
+    return item;
+  }
 }
 
 function extraerPlazo(texto: string): string {
@@ -477,7 +680,18 @@ async function scrapearBOE(): Promise<ItemDetectado[]> {
       const xml = await fetchTexto(
         `https://www.boe.es/datosabiertos/api/boe/sumario/${fecha}`,
       );
-      for (const item of parsearBOE(xml)) {
+      const items = parsearBOE(xml);
+      const enriquecidos: ItemDetectado[] = [];
+
+      // Descarga el texto completo en lotes para no saturar el BOE.
+      for (let indice = 0; indice < items.length; indice += 4) {
+        const lote = await Promise.all(
+          items.slice(indice, indice + 4).map(enriquecerItemBOE),
+        );
+        enriquecidos.push(...lote);
+      }
+
+      for (const item of enriquecidos) {
         if (!vistos.has(item.externaId)) {
           vistos.add(item.externaId);
           detectadas.push(item);
@@ -640,6 +854,7 @@ async function ejecutarFuente(
           comunidad: item.comunidad,
           organismo: item.organismo,
           plazas: item.plazas,
+          plazasPorTurno: item.plazasPorTurno,
           plazo: item.plazo,
           enlace: item.enlace,
           origen: item.origen,

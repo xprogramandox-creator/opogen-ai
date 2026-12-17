@@ -22,6 +22,11 @@ export const ESTADOS_CONVOCATORIA = [
 
 export type EstadoConvocatoria = (typeof ESTADOS_CONVOCATORIA)[number];
 
+export type PlazaPorTurno = {
+  turno: string;
+  plazas: number;
+};
+
 export type Convocatoria = {
   id: number;
   titulo: string;
@@ -33,6 +38,7 @@ export type Convocatoria = {
   comunidad: string;
   organismo: string;
   plazas: string;
+  plazasPorTurno: PlazaPorTurno[];
   plazo: string;
   enlace: string;
   origen: string;
@@ -53,6 +59,7 @@ type FilaConvocatoria = {
   comunidad: string | null;
   organismo: string | null;
   plazas: string | null;
+  plazas_por_turno: string | null;
   plazo: string | null;
   enlace: string | null;
   origen: string | null;
@@ -70,6 +77,7 @@ type EntradaConvocatoria = {
   comunidad?: string;
   organismo?: string;
   plazas?: string;
+  plazasPorTurno?: PlazaPorTurno[];
   plazo?: string;
   enlace?: string;
   origen?: string;
@@ -101,6 +109,7 @@ function abrirDb(): DatabaseSync {
         comunidad TEXT NOT NULL DEFAULT '',
         organismo TEXT NOT NULL DEFAULT '',
         plazas TEXT NOT NULL DEFAULT '',
+        plazas_por_turno TEXT NOT NULL DEFAULT '[]',
         plazo TEXT NOT NULL DEFAULT '',
         enlace TEXT NOT NULL DEFAULT '',
         origen TEXT NOT NULL DEFAULT '',
@@ -124,6 +133,7 @@ function abrirDb(): DatabaseSync {
       ["comunidad", "TEXT NOT NULL DEFAULT ''"],
       ["organismo", "TEXT NOT NULL DEFAULT ''"],
       ["plazas", "TEXT NOT NULL DEFAULT ''"],
+      ["plazas_por_turno", "TEXT NOT NULL DEFAULT '[]'"],
       ["plazo", "TEXT NOT NULL DEFAULT ''"],
       ["enlace", "TEXT NOT NULL DEFAULT ''"],
       ["origen", "TEXT NOT NULL DEFAULT ''"],
@@ -146,6 +156,36 @@ function abrirDb(): DatabaseSync {
   return globalDb.__opogenConvocatoriasDb;
 }
 
+function normalizarPlazasPorTurno(valor: unknown): PlazaPorTurno[] {
+  let datos: unknown = valor;
+
+  if (typeof valor === "string") {
+    try {
+      datos = JSON.parse(valor);
+    } catch {
+      datos = [];
+    }
+  }
+
+  if (!Array.isArray(datos)) return [];
+
+  return datos
+    .map((item) => {
+      if (!item || typeof item !== "object") return null;
+
+      const turno =
+        typeof (item as { turno?: unknown }).turno === "string"
+          ? (item as { turno: string }).turno.trim()
+          : "";
+      const plazas = Number((item as { plazas?: unknown }).plazas);
+
+      if (!turno || !Number.isFinite(plazas) || plazas < 0) return null;
+
+      return { turno, plazas: Math.trunc(plazas) } satisfies PlazaPorTurno;
+    })
+    .filter((item): item is PlazaPorTurno => item !== null);
+}
+
 function mapear(fila: FilaConvocatoria): Convocatoria {
   return {
     id: fila.id,
@@ -158,6 +198,7 @@ function mapear(fila: FilaConvocatoria): Convocatoria {
     comunidad: fila.comunidad ?? "",
     organismo: fila.organismo ?? "",
     plazas: fila.plazas ?? "",
+    plazasPorTurno: normalizarPlazasPorTurno(fila.plazas_por_turno),
     plazo: fila.plazo ?? "",
     enlace: fila.enlace ?? "",
     origen: fila.origen ?? "",
@@ -282,7 +323,7 @@ const CAMPOS_RESUMEN = `
   id, titulo, slug, fecha_publicacion,
   substr(cuerpo, 1, 320) AS cuerpo,
   fuente, categoria, comunidad, organismo,
-  plazas, plazo, enlace, origen, externa_id,
+  plazas, plazas_por_turno, plazo, enlace, origen, externa_id,
   duracion_dias, estado, fecha_caducidad
 `;
 
@@ -400,8 +441,17 @@ export function crearConvocatoria(
     typeof entrada.comunidad === "string" ? entrada.comunidad.trim() : "";
   const organismo =
     typeof entrada.organismo === "string" ? entrada.organismo.trim() : "";
+  const plazasPorTurno = normalizarPlazasPorTurno(entrada.plazasPorTurno);
+  const totalTurnos = plazasPorTurno.reduce(
+    (total, turno) => total + turno.plazas,
+    0,
+  );
   const plazas =
-    typeof entrada.plazas === "string" ? entrada.plazas.trim() : "";
+    typeof entrada.plazas === "string" && entrada.plazas.trim()
+      ? entrada.plazas.trim()
+      : totalTurnos > 0
+        ? String(totalTurnos)
+        : "";
   const plazo = typeof entrada.plazo === "string" ? entrada.plazo.trim() : "";
   const enlace = typeof entrada.enlace === "string" ? entrada.enlace.trim() : "";
   const origen = typeof entrada.origen === "string" ? entrada.origen.trim() : "";
@@ -434,9 +484,9 @@ export function crearConvocatoria(
     .prepare(
       `INSERT INTO convocatorias
        (titulo, slug, fecha_publicacion, cuerpo, fuente, categoria,
-        comunidad, organismo, plazas, plazo, enlace, origen, externa_id,
-        duracion_dias, estado, fecha_caducidad, creada_en)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        comunidad, organismo, plazas, plazas_por_turno, plazo, enlace, origen,
+        externa_id, duracion_dias, estado, fecha_caducidad, creada_en)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     )
     .run(
       titulo,
@@ -448,6 +498,7 @@ export function crearConvocatoria(
       comunidad,
       organismo,
       plazas,
+      JSON.stringify(plazasPorTurno),
       plazo,
       enlace,
       origen,
@@ -510,8 +561,8 @@ export function guardarBorradorConvocatoria(
     db.prepare(
       `UPDATE convocatorias
        SET titulo = ?, cuerpo = ?, fuente = ?, categoria = ?,
-           comunidad = ?, organismo = ?, plazas = ?, plazo = ?,
-           enlace = ?, estado = 'publicada'
+           comunidad = ?, organismo = ?, plazas = ?, plazas_por_turno = ?,
+           plazo = ?, enlace = ?, estado = 'publicada'
        WHERE id = ?`,
     ).run(
       entrada.titulo.trim(),
@@ -521,6 +572,7 @@ export function guardarBorradorConvocatoria(
       entrada.comunidad?.trim() ?? "",
       entrada.organismo?.trim() ?? "",
       entrada.plazas?.trim() ?? "",
+      JSON.stringify(normalizarPlazasPorTurno(entrada.plazasPorTurno)),
       entrada.plazo?.trim() ?? "",
       entrada.enlace?.trim() ?? "",
       existente.id,

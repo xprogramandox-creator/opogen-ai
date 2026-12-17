@@ -5,6 +5,7 @@ import { connection } from "next/server";
 import { Link } from "@/i18n/navigation";
 import JsonLd from "@/components/JsonLd";
 import BotonVolverArriba from "@/components/BotonVolverArriba";
+import PlazasConvocatoria from "@/components/PlazasConvocatoria";
 import BotonCompartir from "@/components/BotonCompartir";
 import { obtenerConvocatoriaPublica } from "@/lib/convocatorias-db";
 import { alternativasIdioma } from "@/lib/seo";
@@ -143,7 +144,11 @@ export default async function ConvocatoriaDetallePage({ params }: Props) {
                   {t("places")}
                 </dt>
                 <dd className="mt-0.5 font-semibold text-[var(--txt2)]">
-                  {noticia.plazas || t("seeBases")}
+                  <PlazasConvocatoria
+                    plazas={noticia.plazas}
+                    plazasPorTurno={noticia.plazasPorTurno}
+                    verBases={t("seeBases")}
+                  />
                 </dd>
               </div>
             ) : null}

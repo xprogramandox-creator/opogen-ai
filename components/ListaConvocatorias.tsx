@@ -7,6 +7,7 @@ import { Link } from "@/i18n/navigation";
 import BotonVolverArriba from "@/components/BotonVolverArriba";
 import MarcaOpoGen from "@/components/MarcaOpoGen";
 import BotonCompartir from "@/components/BotonCompartir";
+import PlazasConvocatoria from "@/components/PlazasConvocatoria";
 import type { Convocatoria } from "@/lib/convocatorias-db";
 import {
   COMUNIDADES,
@@ -266,7 +267,11 @@ export default function ListaConvocatorias({
                     <div>
                       <dt className="text-[var(--txt3)]">{t("places")}</dt>
                       <dd className="font-semibold text-[var(--txt2)]">
-                        {noticia.plazas || t("seeBases")}
+                        <PlazasConvocatoria
+                          plazas={noticia.plazas}
+                          plazasPorTurno={noticia.plazasPorTurno}
+                          verBases={t("seeBases")}
+                        />
                       </dd>
                     </div>
                   ) : null}
