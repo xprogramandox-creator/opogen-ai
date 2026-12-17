@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import type { SesionUsuario } from "@/components/SessionProvider";
 import { NextIntlClientProvider } from "next-intl";
 import { AuthModalProvider } from "@/components/AuthModalProvider";
 import { NotificationProvider } from "@/components/NotificationProvider";
@@ -17,6 +18,7 @@ type Props = {
   sincronizarTema?: boolean;
   /** Evita las lecturas de configuración por petición en la landing estática. */
   estatico?: boolean;
+  sesionInicial?: SesionUsuario | null;
   children: ReactNode;
 };
 
@@ -27,6 +29,7 @@ export default function RaizProveedores({
   nonce,
   sincronizarTema = true,
   estatico = false,
+  sesionInicial,
   children,
 }: Props) {
   const intlEstatico = estatico
@@ -49,7 +52,7 @@ export default function RaizProveedores({
         <RegistrarUsoZona />
         <div className="relative z-10">
           <NotificationProvider>
-            <SessionProvider>
+            <SessionProvider sesionInicial={sesionInicial}>
               <AuthModalProvider>{children}</AuthModalProvider>
             </SessionProvider>
           </NotificationProvider>

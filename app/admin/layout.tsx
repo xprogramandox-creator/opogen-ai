@@ -9,6 +9,7 @@ import SiteHeader from "@/components/SiteHeader";
 import { geistMono, geistSans, newsreader } from "@/lib/fuentes";
 import { generarMetadataRaiz } from "@/lib/metadata-raiz";
 import RaizProveedores from "@/components/RaizProveedores";
+import { crearSesionInicial } from "@/lib/sesion-inicial";
 import "../globals.css";
 
 export const instant = false;
@@ -36,6 +37,7 @@ export default async function AdminLayout({
 
   const locale = await getLocale();
   const messages = await getMessages();
+  const sesionInicial = crearSesionInicial(usuario);
   const cookieStore = await cookies();
   const nonce = (await headers()).get("x-nonce") ?? undefined;
   const temaInicial =
@@ -56,6 +58,7 @@ export default async function AdminLayout({
           messages={messages}
           temaInicial={temaInicial}
           nonce={nonce}
+          sesionInicial={sesionInicial}
         >
           <SiteHeader showBrand temaInicial={temaInicial} />
           {children}

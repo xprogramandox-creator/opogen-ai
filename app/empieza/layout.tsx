@@ -5,6 +5,8 @@ import { getLocale, getMessages } from "next-intl/server";
 import { geistMono, geistSans, newsreader } from "@/lib/fuentes";
 import { generarMetadataRaiz } from "@/lib/metadata-raiz";
 import RaizProveedores from "@/components/RaizProveedores";
+import { obtenerUsuarioSesion } from "@/lib/auth-server";
+import { crearSesionInicial } from "@/lib/sesion-inicial";
 import "../globals.css";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -24,6 +26,7 @@ export default async function EmpiezaLayout({
 }) {
   const locale = await getLocale();
   const messages = await getMessages();
+  const sesionInicial = crearSesionInicial(await obtenerUsuarioSesion());
   const cookieStore = await cookies();
   const nonce = (await headers()).get("x-nonce") ?? undefined;
   const temaInicial =
@@ -44,6 +47,7 @@ export default async function EmpiezaLayout({
           messages={messages}
           temaInicial={temaInicial}
           nonce={nonce}
+          sesionInicial={sesionInicial}
         >
           {children}
         </RaizProveedores>

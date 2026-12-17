@@ -15,7 +15,7 @@ import { useNotification } from "@/components/NotificationProvider";
 
 type RolUsuario = "premium" | "freemium";
 
-type SesionUsuario = {
+export type SesionUsuario = {
   nombre: string;
   nombreCompleto?: string;
   correo?: string;
@@ -100,15 +100,27 @@ function normalizarLimiteInvitado(
   };
 }
 
-export function SessionProvider({ children }: { children: ReactNode }) {
+export function SessionProvider({
+  children,
+  sesionInicial,
+}: {
+  children: ReactNode;
+  /** Sesión resuelta en servidor para evitar un flash de invitado al navegar. */
+  sesionInicial?: SesionUsuario | null;
+}) {
   const { notificar } = useNotification();
-  const [sesion, setSesion] = useState<SesionUsuario | null>(null);
+  const sesionConocida = sesionInicial !== undefined;
+  const [sesion, setSesion] = useState<SesionUsuario | null>(
+    sesionInicial ?? null,
+  );
   const [limiteInvitado, setLimiteInvitado] =
     useState<LimiteInvitadoPublico | null>(null);
   const [limiteTests, setLimiteTests] =
     useState<LimiteInvitadoPublico | null>(null);
-  const [cargando, setCargando] = useState(true);
-  const verificadoAnterior = useRef<boolean | null>(null);
+  const [cargando, setCargando] = useState(!sesionConocida);
+  const verificadoAnterior = useRef<boolean | null>(
+    sesionInicial?.emailVerificado ?? null,
+  );
 
   const recargarSesion = useCallback(async () => {
     // En redes móviles lentas la petición puede quedarse colgada y dejar la
@@ -184,9 +196,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       );
       setLimiteTests(normalizarLimiteInvitado(datos.limiteTests));
     } catch {
-      setSesion(null);
-      setLimiteInvitado(null);
-      setLimiteTests(null);
+      // Mantener el último estado conocido: un fallo puntual de red no debe
+      // convertir al usuario en invitado ni mostrar candados.
     } finally {
       window.clearTimeout(temporizador);
       setCargando(false);

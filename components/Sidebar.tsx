@@ -162,11 +162,12 @@ function FilaNav({
 
 function ContenidoSidebar({ mostrarCerrar }: { mostrarCerrar: boolean }) {
   const pathname = usePathname();
-  const { sesion } = useSesion();
+  const { sesion, cargando } = useSesion();
   const { cerrar } = useSidebar();
   const tSidebar = useTranslations("Sidebar");
   const [avisoAgenda, setAvisoAgenda] = useState(false);
   const esPremium = sesion?.rol === "premium";
+  const sesionPendiente = cargando && !sesion;
   // El acceso al panel de administración solo existe para la cuenta admin.
   const items = sesion?.esAdmin
     ? [
@@ -196,22 +197,35 @@ function ContenidoSidebar({ mostrarCerrar }: { mostrarCerrar: boolean }) {
 
       <nav
         aria-label="Navegación principal"
+        aria-busy={sesionPendiente}
         className="mt-6 flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto"
       >
-        {items.map((item) => {
-          const bloqueado = Boolean(item.requierePremium) && !esPremium;
+        {sesionPendiente
+          ? ITEMS.map((item) => (
+              <div
+                key={item.href}
+                aria-hidden="true"
+                className={`${CLASE_ITEM} text-[var(--txt3)]`}
+              >
+                <span className="h-5 w-5 shrink-0 animate-pulse rounded-lg bg-[var(--suave2)]" />
+                <span className="h-4 w-28 animate-pulse rounded bg-[var(--suave2)]" />
+              </div>
+            ))
+          : items.map((item) => {
+              const bloqueado =
+                Boolean(item.requierePremium) && !esPremium;
 
-          return (
-            <FilaNav
-              key={item.href}
-              item={item}
-              activo={!bloqueado && esRutaActiva(pathname, item.href)}
-              bloqueado={bloqueado}
-              onNavegar={mostrarCerrar ? cerrar : undefined}
-              onAvisoAgenda={() => setAvisoAgenda(true)}
-            />
-          );
-        })}
+              return (
+                <FilaNav
+                  key={item.href}
+                  item={item}
+                  activo={!bloqueado && esRutaActiva(pathname, item.href)}
+                  bloqueado={bloqueado}
+                  onNavegar={mostrarCerrar ? cerrar : undefined}
+                  onAvisoAgenda={() => setAvisoAgenda(true)}
+                />
+              );
+            })}
       </nav>
 
       {avisoAgenda ? (
