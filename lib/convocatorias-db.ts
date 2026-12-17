@@ -545,6 +545,29 @@ export function eliminarConvocatoria(id: number): boolean {
  * Guarda una convocatoria detectada por el cron y la publica automáticamente.
  * La clave (origen, externaId) evita duplicados entre ejecuciones diarias.
  */
+export function actualizarPlazasYPlazoConvocatoria(
+  id: number,
+  plazas: string,
+  plazasPorTurno: PlazaPorTurno[],
+  plazo: string,
+): boolean {
+  const db = abrirDb();
+  const resultado = db
+    .prepare(
+      `UPDATE convocatorias
+       SET plazas = ?, plazas_por_turno = ?, plazo = ?
+       WHERE id = ?`,
+    )
+    .run(
+      plazas.trim(),
+      JSON.stringify(normalizarPlazasPorTurno(plazasPorTurno)),
+      plazo.trim(),
+      id,
+    );
+
+  return Number(resultado.changes) > 0;
+}
+
 export function guardarBorradorConvocatoria(
   entrada: EntradaConvocatoria & { externaId: string },
 ): boolean {

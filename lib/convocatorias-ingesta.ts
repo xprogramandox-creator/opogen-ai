@@ -163,7 +163,7 @@ function categoriaFinal(
   return categoria === "Sanidad" ? "Estatal" : categoria;
 }
 
-function extraerPlazas(texto: string): string {
+export function extraerPlazas(texto: string): string {
   const patrones = [
     /(?:n[uú]mero de\s+)?(?:plazas?|puestos?|vacantes?)\s*[:=]?\s*(?:convocad[oa]s?\s*[:=]?\s*)?([0-9][0-9.]*)/i,
     /([0-9][0-9.]*)\s*(?:plazas?|puestos?|vacantes?)\b/i,
@@ -545,7 +545,7 @@ function extraerPlazasPdf(bloque: string): {
   return { plazas: sinSufijo, plazasPorTurno: [] };
 }
 
-function extraerPlazo(texto: string): string {
+export function extraerPlazo(texto: string): string {
   const match =
     texto.match(/fin del plazo[^:]*:\s*([0-9]{1,2}\/[0-9]{1,2}\/[0-9]{2,4})/i) ||
     texto.match(/plazo de presentaci[oó]n[^:]*:\s*([^\n]{3,80})/i);
@@ -598,7 +598,7 @@ function unirLineasTitulo(lineas: string[]): string {
   return normalizarTitulo(resultado);
 }
 
-async function fetchTexto(url: string): Promise<string> {
+export async function fetchTexto(url: string): Promise<string> {
   const controller = new AbortController();
   const temporizador = setTimeout(() => controller.abort(), 25_000);
 
