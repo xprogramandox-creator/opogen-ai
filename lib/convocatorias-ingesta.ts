@@ -201,6 +201,8 @@ const NUMEROS_PALABRA: Record<string, number> = {
   dieciocho: 18,
   diecinueve: 19,
   veinte: 20,
+  veintiun: 21,
+  veintiuna: 21,
   veintiuno: 21,
   veintidos: 22,
   veintitres: 23,
@@ -311,6 +313,7 @@ function etiquetaTurno(valor: string): string {
 }
 
 const TURNO_RE = /\b(?:promoci[oó]n\s+interna\s+vertical|promoci[oó]n\s+interna|turno\s+(?:de\s+)?acceso\s+libre|acceso\s+libre|turno\s+(?:de\s+)?libre|discapacidad|turno\s+de\s+reserva|reserva)\b/gi;
+const TURNO_TEST_RE = new RegExp(TURNO_RE.source, "i");
 
 export function extraerPlazasPorTurno(texto: string): {
   plazasPorTurno: PlazaPorTurno[];
@@ -320,14 +323,26 @@ export function extraerPlazasPorTurno(texto: string): {
   const oraciones = limpio.split(/(?<=[.!?;])\s+|\n+/);
   const acumulado = new Map<string, number>();
 
-  for (const oracion of oraciones) {
+  for (let indiceOracion = 0; indiceOracion < oraciones.length; indiceOracion += 1) {
+    const oracion = oraciones[indiceOracion];
     const etiquetas = [...oracion.matchAll(TURNO_RE)];
     if (etiquetas.length === 0) continue;
 
     for (let indice = 0; indice < etiquetas.length; indice += 1) {
       const etiqueta = etiquetas[indice];
       const posicion = etiqueta.index ?? 0;
-      const numero = extraerNumeroMasCercano(oracion, posicion);
+      let numero = extraerNumeroMasCercano(oracion, posicion);
+
+      // Algunas bases separan la cantidad y el turno en dos frases del mismo
+      // párrafo: "Dos plazas ... . En turno libre." Si la frase del turno no
+      // tiene cantidad, se hereda la última cantidad de la frase anterior.
+      if (numero === null && etiquetas.length === 1 && indiceOracion > 0) {
+        const anterior = oraciones[indiceOracion - 1] ?? "";
+        if (!TURNO_TEST_RE.test(anterior)) {
+          numero = extraerNumeroMasCercano(anterior, anterior.length);
+        }
+      }
+
       const turno = etiquetaTurno(etiqueta[0]);
 
       if (numero !== null && numero > 0) {
