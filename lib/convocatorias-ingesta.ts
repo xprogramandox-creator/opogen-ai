@@ -384,16 +384,19 @@ async function enriquecerItemBOE(item: ItemDetectado): Promise<ItemDetectado> {
     const texto = extraerTextoBOE(html);
     const extraido = extraerPlazasPorTurno(texto);
 
+    const plazo = extraerPlazo(texto) || item.plazo;
+
     if (extraido.plazasPorTurno.length > 0) {
       return {
         ...item,
         plazas: extraido.plazas,
         plazasPorTurno: extraido.plazasPorTurno,
+        plazo,
       };
     }
 
     const total = extraerPlazas(texto) || item.plazas;
-    return { ...item, plazas: total };
+    return { ...item, plazas: total, plazo };
   } catch {
     return item;
   }
@@ -545,11 +548,65 @@ function extraerPlazasPdf(bloque: string): {
   return { plazas: sinSufijo, plazasPorTurno: [] };
 }
 
+function normalizarValorPlazo(valor: string): string {
+  const limpio = valor.replace(/\s+/g, " ").trim();
+
+  if (!limpio || /[\r\n]/.test(valor)) return "";
+  if (
+    /https?:\/\/|www\.|\.(?:es|com|org|net|edu|gob|gov|info|biz|cat|eu|gal)(?:[\/\s]|$)/i.test(
+      limpio,
+    )
+  ) {
+    return "";
+  }
+
+  const hasta = limpio.match(/hasta\s+(?:el\s+)?([^.;]{3,80})/i);
+  if (hasta) {
+    const fecha = fechaDesdeTexto(hasta[1]);
+    if (fecha) return formatearFecha(fecha);
+  }
+
+  const relativo = limpio.match(
+    new RegExp(
+      `(${PATRON_NUMERO})\\s+d[ií]as?\\s+(h[aá]biles|naturales)`,
+      "i",
+    ),
+  );
+  if (relativo) return relativo[0].replace(/\s+/g, " ").trim();
+
+  const fecha = fechaDesdeTexto(limpio);
+  if (fecha) return formatearFecha(fecha);
+
+  return "";
+}
+
+export function esPlazoValido(valor: string): boolean {
+  return normalizarValorPlazo(valor) !== "";
+}
+
 export function extraerPlazo(texto: string): string {
-  const match =
-    texto.match(/fin del plazo[^:]*:\s*([0-9]{1,2}\/[0-9]{1,2}\/[0-9]{2,4})/i) ||
-    texto.match(/plazo de presentaci[oó]n[^:]*:\s*([^\n]{3,80})/i);
-  return match?.[1]?.trim() ?? "";
+  const fin = texto.match(
+    /fin del plazo[^:\n]*:\s*([^\n;]{1,160})/i,
+  )?.[1];
+
+  if (fin) {
+    const normalizado = normalizarValorPlazo(fin.slice(0, 100));
+    if (normalizado) return normalizado;
+  }
+
+  const etiqueta = /plazo de presentaci[oó]n/gi;
+
+  for (const coincidencia of texto.matchAll(etiqueta)) {
+    const inicio = coincidencia.index ?? 0;
+    const candidato = texto.slice(inicio, inicio + 100);
+
+    // Si en el candidato aparece una URL, se descarta: un enlace de solicitud
+    // no es un plazo.
+    const normalizado = normalizarValorPlazo(candidato);
+    if (normalizado) return normalizado;
+  }
+
+  return "";
 }
 
 /** Pares de ciudad que el PDF suele partir en dos líneas. */

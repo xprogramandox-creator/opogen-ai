@@ -8,6 +8,7 @@ import {
 import {
   extraerPlazas,
   extraerPlazasPorTurno,
+  esPlazoValido,
   extraerPlazo,
   extraerTextoBOE,
   fetchTexto,
@@ -98,7 +99,11 @@ async function backfillBOE(
             extraido.plazasPorTurno.length > 0
               ? extraido.plazas
               : extraerPlazas(texto) || convocatoria.plazas;
-          const plazo = extraerPlazo(texto) || convocatoria.plazo;
+          const plazo =
+            extraerPlazo(texto) ||
+            (esPlazoValido(convocatoria.plazo)
+              ? convocatoria.plazo
+              : "");
 
           aplicarCambios(
             convocatoria,
