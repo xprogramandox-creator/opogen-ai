@@ -398,6 +398,152 @@ async function enriquecerItemBOE(item: ItemDetectado): Promise<ItemDetectado> {
   }
 }
 
+const MESES_FECHA: Record<string, number> = {
+  enero: 1,
+  febrero: 2,
+  marzo: 3,
+  abril: 4,
+  mayo: 5,
+  junio: 6,
+  julio: 7,
+  agosto: 8,
+  septiembre: 9,
+  setiembre: 9,
+  octubre: 10,
+  noviembre: 11,
+  diciembre: 12,
+};
+
+function fechaDesdeTexto(texto: string): Date | null {
+  const numerica = texto.match(/\b(\d{1,2})\/(\d{1,2})\/(\d{4})\b/);
+  if (numerica) {
+    const fecha = new Date(
+      Date.UTC(Number(numerica[3]), Number(numerica[2]) - 1, Number(numerica[1])),
+    );
+    return Number.isNaN(fecha.getTime()) ? null : fecha;
+  }
+
+  const textual = texto.match(
+    /\b(\d{1,2})\s+de\s+([a-záéíóú]+)\s+de\s+(\d{4})\b/i,
+  );
+  if (!textual) return null;
+
+  const mes = MESES_FECHA[textual[2].toLowerCase()];
+  if (!mes) return null;
+
+  const fecha = new Date(Date.UTC(Number(textual[3]), mes - 1, Number(textual[1])));
+  return Number.isNaN(fecha.getTime()) ? null : fecha;
+}
+
+function formatearFecha(fecha: Date): string {
+  const dia = String(fecha.getUTCDate()).padStart(2, "0");
+  const mes = String(fecha.getUTCMonth() + 1).padStart(2, "0");
+  return `${dia}/${mes}/${fecha.getUTCFullYear()}`;
+}
+
+function sumarDiasHabiles(fecha: Date, dias: number): Date {
+  const resultado = new Date(fecha.getTime());
+  let restantes = dias;
+
+  while (restantes > 0) {
+    resultado.setUTCDate(resultado.getUTCDate() + 1);
+    const diaSemana = resultado.getUTCDay();
+    if (diaSemana !== 0 && diaSemana !== 6) restantes -= 1;
+  }
+
+  return resultado;
+}
+
+function extraerPlazoPdf(bloque: string): string {
+  const fin = bloque.match(
+    /Fin del plazo[^:]*:\s*([\s\S]*?)(?=\n(?:Observaciones|BOLET[IÍ]N|Referencia:|$))/i,
+  )?.[1]?.replace(/\s+/g, " ").trim();
+
+  if (fin) {
+    const fechaDirecta = fechaDesdeTexto(fin);
+    if (fechaDirecta) return formatearFecha(fechaDirecta);
+  }
+
+  const observaciones =
+    bloque.match(/Observaciones al plazo[^:]*:\s*([^\n]+)/i)?.[1] ?? "";
+  const textoRelativo = `${fin ?? ""} ${observaciones}`.trim();
+  const relativo = textoRelativo.match(
+    new RegExp(
+      `(${PATRON_NUMERO})\\s+d[ií]as?\\s+(h[aá]biles|naturales)`,
+      "i",
+    ),
+  );
+
+  if (relativo) {
+    const dias = normalizarNumeroTexto(relativo[1] ?? "");
+    const publicacion = bloque.match(
+      /BOLET[IÍ]N OFICIAL[^\n]*?\bde\s+\d{1,2}\s+de\s+[a-záéíóú]+\s+de\s+\d{4}/i,
+    );
+
+    if (dias && publicacion) {
+      const fechaBase = fechaDesdeTexto(publicacion[0]);
+      if (fechaBase) {
+        const inicio = new Date(fechaBase.getTime());
+        inicio.setUTCDate(inicio.getUTCDate() + 1);
+        const finCalculado = /h[aá]biles/i.test(relativo[2] ?? "")
+          ? sumarDiasHabiles(inicio, dias)
+          : new Date(inicio.getTime() + dias * 86_400_000);
+        return formatearFecha(finCalculado);
+      }
+    }
+  }
+
+  return fin || extraerPlazo(bloque);
+}
+
+function extraerPlazasPdf(bloque: string): {
+  plazas: string;
+  plazasPorTurno: PlazaPorTurno[];
+} {
+  const campo = bloque.match(
+    /Plazas:\s*([\s\S]*?)(?=\n(?:BOLET[IÍ]N|Fin del plazo|Observaciones|Referencia:|Convocatorias de Empleo Público)|$)/i,
+  )?.[1];
+
+  if (!campo) {
+    return { plazas: extraerPlazas(bloque), plazasPorTurno: [] };
+  }
+
+  const texto = campo.replace(/\s+/g, " ").trim();
+  const sinSufijo = texto
+    .replace(/,?\s*para\s+[\s\S]*$/i, "")
+    .replace(/^[,;\s]+|[,;\s]+$/g, "")
+    .trim();
+
+  const totalConvocadas = texto.match(/Convocadas?\s*:\s*(\d+)/i)?.[1] ?? "";
+  const turnos: PlazaPorTurno[] = [];
+  const turnoRe =
+    /(?:Libre|Acceso\s+libre|Promoci[oó]n\s+interna(?:\s+vertical)?|Discapacidad|Reserva)\s*:\s*(\d+)/gi;
+
+  for (const coincidencia of texto.matchAll(turnoRe)) {
+    const etiqueta = coincidencia[0].split(":")[0]?.trim() ?? "";
+    const turno = etiquetaTurno(etiqueta);
+    const plazas = Number(coincidencia[1]);
+
+    if (plazas > 0) turnos.push({ turno, plazas });
+  }
+
+  if (turnos.length > 0) {
+    const total = turnos.reduce((suma, turno) => suma + turno.plazas, 0);
+    return { plazas: String(total), plazasPorTurno: turnos };
+  }
+
+  if (totalConvocadas) {
+    return { plazas: totalConvocadas, plazasPorTurno: [] };
+  }
+
+  const total = extraerPlazas(texto);
+  if (total) return { plazas: total, plazasPorTurno: [] };
+
+  // "Bolsa de empleo" es una descripción válida del campo aunque no sea un
+  // número. Así no se muestra "Ver bases" cuando el PDF sí trae información.
+  return { plazas: sinSufijo, plazasPorTurno: [] };
+}
+
 function extraerPlazo(texto: string): string {
   const match =
     texto.match(/fin del plazo[^:]*:\s*([0-9]{1,2}\/[0-9]{1,2}\/[0-9]{2,4})/i) ||
@@ -568,7 +714,7 @@ function parsearBOE(xml: string): ItemDetectado[] {
   return items;
 }
 
-function parsearBoletinPdf(texto: string, enlacePdf: string): ItemDetectado[] {
+export function parsearBoletinPdf(texto: string, enlacePdf: string): ItemDetectado[] {
   const limpio = texto
     .replace(/\r/g, "")
     .replace(/\n{3,}/g, "\n\n")
@@ -658,8 +804,9 @@ function parsearBoletinPdf(texto: string, enlacePdf: string): ItemDetectado[] {
     );
     if (!titulo || !referencia) continue;
 
-    const plazas = extraerPlazas(bloque);
-    const plazo = extraerPlazo(bloque);
+    const plazasPdf = extraerPlazasPdf(bloque);
+    const plazas = plazasPdf.plazas;
+    const plazo = extraerPlazoPdf(bloque);
     const categoria = categoriaFinal(
       categoriaDeTexto(`${titulo} ${organismo}`, organismo),
       organismo,
@@ -675,6 +822,7 @@ function parsearBoletinPdf(texto: string, enlacePdf: string): ItemDetectado[] {
       titulo,
       organismo,
       plazas,
+      plazasPorTurno: plazasPdf.plazasPorTurno,
       plazo,
       enlace: enlacePdf,
       categoria,
