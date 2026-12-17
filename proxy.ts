@@ -565,6 +565,7 @@ const RUTAS_LOCALIZADAS_VALIDAS = new Set([
 const RUTAS_SIN_LOCALE_VALIDAS = new Set([
   ...RUTAS_LOCALIZADAS_VALIDAS,
   "empieza",
+  "admin",
 ]);
 
 /* =========================================================
