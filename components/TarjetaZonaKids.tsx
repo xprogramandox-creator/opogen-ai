@@ -1,15 +1,16 @@
-import { useTranslations } from "next-intl";
+import { traductorEstatico } from "@/lib/traductor-estatico";
 
 type Props = {
   className?: string;
+  locale?: string;
 };
 
 /**
  * Tarjeta informativa de la Zona Kids. Comparte el formato de las tarjetas de
  * la Guía rápida (icono a la izquierda, texto a la derecha) y no es clicable.
  */
-export default function TarjetaZonaKids({ className }: Props) {
-  const t = useTranslations("KidsCard");
+export default function TarjetaZonaKids({ className, locale = "es" }: Props) {
+  const t = traductorEstatico(locale, "KidsCard");
 
   return (
     <section

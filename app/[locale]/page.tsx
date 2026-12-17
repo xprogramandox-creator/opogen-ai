@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import {
   ArrowRight,
   CloudUpload,
@@ -11,12 +11,11 @@ import {
   Sparkles,
   TrendingUp,
 } from "lucide-react";
-import { getTranslations } from "next-intl/server";
-import { obtenerUsuarioSesion } from "@/lib/auth-server";
 import { routing } from "@/i18n/routing";
 import RedirigirSiSesion from "@/components/RedirigirSiSesion";
 import JsonLd from "@/components/JsonLd";
 import { alternativasIdioma } from "@/lib/seo";
+import { traductorEstatico } from "@/lib/traductor-estatico";
 import TarjetaOfertaDiferida from "@/components/TarjetaOfertaDiferida";
 import ExamenHero from "@/components/ExamenHero";
 import RegistrarEventoInvitado from "@/components/RegistrarEventoInvitado";
@@ -41,8 +40,6 @@ export async function generateMetadata({
     },
   };
 }
-
-export const instant = false;
 
 const caracteristicas = [
   {
@@ -99,6 +96,12 @@ const pasos = [
   },
 ] as const;
 
+export const ensureStatic = "navigation";
+
+export function generateStaticParams() {
+  return routing.locales.map((locale) => ({ locale }));
+}
+
 export default async function LandingPage({
   params,
 }: {
@@ -110,13 +113,8 @@ export default async function LandingPage({
     notFound();
   }
 
-  const t = await getTranslations({ locale, namespace: "Landing" });
-  const usuario = await obtenerUsuarioSesion();
-  const mostrarOfertaPremium = !usuario || usuario.rol === "freemium";
+  const t = traductorEstatico(locale, "Landing");
   
-  if (usuario) {
-    redirect("/dashboard");
-  }
 
   const organizacion = {
     "@context": "https://schema.org",
@@ -182,24 +180,22 @@ export default async function LandingPage({
                 </div>
               </div>
 
-              <ExamenHero />
+              <ExamenHero locale={locale} />
             </div>
           </div>
         </section>
 
         {/* GUÍA RÁPIDA + ZONA KIDS */}
         <div className="relative z-10 px-5 pb-12 pt-12 sm:px-6 sm:pb-14 sm:pt-16">
-          <GuiaRapidaDashboard className="mb-0" />
+          <GuiaRapidaDashboard className="mb-0" locale={locale} />
 
-          <TarjetaZonaKids className="mt-3" />
+          <TarjetaZonaKids className="mt-3" locale={locale} />
         </div>
 
         {/* OFERTA PREMIUM */}
-        {mostrarOfertaPremium ? (
-          <div className="relative z-10 mx-auto max-w-5xl px-5 pb-4 sm:px-6">
-            <TarjetaOfertaDiferida />
-          </div>
-        ) : null}
+        <div className="relative z-10 mx-auto max-w-5xl px-5 pb-4 sm:px-6">
+          <TarjetaOfertaDiferida />
+        </div>
 
         {/* TESTIMONIOS */}
         <div className="pt-12 sm:pt-16">

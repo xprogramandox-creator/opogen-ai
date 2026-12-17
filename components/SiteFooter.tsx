@@ -1,12 +1,13 @@
 import Image from "next/image";
 import logoCompleto from "@/public/logo-completo.png";
 import MarcaOpoGen from "@/components/MarcaOpoGen";
-import { getTranslations } from "next-intl/server";
-import { Link } from "@/i18n/navigation";
+import { traductorEstatico } from "@/lib/traductor-estatico";
+import Link from "next/link";
 
-export default async function SiteFooter() {
-  const t = await getTranslations("Footer");
+export default function SiteFooter({ locale = "es" }: { locale?: string } = {}) {
+  const t = traductorEstatico(locale, "Footer");
 
+  const prefijo = locale ? `/${locale}` : "";
   const enlacesLegales = [
     { etiqueta: t("legalNotice"), href: "/legal/aviso-legal" },
     { etiqueta: t("privacy"), href: "/legal/privacidad" },
@@ -18,7 +19,7 @@ export default async function SiteFooter() {
       <div className="mx-auto flex w-full max-w-7xl flex-col gap-8 px-5 py-8 sm:px-6 sm:py-10 md:flex-row md:items-start md:justify-between md:gap-12">
         <div className="max-w-sm">
           <Link
-            href="/"
+            href={prefijo || "/"}
             className="inline-flex flex-col items-start gap-2 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--azul)] focus-visible:ring-offset-2"
             aria-label={t("home")}
           >
@@ -47,7 +48,7 @@ export default async function SiteFooter() {
             {enlacesLegales.map((enlace) => (
               <li key={enlace.href}>
                 <Link
-                  href={enlace.href}
+                  href={`${prefijo}${enlace.href}`}
                   className="rounded-md transition-colors hover:text-[var(--azul)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--azul)] focus-visible:ring-offset-2"
                 >
                   {enlace.etiqueta}

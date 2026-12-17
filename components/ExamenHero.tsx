@@ -1,10 +1,10 @@
 import { Check, X } from "lucide-react";
-import { getTranslations } from "next-intl/server";
+import { traductorEstatico } from "@/lib/traductor-estatico";
 
 type Estado = "correcta" | "fallo" | null;
 
-export default async function ExamenHero() {
-  const t = await getTranslations("ExamenHero");
+export default function ExamenHero({ locale = "es" }: { locale?: string }) {
+  const t = traductorEstatico(locale, "ExamenHero");
 
   const opciones: { letra: string; texto: string; estado: Estado }[] = [
     { letra: "A", texto: t("optionA"), estado: null },

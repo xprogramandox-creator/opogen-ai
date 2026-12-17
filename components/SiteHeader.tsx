@@ -1,4 +1,3 @@
-import { cookies } from "next/headers";
 import Link from "next/link";
 import AuthControls from "@/components/AuthControls";
 import LogoOpoGen from "@/components/LogoOpoGen";
@@ -12,6 +11,8 @@ type SiteHeaderProps = {
   /** La página usa barra lateral: en móvil se muestra el botón de menú. */
   conSidebar?: boolean;
   title?: string;
+  /** Tema inicial estático para la landing (evita leer cookies en servidor). */
+  temaInicial?: "claro" | "oscuro";
 };
 
 export default async function SiteHeader({
@@ -19,12 +20,9 @@ export default async function SiteHeader({
   showBrand = false,
   conSidebar = false,
   title,
+  temaInicial: temaInicialExplicito,
 }: SiteHeaderProps) {
-  const cookieStore = await cookies();
-  const temaInicial =
-    cookieStore.get("opoquiz-tema")?.value === "oscuro"
-      ? "oscuro"
-      : "claro";
+  const temaInicial = temaInicialExplicito ?? "claro";
 
   return (
     <header

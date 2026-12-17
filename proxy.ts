@@ -1,8 +1,9 @@
 import createMiddleware from "next-intl/middleware";
 import { NextRequest, NextResponse } from "next/server";
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { isIP } from "node:net";
 import path from "node:path";
+import { existsSync, readFileSync } from "node:fs";
 import { open, type CountryResponse, type Reader } from "maxmind";
 import { CLAVE_ADMIN } from "./lib/planes";
 import { LOCALE_COOKIE, routing } from "./i18n/routing";
@@ -47,6 +48,87 @@ function cspConNonce(nonce: string): string {
     "frame-ancestors 'none'",
   ].join("; ");
 }
+const LANDING_ESTATICA_RE = new RegExp(
+  `^/(?:${LOCALES.join("|")})/?$`,
+);
+
+const hashesLandingCache = new Map<string, string[]>();
+
+function localeLandingEstatica(pathname: string): string | null {
+  const match = pathname.match(LANDING_ESTATICA_RE);
+  if (!match) return null;
+  return pathname.split("/").filter(Boolean)[0] ?? null;
+}
+
+function extraerHashesInline(html: string): string[] {
+  const hashes = new Set<string>();
+  const scriptRe = /<script\b([^>]*)>([\s\S]*?)<\/script>/gi;
+
+  for (const match of html.matchAll(scriptRe)) {
+    const atributos = match[1] ?? "";
+    const contenido = match[2] ?? "";
+
+    if (/\bsrc\s*=/.test(atributos) || !contenido) continue;
+
+    const digest = createHash("sha256")
+      .update(contenido, "utf8")
+      .digest("base64");
+    hashes.add(`'sha256-${digest}'`);
+  }
+
+  return [...hashes];
+}
+
+function hashesLanding(locale: string): string[] {
+  const cached = hashesLandingCache.get(locale);
+  if (cached) return cached;
+
+  const archivo = `${locale}.html`;
+  const candidatos = [
+    path.join(process.cwd(), ".next", "server", "app", archivo),
+    path.join(
+      process.cwd(),
+      ".next",
+      "standalone",
+      ".next",
+      "server",
+      "app",
+      archivo,
+    ),
+  ];
+
+  for (const ruta of candidatos) {
+    if (!existsSync(ruta)) continue;
+
+    const hashes = extraerHashesInline(readFileSync(ruta, "utf8"));
+    if (hashes.length > 0) {
+      hashesLandingCache.set(locale, hashes);
+      return hashes;
+    }
+  }
+
+  return [];
+}
+
+function cspLandingConHashes(hashes: string[]): string {
+  const scriptSrc = ["'self'", ...hashes].join(" ");
+
+  return [
+    "default-src 'self'",
+    `script-src ${scriptSrc}`,
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' blob: data:",
+    "font-src 'self'",
+    "connect-src 'self'",
+    "frame-src 'none'",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+    "frame-ancestors 'none'",
+    "report-uri /api/csp-report",
+  ].join("; ");
+}
+
 const COOKIE_SESION = "opoquiz_sesion";
 const SECRETO_DESARROLLO =
   "opoquiz-desarrollo-local-sin-valor-real";
@@ -496,8 +578,19 @@ export default async function proxy(request: NextRequest) {
   // Next.js lee el nonce de esta cabecera para aplicarlo a sus scripts.
   request.headers.set("x-nonce", nonce);
 
+  const localeLanding = localeLandingEstatica(pathname);
+
   const conCsp = (respuesta: NextResponse): NextResponse => {
-    respuesta.headers.set("Content-Security-Policy", cspConNonce(nonce));
+    if (localeLanding) {
+      // La landing estática no lleva nonce en el HTML: usamos hashes y la
+      // dejamos en Report-Only para validar antes de aplicar la política.
+      respuesta.headers.set(
+        "Content-Security-Policy-Report-Only",
+        cspLandingConHashes(hashesLanding(localeLanding)),
+      );
+    } else {
+      respuesta.headers.set("Content-Security-Policy", cspConNonce(nonce));
+    }
     return respuesta;
   };
 
