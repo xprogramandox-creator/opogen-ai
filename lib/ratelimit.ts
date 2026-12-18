@@ -1,4 +1,4 @@
-import { Ratelimit } from "@upstash/ratelimit";
+import { Ratelimit, type Duration } from "@upstash/ratelimit";
 import { Redis } from "@upstash/redis";
 
 type ResultadoLimite = {
@@ -61,6 +61,16 @@ function limitarEnMemoria(
   };
 }
 
+function duracionUpstash(ventanaMs: number): Duration {
+  if (ventanaMs % 3_600_000 === 0) {
+    return `${ventanaMs / 3_600_000} h` as Duration;
+  }
+  if (ventanaMs % 60_000 === 0) {
+    return `${ventanaMs / 60_000} m` as Duration;
+  }
+  return `${Math.max(1, Math.ceil(ventanaMs / 1000))} s` as Duration;
+}
+
 function crearLimitador(
   prefijo: string,
   maximo: number,
@@ -83,7 +93,7 @@ function crearLimitador(
     const ratelimit = new Ratelimit({
       redis,
       prefix: prefijo,
-      limiter: Ratelimit.slidingWindow(maximo, "1 h"),
+      limiter: Ratelimit.slidingWindow(maximo, duracionUpstash(ventanaMs)),
       analytics: true,
     });
 
@@ -126,8 +136,8 @@ export const ratelimitRegistro = crearLimitador(
 
 export const ratelimitLogin = crearLimitador(
   "opogen:login",
-  7,
-  60 * 60 * 1000,
+  5,
+  15 * 60 * 1000,
 );
 
 export const ratelimitRecuperacion = crearLimitador(

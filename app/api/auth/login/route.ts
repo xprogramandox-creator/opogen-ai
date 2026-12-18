@@ -20,8 +20,8 @@ import {
   normalizarNumeroTelefono,
 } from "@/lib/telefono";
 
-const MAX_INTENTOS_LOGIN = 7;
-const VENTANA_INTENTOS_MS = 60 * 60 * 1000;
+const MAX_INTENTOS_LOGIN = 5;
+const VENTANA_INTENTOS_MS = 15 * 60 * 1000;
 const MENSAJE_CREDENCIALES =
   "Teléfono o contraseña incorrectos.";
 const MENSAJE_ERROR_INTERNO =
