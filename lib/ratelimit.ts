@@ -134,12 +134,6 @@ export const ratelimitRegistro = crearLimitador(
   60 * 60 * 1000,
 );
 
-export const ratelimitLogin = crearLimitador(
-  "opogen:login",
-  5,
-  15 * 60 * 1000,
-);
-
 export const ratelimitRecuperacion = crearLimitador(
   "opogen:recuperacion",
   3,

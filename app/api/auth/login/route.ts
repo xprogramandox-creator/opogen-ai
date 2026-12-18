@@ -9,9 +9,7 @@ import {
 } from "@/lib/auth-server";
 import { mensajeError } from "@/lib/errores";
 import { obtenerPendientePorClave } from "@/lib/admin-db";
-import { obtenerIpCliente } from "@/lib/ip";
 import { consumirLimite, reiniciarLimite } from "@/lib/rate-limit";
-import { ratelimitLogin } from "@/lib/ratelimit";
 import { obtenerTokenCSRFDesdeCookie, respuestaErrorCSRF, verificarTokenCSRF } from "@/lib/csrf";
 import {
   buscarPais,
@@ -80,30 +78,8 @@ export async function POST(request: Request) {
     return respuestaError("El teléfono no es válido.", 400);
   }
 
-  const ip = obtenerIpCliente(request);
-
-  const { success, reset } = await ratelimitLogin.limit(`login:${ip}`);
-  if (!success) {
-    const retryAfterSegundos = reset
-      ? Math.max(1, Math.ceil((reset - Date.now()) / 1000))
-      : 60;
-    return NextResponse.json(
-      {
-        error:
-          "Demasiados intentos. Espera unos minutos antes de volver a probar.",
-      },
-      {
-        status: 429,
-        headers: {
-          "Retry-After": String(retryAfterSegundos),
-          "Cache-Control": "no-store",
-        },
-      },
-    );
-  }
-
   const limite = consumirLimite(
-    `login:${ip}:${clave}`,
+    `login:${clave}`,
     MAX_INTENTOS_LOGIN,
     VENTANA_INTENTOS_MS,
   );
@@ -255,7 +231,7 @@ export async function POST(request: Request) {
     );
   }
 
-  reiniciarLimite(`login:${ip}:${clave}`);
+  reiniciarLimite(`login:${clave}`);
 
   try {
     await crearSesion(clave);
