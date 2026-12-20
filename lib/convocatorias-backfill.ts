@@ -1,6 +1,7 @@
 import { extractText } from "unpdf";
 import {
   actualizarCategoriaPuestoConvocatoria,
+  actualizarEspecialidadConvocatoria,
   actualizarPlazasYPlazoConvocatoria,
   listarConvocatoriasAdmin,
   type Convocatoria,
@@ -53,6 +54,7 @@ function aplicarCambios(
     plazasPorTurno: PlazaPorTurno[];
     plazo: string;
     categoriaPuesto?: string;
+    especialidad?: string;
   },
   resumen: ResumenBackfill,
 ): void {
@@ -61,11 +63,14 @@ function aplicarCambios(
   const plazasPorTurno = cambios.plazasPorTurno;
   const categoriaPuesto =
     cambios.categoriaPuesto?.trim() || convocatoria.categoriaPuesto;
+  const especialidad =
+    cambios.especialidad?.trim() || convocatoria.especialidad;
 
   const igual =
     plazas === convocatoria.plazas &&
     plazo === convocatoria.plazo &&
     categoriaPuesto === convocatoria.categoriaPuesto &&
+    especialidad === convocatoria.especialidad &&
     JSON.stringify(plazasPorTurno) ===
       JSON.stringify(convocatoria.plazasPorTurno);
 
@@ -87,8 +92,18 @@ function aplicarCambios(
       convocatoria.id,
       categoriaPuesto,
     );
+  const especialidadActualizada =
+    especialidad !== convocatoria.especialidad &&
+    actualizarEspecialidadConvocatoria(
+      convocatoria.id,
+      especialidad,
+    );
 
-  if (cambiosAplicados || categoriaActualizada) {
+  if (
+    cambiosAplicados ||
+    categoriaActualizada ||
+    especialidadActualizada
+  ) {
     resumen.actualizadas += 1;
     registrar(resumen, convocatoria.origen, "actualizadas");
   }
@@ -199,6 +214,7 @@ async function backfillPAG(
             plazo: item.plazo || convocatoria.plazo,
             categoriaPuesto:
               item.categoriaPuesto || convocatoria.categoriaPuesto,
+            especialidad: item.especialidad || convocatoria.especialidad,
           },
           resumen,
         );

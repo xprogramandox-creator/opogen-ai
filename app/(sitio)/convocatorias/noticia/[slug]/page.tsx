@@ -119,10 +119,12 @@ export default async function ConvocatoriaDetallePage({ params }: Props) {
             {noticia.titulo}
           </h1>
 
-          {noticia.categoriaPuesto ? (
+          {noticia.categoriaPuesto || noticia.especialidad ? (
             <p className="mt-3">
-              <span className="inline-flex rounded-full border border-[var(--azul)]/20 bg-[var(--sel)] px-3 py-1 text-sm font-bold text-[var(--azul)]">
-                {noticia.categoriaPuesto}
+              <span className="inline-flex max-w-full flex-wrap whitespace-normal break-words rounded-2xl border border-[var(--azul)]/20 bg-[var(--sel)] px-3 py-1 text-left text-sm font-bold leading-snug text-[var(--azul)]">
+                {[noticia.categoriaPuesto, noticia.especialidad]
+                  .filter(Boolean)
+                  .join(" · ")}
               </span>
             </p>
           ) : null}

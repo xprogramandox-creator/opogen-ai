@@ -37,6 +37,7 @@ export type ItemDetectado = {
   enlace: string;
   categoria: string;
   categoriaPuesto?: string;
+  especialidad?: string;
   comunidad: string;
   cuerpo: string;
   fuente: string;
@@ -895,6 +896,49 @@ function parsearBOE(xml: string): ItemDetectado[] {
   return items;
 }
 
+function unirLineasCampoPdf(campo: string): string {
+  let resultado = "";
+
+  for (const linea of campo
+    .split("\n")
+    .map((valor) => valor.trim())
+    .filter(Boolean)) {
+    if (!resultado) {
+      resultado = linea;
+    } else if (resultado.endsWith("-")) {
+      resultado = `${resultado.slice(0, -1)}${linea}`;
+    } else {
+      resultado = `${resultado} ${linea}`;
+    }
+  }
+
+  return resultado.replace(/\s+/g, " ").trim();
+}
+
+function extraerEspecialidadPdf(bloque: string): string {
+  const campo = bloque.match(
+    /(?:Titulaci[oó]n|Especialidad):\s*([\s\S]*?)(?=\n(?:Plazas:|BOLET[IÍ]N|Fin del plazo|Observaciones|Referencia:|Convocatorias de Empleo Público)|$)/i,
+  )?.[1];
+
+  if (!campo) return "";
+
+  const texto = unirLineasCampoPdf(campo)
+    .replace(/[.;]+$/g, "")
+    .trim();
+
+  if (!texto) return "";
+
+  const especialista = texto.match(
+    /(?:especialista|especialidad)\s+en\s+([^.;]+)/i,
+  )?.[1];
+
+  if (especialista) {
+    return especialista.replace(/[.;]+$/g, "").trim().slice(0, 200);
+  }
+
+  return texto.slice(0, 240);
+}
+
 export function parsearBoletinPdf(texto: string, enlacePdf: string): ItemDetectado[] {
   const limpio = texto
     .replace(/\r/g, "")
@@ -1012,6 +1056,7 @@ export function parsearBoletinPdf(texto: string, enlacePdf: string): ItemDetecta
         categoria,
         titulo: cuerpo || titulo,
       }),
+      especialidad: extraerEspecialidadPdf(bloque),
       comunidad,
       cuerpo: `${titulo}\n\nOrganismo: ${organismo}${
         plazas ? `\nPlazas: ${plazas}` : ""
@@ -1207,6 +1252,7 @@ async function ejecutarFuente(
           fuente: item.fuente,
           categoria: item.categoria,
           categoriaPuesto: item.categoriaPuesto,
+          especialidad: item.especialidad,
           comunidad: item.comunidad,
           organismo: item.organismo,
           plazas: item.plazas,

@@ -249,9 +249,11 @@ export default function ListaConvocatorias({
                   </Link>
                 </h2>
 
-                {noticia.categoriaPuesto ? (
-                  <span className="mt-2 inline-flex rounded-full border border-[var(--azul)]/20 bg-[var(--sel)] px-2.5 py-1 text-xs font-bold text-[var(--azul)]">
-                    {noticia.categoriaPuesto}
+                {noticia.categoriaPuesto || noticia.especialidad ? (
+                  <span className="mt-2 inline-flex max-w-full flex-wrap whitespace-normal break-words rounded-2xl border border-[var(--azul)]/20 bg-[var(--sel)] px-2.5 py-1 text-left text-xs font-bold leading-snug text-[var(--azul)]">
+                    {[noticia.categoriaPuesto, noticia.especialidad]
+                      .filter(Boolean)
+                      .join(" · ")}
                   </span>
                 ) : null}
 
