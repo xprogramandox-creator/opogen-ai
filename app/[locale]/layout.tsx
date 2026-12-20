@@ -12,7 +12,7 @@ import SiteHeader from "@/components/SiteHeader";
 import Sidebar from "@/components/Sidebar";
 import { SidebarProvider } from "@/components/SidebarProvider";
 import AnaliticaTracker from "@/components/AnaliticaTracker";
-import "../globals.css";
+import "./landing.css";
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
@@ -27,6 +27,10 @@ export async function generateMetadata({
 
   return {
     metadataBase: new URL("https://opogenai.com"),
+    icons: {
+      icon: [{ url: "/favicon.svg", type: "image/svg+xml" }],
+      shortcut: "/favicon.ico",
+    },
     title: "OpoGen AI | Convierte tus apuntes en exámenes",
     description:
       "Sube tus apuntes y genera exámenes tipo test personalizados con inteligencia artificial. Ideal para oposiciones, bachillerato, universidad y secundaria.",
