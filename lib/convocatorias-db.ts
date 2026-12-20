@@ -35,6 +35,7 @@ export type Convocatoria = {
   cuerpo: string;
   fuente: string;
   categoria: string;
+  categoriaPuesto: string;
   comunidad: string;
   organismo: string;
   plazas: string;
@@ -56,6 +57,7 @@ type FilaConvocatoria = {
   cuerpo: string;
   fuente: string;
   categoria: string;
+  categoria_puesto: string | null;
   comunidad: string | null;
   organismo: string | null;
   plazas: string | null;
@@ -74,6 +76,7 @@ type EntradaConvocatoria = {
   cuerpo: string;
   fuente: string;
   categoria: string;
+  categoriaPuesto?: string;
   comunidad?: string;
   organismo?: string;
   plazas?: string;
@@ -106,6 +109,7 @@ function abrirDb(): DatabaseSync {
         cuerpo TEXT NOT NULL,
         fuente TEXT NOT NULL DEFAULT '',
         categoria TEXT NOT NULL DEFAULT '',
+        categoria_puesto TEXT NOT NULL DEFAULT '',
         comunidad TEXT NOT NULL DEFAULT '',
         organismo TEXT NOT NULL DEFAULT '',
         plazas TEXT NOT NULL DEFAULT '',
@@ -130,6 +134,7 @@ function abrirDb(): DatabaseSync {
         .map((columna) => columna.name),
     );
     const nuevas: Array<[string, string]> = [
+      ["categoria_puesto", "TEXT NOT NULL DEFAULT ''"],
       ["comunidad", "TEXT NOT NULL DEFAULT ''"],
       ["organismo", "TEXT NOT NULL DEFAULT ''"],
       ["plazas", "TEXT NOT NULL DEFAULT ''"],
@@ -195,6 +200,7 @@ function mapear(fila: FilaConvocatoria): Convocatoria {
     cuerpo: fila.cuerpo,
     fuente: fila.fuente,
     categoria: fila.categoria,
+    categoriaPuesto: fila.categoria_puesto ?? "",
     comunidad: fila.comunidad ?? "",
     organismo: fila.organismo ?? "",
     plazas: fila.plazas ?? "",
@@ -322,7 +328,7 @@ export type OpcionesListaConvocatorias = {
 const CAMPOS_RESUMEN = `
   id, titulo, slug, fecha_publicacion,
   substr(cuerpo, 1, 320) AS cuerpo,
-  fuente, categoria, comunidad, organismo,
+  fuente, categoria, categoria_puesto, comunidad, organismo,
   plazas, plazas_por_turno, plazo, enlace, origen, externa_id,
   duracion_dias, estado, fecha_caducidad
 `;
@@ -356,9 +362,9 @@ function filtroPublico(opciones: OpcionesListaConvocatorias): {
   if (busqueda) {
     const patron = `%${busqueda}%`;
     condiciones.push(
-      "(titulo LIKE ? OR cuerpo LIKE ? OR organismo LIKE ? OR categoria LIKE ? OR comunidad LIKE ?)",
+      "(titulo LIKE ? OR cuerpo LIKE ? OR organismo LIKE ? OR categoria LIKE ? OR categoria_puesto LIKE ? OR comunidad LIKE ?)",
     );
-    parametros.push(patron, patron, patron, patron, patron);
+    parametros.push(patron, patron, patron, patron, patron, patron);
   }
 
   return {
@@ -437,6 +443,10 @@ export function crearConvocatoria(
     typeof entrada.fuente === "string" ? entrada.fuente.trim() : "";
   const categoria =
     typeof entrada.categoria === "string" ? entrada.categoria.trim() : "";
+  const categoriaPuesto =
+    typeof entrada.categoriaPuesto === "string"
+      ? entrada.categoriaPuesto.trim()
+      : "";
   const comunidad =
     typeof entrada.comunidad === "string" ? entrada.comunidad.trim() : "";
   const organismo =
@@ -484,9 +494,9 @@ export function crearConvocatoria(
     .prepare(
       `INSERT INTO convocatorias
        (titulo, slug, fecha_publicacion, cuerpo, fuente, categoria,
-        comunidad, organismo, plazas, plazas_por_turno, plazo, enlace, origen,
+        categoria_puesto, comunidad, organismo, plazas, plazas_por_turno, plazo, enlace, origen,
         externa_id, duracion_dias, estado, fecha_caducidad, creada_en)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     )
     .run(
       titulo,
@@ -495,6 +505,7 @@ export function crearConvocatoria(
       cuerpo,
       fuente,
       categoria,
+      categoriaPuesto,
       comunidad,
       organismo,
       plazas,
@@ -568,6 +579,22 @@ export function actualizarPlazasYPlazoConvocatoria(
   return Number(resultado.changes) > 0;
 }
 
+export function actualizarCategoriaPuestoConvocatoria(
+  id: number,
+  categoriaPuesto: string,
+): boolean {
+  const db = abrirDb();
+  const resultado = db
+    .prepare(
+      `UPDATE convocatorias
+       SET categoria_puesto = ?
+       WHERE id = ?`,
+    )
+    .run(categoriaPuesto.trim(), id);
+
+  return Number(resultado.changes) > 0;
+}
+
 export function guardarBorradorConvocatoria(
   entrada: EntradaConvocatoria & { externaId: string },
 ): boolean {
@@ -583,7 +610,7 @@ export function guardarBorradorConvocatoria(
     // títulos/cuerpos antiguos (por ejemplo, títulos cortados por el PDF).
     db.prepare(
       `UPDATE convocatorias
-       SET titulo = ?, cuerpo = ?, fuente = ?, categoria = ?,
+       SET titulo = ?, cuerpo = ?, fuente = ?, categoria = ?, categoria_puesto = ?,
            comunidad = ?, organismo = ?, plazas = ?, plazas_por_turno = ?,
            plazo = ?, enlace = ?, estado = 'publicada'
        WHERE id = ?`,
@@ -592,6 +619,7 @@ export function guardarBorradorConvocatoria(
       entrada.cuerpo.trim(),
       entrada.fuente?.trim() ?? "",
       entrada.categoria?.trim() ?? "",
+      entrada.categoriaPuesto?.trim() ?? "",
       entrada.comunidad?.trim() ?? "",
       entrada.organismo?.trim() ?? "",
       entrada.plazas?.trim() ?? "",

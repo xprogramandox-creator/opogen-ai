@@ -119,6 +119,14 @@ export default async function ConvocatoriaDetallePage({ params }: Props) {
             {noticia.titulo}
           </h1>
 
+          {noticia.categoriaPuesto ? (
+            <p className="mt-3">
+              <span className="inline-flex rounded-full border border-[var(--azul)]/20 bg-[var(--sel)] px-3 py-1 text-sm font-bold text-[var(--azul)]">
+                {noticia.categoriaPuesto}
+              </span>
+            </p>
+          ) : null}
+
           <div className="mt-3 flex flex-wrap items-center gap-3">
             <BotonCompartir titulo={noticia.titulo} />
             {noticia.fuente ? (

@@ -249,6 +249,12 @@ export default function ListaConvocatorias({
                   </Link>
                 </h2>
 
+                {noticia.categoriaPuesto ? (
+                  <span className="mt-2 inline-flex rounded-full border border-[var(--azul)]/20 bg-[var(--sel)] px-2.5 py-1 text-xs font-bold text-[var(--azul)]">
+                    {noticia.categoriaPuesto}
+                  </span>
+                ) : null}
+
                 {noticia.organismo ? (
                   <p className="mt-2 text-xs font-bold text-[var(--txt2)]">
                     {noticia.organismo}

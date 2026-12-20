@@ -1,11 +1,13 @@
 import { extractText } from "unpdf";
 import {
+  actualizarCategoriaPuestoConvocatoria,
   actualizarPlazasYPlazoConvocatoria,
   listarConvocatoriasAdmin,
   type Convocatoria,
   type PlazaPorTurno,
 } from "@/lib/convocatorias-db";
 import {
+  extraerCategoriaPuesto,
   extraerPlazas,
   extraerPlazasPorTurno,
   esPlazoValido,
@@ -50,16 +52,20 @@ function aplicarCambios(
     plazas: string;
     plazasPorTurno: PlazaPorTurno[];
     plazo: string;
+    categoriaPuesto?: string;
   },
   resumen: ResumenBackfill,
 ): void {
   const plazas = cambios.plazas || convocatoria.plazas;
   const plazo = cambios.plazo || convocatoria.plazo;
   const plazasPorTurno = cambios.plazasPorTurno;
+  const categoriaPuesto =
+    cambios.categoriaPuesto?.trim() || convocatoria.categoriaPuesto;
 
   const igual =
     plazas === convocatoria.plazas &&
     plazo === convocatoria.plazo &&
+    categoriaPuesto === convocatoria.categoriaPuesto &&
     JSON.stringify(plazasPorTurno) ===
       JSON.stringify(convocatoria.plazasPorTurno);
 
@@ -69,14 +75,20 @@ function aplicarCambios(
     return;
   }
 
-  if (
-    actualizarPlazasYPlazoConvocatoria(
+  const cambiosAplicados = actualizarPlazasYPlazoConvocatoria(
+    convocatoria.id,
+    plazas,
+    plazasPorTurno,
+    plazo,
+  );
+  const categoriaActualizada =
+    categoriaPuesto !== convocatoria.categoriaPuesto &&
+    actualizarCategoriaPuestoConvocatoria(
       convocatoria.id,
-      plazas,
-      plazasPorTurno,
-      plazo,
-    )
-  ) {
+      categoriaPuesto,
+    );
+
+  if (cambiosAplicados || categoriaActualizada) {
     resumen.actualizadas += 1;
     registrar(resumen, convocatoria.origen, "actualizadas");
   }
@@ -104,6 +116,12 @@ async function backfillBOE(
             (esPlazoValido(convocatoria.plazo)
               ? convocatoria.plazo
               : "");
+          const categoriaPuesto =
+            extraerCategoriaPuesto(texto, {
+              organismo: convocatoria.organismo,
+              categoria: convocatoria.categoria,
+              titulo: convocatoria.titulo,
+            }) || convocatoria.categoriaPuesto;
 
           aplicarCambios(
             convocatoria,
@@ -111,6 +129,7 @@ async function backfillBOE(
               plazas,
               plazasPorTurno: extraido.plazasPorTurno,
               plazo,
+              categoriaPuesto,
             },
             resumen,
           );
@@ -178,6 +197,8 @@ async function backfillPAG(
             plazas: item.plazas || convocatoria.plazas,
             plazasPorTurno: item.plazasPorTurno ?? [],
             plazo: item.plazo || convocatoria.plazo,
+            categoriaPuesto:
+              item.categoriaPuesto || convocatoria.categoriaPuesto,
           },
           resumen,
         );

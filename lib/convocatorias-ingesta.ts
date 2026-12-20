@@ -36,6 +36,7 @@ export type ItemDetectado = {
   plazo: string;
   enlace: string;
   categoria: string;
+  categoriaPuesto?: string;
   comunidad: string;
   cuerpo: string;
   fuente: string;
@@ -161,6 +162,114 @@ function categoriaFinal(
   }
 
   return categoria === "Sanidad" ? "Estatal" : categoria;
+}
+
+function normalizarCategoriaParaTexto(valor: string): string {
+  return valor
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase();
+}
+
+function limpiarCategoriaPuesto(valor: string): string {
+  return valor
+    .replace(/\s+/g, " ")
+    .replace(/^[:\-–\s]+/, "")
+    .replace(/[.;,].*$/, "")
+    .trim()
+    .slice(0, 80);
+}
+
+const TRABAJOS_CATEGORIA: Array<[RegExp, string]> = [
+  [/\bcelador(?:a)?s?\b/, "Celador"],
+  [/\bcocinero(?:a)?s?\b/, "Cocinero"],
+  [/\badministrativ[oa]s?\b/, "Administrativo"],
+  [/\benfermer[oa]s?\b/, "Enfermero"],
+  [/\bbomber[oa]s?\b/, "Bombero"],
+  [/\bpolicia(?: nacional| local)?\b/, "Policía"],
+  [/\bconserje(?:s)?\b/, "Conserje"],
+  [/\bpen(?:on|ones)?\b/, "Peón"],
+  [/\boperari[oa]s?\b/, "Operario"],
+  [/\blimpiador(?:a|as|es)?\b/, "Limpiador"],
+  [/\bjardinero(?:a)?s?\b/, "Jardinero"],
+  [/\bsocorrista(?:s)?\b/, "Socorrista"],
+  [/\bmonitor(?:a|as|es)?\b/, "Monitor"],
+  [/\bconductor(?:a|as|es)?\b/, "Conductor"],
+  [/\bordenanza(?:s)?\b/, "Ordenanza"],
+  [/\btecnico(?:a)?s?\b/, "Técnico"],
+  [/\bfisioterapeuta(?:s)?\b/, "Fisioterapeuta"],
+  [/\bfarmaceutic[oa]s?\b/, "Farmacéutico"],
+  [/\bmatrona(?:s)?\b/, "Matrona"],
+  [/\bmedico(?:a)?s?\b/, "Médico"],
+];
+
+function trabajoCanonico(valor: string): string {
+  const normalizado = normalizarCategoriaParaTexto(valor);
+
+  for (const [patron, etiqueta] of TRABAJOS_CATEGORIA) {
+    if (patron.test(normalizado)) return etiqueta;
+  }
+
+  return "";
+}
+
+export function extraerCategoriaPuesto(
+  texto: string,
+  contexto: {
+    organismo?: string;
+    categoria?: string;
+    titulo?: string;
+  } = {},
+): string {
+  const titulo = contexto.titulo ?? "";
+  const organismo = contexto.organismo ?? "";
+  const normalizado = normalizarCategoriaParaTexto(
+    `${titulo} ${texto} ${organismo}`,
+  );
+
+  if (/gestion administrativa/.test(normalizado)) {
+    return "Gestión Administrativa";
+  }
+
+  if (
+    /cuerpos? docentes? universitarios?|personal docente e investigador|profesor(?:a|es)? titulares? de universidad/.test(
+      normalizado,
+    )
+  ) {
+    return "Docente universitario";
+  }
+
+  const esLocal =
+    /administracion local|ayuntamiento|diputacion|municipio/.test(
+      normalizado,
+    ) || contexto.categoria === "Local";
+
+  const trabajoEnTitulo = trabajoCanonico(titulo);
+  if (trabajoEnTitulo) return trabajoEnTitulo;
+
+  const etiqueta =
+    /(?:plaza|puesto|categor[ií]a|escala)\s+(?:de\s+|:\s*)?([^.;,\n()]{2,90})/gi;
+  const candidatos: string[] = [];
+
+  for (const coincidencia of `${texto} ${titulo}`.matchAll(etiqueta)) {
+    const candidato = limpiarCategoriaPuesto(coincidencia[1] ?? "");
+    if (!candidato || candidato.length > 80) continue;
+    if (
+      /https?:\/\/|www\.|\.(?:es|com|org|net|gob|gov|edu)(?:[\/\s]|$)/i.test(
+        candidato,
+      )
+    ) {
+      continue;
+    }
+
+    const trabajo = trabajoCanonico(candidato);
+    if (trabajo) return trabajo;
+    candidatos.push(candidato);
+  }
+
+  if (esLocal) return "Administración Local";
+
+  return candidatos[0] ?? "";
 }
 
 export function extraerPlazas(texto: string): string {
@@ -385,6 +494,14 @@ async function enriquecerItemBOE(item: ItemDetectado): Promise<ItemDetectado> {
     const extraido = extraerPlazasPorTurno(texto);
 
     const plazo = extraerPlazo(texto) || item.plazo;
+    const categoriaPuesto =
+      extraerCategoriaPuesto(texto, {
+        organismo: item.organismo,
+        categoria: item.categoria,
+        titulo: item.titulo,
+      }) ||
+      item.categoriaPuesto ||
+      "";
 
     if (extraido.plazasPorTurno.length > 0) {
       return {
@@ -392,11 +509,12 @@ async function enriquecerItemBOE(item: ItemDetectado): Promise<ItemDetectado> {
         plazas: extraido.plazas,
         plazasPorTurno: extraido.plazasPorTurno,
         plazo,
+        categoriaPuesto,
       };
     }
 
     const total = extraerPlazas(texto) || item.plazas;
-    return { ...item, plazas: total, plazo };
+    return { ...item, plazas: total, plazo, categoriaPuesto };
   } catch {
     return item;
   }
@@ -758,6 +876,11 @@ function parsearBOE(xml: string): ItemDetectado[] {
         plazo: extraerPlazo(titulo),
         enlace: url,
         categoria,
+        categoriaPuesto: extraerCategoriaPuesto(`${titulo} ${epigrafe}`, {
+          organismo,
+          categoria,
+          titulo,
+        }),
         comunidad,
         cuerpo: `${titulo}\n\nOrganismo: ${organismo}${
           epigrafe ? `\nSección: ${epigrafe}` : ""
@@ -884,6 +1007,11 @@ export function parsearBoletinPdf(texto: string, enlacePdf: string): ItemDetecta
       plazo,
       enlace: enlacePdf,
       categoria,
+      categoriaPuesto: extraerCategoriaPuesto(`${cuerpo} ${bloque}`, {
+        organismo,
+        categoria,
+        titulo: cuerpo || titulo,
+      }),
       comunidad,
       cuerpo: `${titulo}\n\nOrganismo: ${organismo}${
         plazas ? `\nPlazas: ${plazas}` : ""
@@ -1078,6 +1206,7 @@ async function ejecutarFuente(
           cuerpo: item.cuerpo,
           fuente: item.fuente,
           categoria: item.categoria,
+          categoriaPuesto: item.categoriaPuesto,
           comunidad: item.comunidad,
           organismo: item.organismo,
           plazas: item.plazas,
