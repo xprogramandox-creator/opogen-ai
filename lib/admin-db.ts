@@ -6,6 +6,7 @@ import type { UsuarioRegistrado } from "@/lib/auth-server";
 import { RUTA_DATOS } from "@/lib/rutas";
 import { diaAnalitico } from "@/lib/analitica";
 import { CLAVE_ADMIN } from "@/lib/planes";
+import { esBot, esBotIP } from "@/lib/bots";
 
 const DIRECTORIO = path.join(
   /* turbopackIgnore: true */
@@ -185,7 +186,9 @@ function abrirDb(): DatabaseSync {
         fecha TEXT NOT NULL,
         ip TEXT NOT NULL DEFAULT '',
         pais TEXT NOT NULL DEFAULT '',
-        ciudad TEXT NOT NULL DEFAULT ''
+        ciudad TEXT NOT NULL DEFAULT '',
+        user_agent TEXT NOT NULL DEFAULT '',
+        es_bot INTEGER NOT NULL DEFAULT 0
       );
       CREATE TABLE IF NOT EXISTS ips_admin (
         ip TEXT PRIMARY KEY,
@@ -294,6 +297,8 @@ function abrirDb(): DatabaseSync {
     for (const [nombre, definicion] of [
       ["pais", "TEXT NOT NULL DEFAULT ''"],
       ["ciudad", "TEXT NOT NULL DEFAULT ''"],
+      ["user_agent", "TEXT NOT NULL DEFAULT ''"],
+      ["es_bot", "INTEGER NOT NULL DEFAULT 0"],
     ] as Array<[string, string]>) {
       if (!existentesInvitados.has(nombre)) {
         db.exec(
@@ -1313,12 +1318,15 @@ export function registrarActividadInvitado(
   ip = "",
   pais = "",
   ciudad = "",
+  userAgent = "",
 ): void {
+  const agente = userAgent.trim().slice(0, 500);
+
   abrirDb()
     .prepare(
       `INSERT INTO actividad_invitados
-         (session_id, pagina, accion, fecha, ip, pais, ciudad)
-       VALUES (?, ?, ?, ?, ?, ?, ?)`,
+         (session_id, pagina, accion, fecha, ip, pais, ciudad, user_agent, es_bot)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     )
     .run(
       sessionId,
@@ -1328,6 +1336,8 @@ export function registrarActividadInvitado(
       ip.trim(),
       pais.trim(),
       ciudad.trim(),
+      agente,
+      esBot(agente) || esBotIP(ip) ? 1 : 0,
     );
 }
 
@@ -1336,6 +1346,8 @@ export type InvitadoAdmin = {
   ip: string;
   pais: string;
   ciudad: string;
+  userAgent: string;
+  esBot: boolean;
   visitasLanding: number;
   testsCreados: number;
   partidasArcade: number;
@@ -1366,6 +1378,8 @@ export function obtenerInvitadosAdmin(fecha?: string): InvitadoAdmin[] {
         MAX(ip) AS ip,
         MAX(NULLIF(pais, '')) AS pais,
         MAX(NULLIF(ciudad, '')) AS ciudad,
+         MAX(user_agent) AS user_agent,
+         MAX(es_bot) AS es_bot,
          COALESCE(SUM(CASE WHEN pagina = 'landing' AND accion = 'visita' THEN 1 ELSE 0 END), 0) AS visitas_landing,
          COALESCE(SUM(CASE WHEN accion = 'test_creado' THEN 1 ELSE 0 END), 0) AS tests_creados,
          COALESCE(SUM(CASE WHEN accion = 'partida_arcade' THEN 1 ELSE 0 END), 0) AS partidas_arcade,
@@ -1380,6 +1394,8 @@ export function obtenerInvitadosAdmin(fecha?: string): InvitadoAdmin[] {
     ip: string | null;
     pais: string | null;
     ciudad: string | null;
+    user_agent: string | null;
+    es_bot: number | null;
     visitas_landing: number;
     tests_creados: number;
     partidas_arcade: number;
@@ -1391,6 +1407,8 @@ export function obtenerInvitadosAdmin(fecha?: string): InvitadoAdmin[] {
     ip: fila.ip || "",
     pais: fila.pais || "",
     ciudad: fila.ciudad || "",
+    userAgent: fila.user_agent || "",
+    esBot: Number(fila.es_bot) === 1,
     visitasLanding: Number(fila.visitas_landing),
     testsCreados: Number(fila.tests_creados),
     partidasArcade: Number(fila.partidas_arcade),

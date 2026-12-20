@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
+import { esBot, esBotIP } from "@/lib/bots";
 import {
   BarChart3,
   BadgePercent,
@@ -160,6 +161,8 @@ type InvitadoAdmin = {
   ip: string;
   pais: string;
   ciudad: string;
+  userAgent: string;
+  esBot: boolean;
   visitasLanding: number;
   testsCreados: number;
   partidasArcade: number;
@@ -231,6 +234,7 @@ export default function AdminPanel() {
       timeZone: "Europe/Madrid",
     }),
   );
+  const [ocultarBots, setOcultarBots] = useState(false);
   const [borrarInvitadosAbierto, setBorrarInvitadosAbierto] =
     useState(false);
   const [borrandoInvitados, setBorrandoInvitados] = useState(false);
@@ -239,6 +243,18 @@ export default function AdminPanel() {
       timeZone: "Europe/Madrid",
     }),
   );
+
+  const invitadosVisibles = useMemo(() => {
+    if (!ocultarBots) return invitados;
+    return invitados.filter(
+      (invitado) =>
+        !(
+          invitado.esBot ||
+          esBot(invitado.userAgent) ||
+          esBotIP(invitado.ip)
+        ),
+    );
+  }, [invitados, ocultarBots]);
   const [pendientes, setPendientes] = useState<
     PendienteVerificacion[]
   >([]);
@@ -2064,6 +2080,15 @@ export default function AdminPanel() {
                 {tInvitados("title")}
               </h2>
               <div className="flex flex-wrap items-center gap-2">
+                <label className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-bold text-[var(--txt2)]">
+                  <input
+                    type="checkbox"
+                    checked={ocultarBots}
+                    onChange={(event) => setOcultarBots(event.target.checked)}
+                    className="h-3.5 w-3.5 accent-[var(--azul)]"
+                  />
+                  {tInvitados("hideBots")}
+                </label>
                 <label className="text-xs font-bold text-[var(--txt2)]">
                   {tInvitados("selectDate")}
                   <input
@@ -2119,7 +2144,7 @@ export default function AdminPanel() {
               <p className="mt-4 rounded-xl border border-red-300 bg-red-50 p-3 text-sm font-semibold text-red-700">
                 {errorInvitados}
               </p>
-            ) : invitados.length === 0 ? (
+            ) : invitadosVisibles.length === 0 ? (
               <p className="mt-4 text-sm text-[var(--txt3)]">
                 {tInvitados("empty")}
               </p>
@@ -2137,7 +2162,7 @@ export default function AdminPanel() {
                     </tr>
                   </thead>
                   <tbody>
-                    {invitados.map((invitado) => (
+                    {invitadosVisibles.map((invitado) => (
                       <tr
                         key={invitado.sessionId}
                         className="border-t border-[var(--th)]"

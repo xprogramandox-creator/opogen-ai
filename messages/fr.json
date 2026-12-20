@@ -918,6 +918,7 @@
     "deleteError": "Impossible de supprimer l'activité des invités.",
     "location": "Localisation",
     "ip": "IP",
+    "hideBots": "Masquer les bots",
     "unknownLocation": "Inconnue"
   },
   "Contacto": {

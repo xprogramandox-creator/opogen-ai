@@ -918,6 +918,7 @@
     "deleteError": "Could not delete guest activity.",
     "location": "Location",
     "ip": "IP",
+    "hideBots": "Hide bots",
     "unknownLocation": "Unknown"
   },
   "Contacto": {

@@ -918,6 +918,7 @@
     "deleteError": "No se pudo borrar la actividad de invitados.",
     "location": "Ubicación",
     "ip": "IP",
+    "hideBots": "Ocultar bots",
     "unknownLocation": "Desconocida"
   },
   "Contacto": {

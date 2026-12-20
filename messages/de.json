@@ -918,6 +918,7 @@
     "deleteError": "Gastaktivität konnte nicht gelöscht werden.",
     "location": "Standort",
     "ip": "IP",
+    "hideBots": "Bots ausblenden",
     "unknownLocation": "Unbekannt"
   },
   "Contacto": {

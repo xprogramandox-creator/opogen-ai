@@ -58,6 +58,7 @@ export async function POST(request: Request) {
     ip,
     ubicacion.pais,
     ubicacion.ciudad,
+    request.headers.get("user-agent") ?? "",
   );
 
   return new NextResponse(null, {

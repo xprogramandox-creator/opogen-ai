@@ -918,6 +918,7 @@
     "deleteError": "Impossibile eliminare l'attività degli ospiti.",
     "location": "Posizione",
     "ip": "IP",
+    "hideBots": "Nascondi bot",
     "unknownLocation": "Sconosciuta"
   },
   "Contacto": {
