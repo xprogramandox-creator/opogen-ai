@@ -45,28 +45,28 @@ const caracteristicas = [
     id: "generation",
     Icono: Sparkles,
     fondo: "bg-[var(--sel)] dark:bg-[var(--sel)]",
-    fondoTarjeta: "bg-[var(--sel)]/60 dark:bg-[var(--sel)]/50",
+    fondoTarjeta: "bg-[var(--card)]/80 backdrop-blur-xl",
     color: "text-[var(--azul)]",
   },
   {
     id: "level",
     Icono: GraduationCap,
     fondo: "bg-[var(--oro)]/20 dark:bg-[var(--oro)]/15",
-    fondoTarjeta: "bg-[var(--oro)]/10 dark:bg-[var(--oro)]/10",
+    fondoTarjeta: "bg-[var(--card)]/80 backdrop-blur-xl",
     color: "text-[var(--oro-t)]",
   },
   {
     id: "space",
     Icono: FolderKanban,
     fondo: "bg-[var(--sel)] dark:bg-[var(--sel)]",
-    fondoTarjeta: "bg-[var(--sel)]/60 dark:bg-[var(--sel)]/50",
+    fondoTarjeta: "bg-[var(--card)]/80 backdrop-blur-xl",
     color: "text-[var(--azul)]",
   },
   {
     id: "mistakes",
     Icono: RotateCcw,
     fondo: "bg-[var(--oro)]/20 dark:bg-[var(--oro)]/15",
-    fondoTarjeta: "bg-[var(--oro)]/10 dark:bg-[var(--oro)]/10",
+    fondoTarjeta: "bg-[var(--card)]/80 backdrop-blur-xl",
     color: "text-[var(--oro-t)]",
   },
 ] as const;
@@ -242,7 +242,7 @@ export default async function LandingPage({
           aria-labelledby="titulo-como-funciona"
           className="relative z-10 mx-auto max-w-6xl px-5 pb-16 sm:px-6"
         >
-          <div className="rounded-3xl border border-white/40 bg-gradient-to-br from-[var(--sel)]/80 to-[var(--oro)]/25 px-5 py-8 shadow-xl ring-1 ring-inset ring-[var(--oro-b)] backdrop-blur-md dark:border-white/10 dark:bg-none dark:bg-[#141b2d]/50 dark:ring-[var(--oro-b)] sm:px-8 sm:py-10">
+          <div className="rounded-3xl border border-[var(--th)] bg-[var(--card)]/80 px-5 py-8 shadow-xl backdrop-blur-xl sm:px-8 sm:py-10">
           <div className="mb-9 text-center">
             <h2
               id="titulo-como-funciona"
@@ -257,7 +257,7 @@ export default async function LandingPage({
 
           <ol className="grid grid-cols-1 gap-5 md:grid-cols-3">
             {pasos.map(({ numero, id, Icono, pastel }) => (
-              <li key={numero} className="group relative rounded-2xl border border-white/40 bg-gradient-to-br from-[var(--sel)]/80 to-[var(--oro)]/25 p-6 pt-10 shadow-xl ring-1 ring-inset ring-[var(--oro-b)] backdrop-blur-md transition-transform duration-300 hover:scale-[1.02] dark:border-white/10 dark:bg-none dark:bg-[#141b2d]/50 dark:ring-[var(--oro-b)] motion-reduce:transform-none">
+              <li key={numero} className="group relative rounded-2xl border border-[var(--th)] bg-[var(--card)]/80 p-6 pt-10 shadow-xl backdrop-blur-xl transition-transform duration-300 hover:scale-[1.02] motion-reduce:transform-none">
                 <span className={`absolute -top-4 left-6 flex h-9 w-9 items-center justify-center rounded-full text-sm font-bold shadow-sm ${pastel}`}>
                   {numero}
                 </span>

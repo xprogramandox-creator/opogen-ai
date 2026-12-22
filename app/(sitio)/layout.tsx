@@ -37,9 +37,11 @@ export default async function SitioRootLayout({
   const cabeceras = await headers();
   const nonce = cabeceras.get("x-nonce") ?? undefined;
   const pathname = cabeceras.get("x-opogen-pathname") ?? "";
-  const esConvocatorias =
-    /^\/(?:(?:es|en|fr|de|it|pt)\/)?convocatorias(?:\/|$)/.test(pathname);
-  const mostrarSidebar = Boolean(sesionInicial) || !esConvocatorias;
+  const esRutaSinSidebarInvitado =
+    /^\/(?:(?:es|en|fr|de|it|pt)\/)?(?:convocatorias|crear)(?:\/|$)/.test(
+      pathname,
+    );
+  const mostrarSidebar = Boolean(sesionInicial) || !esRutaSinSidebarInvitado;
   const temaInicial =
     cookieStore.get("opoquiz-tema")?.value === "oscuro"
       ? "oscuro"

@@ -178,7 +178,7 @@ export default function TestimoniosCarrusel() {
         <figure
           aria-live="polite"
           aria-atomic="true"
-          className={`flex flex-col rounded-3xl border border-white/40 bg-gradient-to-br from-[var(--sel)]/80 to-[var(--oro)]/25 p-6 shadow-xl ring-1 ring-inset ring-[var(--oro-b)] backdrop-blur-md dark:border-white/10 dark:bg-none dark:bg-[#141b2d]/50 dark:ring-[var(--oro-b)] sm:p-8 ${
+          className={`flex flex-col rounded-3xl border border-[var(--th)] bg-[var(--card)]/80 p-6 shadow-xl backdrop-blur-xl sm:p-8 ${
             fase === "salida"
               ? "animate-testimonio-salida"
               : fase === "entrada"
