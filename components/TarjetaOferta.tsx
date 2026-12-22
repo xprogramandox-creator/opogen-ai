@@ -92,7 +92,7 @@ export default function TarjetaOferta() {
           esRecomendado
             ? "border-[var(--azul)] shadow-lg ring-1 ring-[var(--azul)]/20 md:-translate-y-2 md:scale-[1.025]"
             : esMejor
-              ? "border-[var(--oro)]/60"
+              ? "border-[#F59E0B]/70"
               : "border-[var(--th)]"
         }`}
       >
@@ -103,7 +103,7 @@ export default function TarjetaOferta() {
                 esRecomendado
                   ? "bg-[var(--sel)] text-[var(--azul)]"
                   : esMejor
-                    ? "bg-[var(--oro)] text-[#1F2937]"
+                    ? "bg-gradient-to-r from-[#F59E0B] to-[#D97706] text-[#1F2937]"
                     : "bg-[var(--suave)] text-[var(--txt2)]"
               }`}
             >
@@ -117,7 +117,7 @@ export default function TarjetaOferta() {
                 esRecomendado
                   ? "text-[var(--azul)]"
                   : esMejor
-                    ? "text-[var(--oro-t)]"
+                    ? "text-[#D97706] dark:text-[#F59E0B]"
                     : "text-[var(--txt3)]"
               }`}
               strokeWidth={2}
@@ -135,7 +135,7 @@ export default function TarjetaOferta() {
             esRecomendado
               ? "bg-[var(--azul)] text-[var(--btn-txt)]"
               : esMejor
-                ? "bg-[var(--oro)] text-[#1F2937]"
+                ? "bg-gradient-to-r from-[#F59E0B] to-[#D97706] text-[#1F2937]"
                 : "bg-[var(--sel)] text-[var(--txt)]"
           }`}
         >
@@ -154,11 +154,11 @@ export default function TarjetaOferta() {
             ) : null}
           </p>
 
-          <p className="mt-2 text-xs font-medium opacity-75">
+          <p className={`mt-2 text-xs font-medium ${esMejor ? "" : "opacity-75"}`}>
             {t("offer.vatIncluded")}
           </p>
 
-          <p className="mt-2 text-sm leading-snug opacity-85">
+          <p className={`mt-2 text-sm leading-snug ${esMejor ? "" : "opacity-85"}`}>
             {detalle}
           </p>
         </div>
@@ -186,7 +186,7 @@ export default function TarjetaOferta() {
             aria-label={`${t("offer.choose")} ${nombre}`}
             className={`inline-flex min-h-11 w-full items-center justify-center rounded-xl px-4 py-2.5 text-sm font-bold transition-colors ${
               esMejor
-                ? "bg-[var(--oro)] text-[#1F2937] hover:brightness-95"
+                ? "bg-gradient-to-r from-[#F59E0B] to-[#D97706] text-[#1F2937] hover:brightness-95"
                 : "bg-[var(--azul)] text-[var(--btn-txt)] hover:bg-[var(--azul-hover)]"
             }`}
           >

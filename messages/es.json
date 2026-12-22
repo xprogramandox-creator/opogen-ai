@@ -134,7 +134,8 @@
       "previous": "Testimonio anterior",
       "next": "Testimonio siguiente",
       "anonymous": "Anónimo"
-    }
+    },
+    "socialProof": "Miles de opositores ya estudian con OpoGen AI"
   },
   "Auth": {
     "loginTitle": "Iniciar sesión",

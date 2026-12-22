@@ -134,7 +134,8 @@
       "previous": "Previous testimonial",
       "next": "Next testimonial",
       "anonymous": "Anonymous"
-    }
+    },
+    "socialProof": "Thousands of candidates already study with OpoGen AI"
   },
   "Auth": {
     "loginTitle": "Log in",

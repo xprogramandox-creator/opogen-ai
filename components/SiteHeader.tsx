@@ -89,7 +89,7 @@ export default async function SiteHeader({
           <Link
             href="/convocatorias"
             prefetch={false}
-            className="inline-flex h-10 shrink-0 items-center justify-center rounded-full bg-[var(--azul)] px-3 text-xs font-bold whitespace-nowrap text-white shadow-sm transition-colors hover:bg-[var(--azul-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--azul)] focus-visible:ring-offset-2 sm:h-11 sm:px-4 sm:text-sm"
+            className="inline-flex h-10 shrink-0 items-center justify-center rounded-lg px-2 text-sm font-bold whitespace-nowrap text-[var(--txt)] transition-colors hover:bg-[var(--sel)] hover:text-[var(--azul)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--azul)] focus-visible:ring-offset-2 sm:h-11 sm:px-3 sm:text-base"
           >
             {t("convocatorias")}
           </Link>
