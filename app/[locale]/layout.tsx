@@ -83,7 +83,7 @@ export default async function LandingRootLayout({
         >
           <AnaliticaTracker />
           <InactivityGuard />
-          <SiteHeader showBrand temaInicial="claro" />
+          <SiteHeader showBrand temaInicial="claro" locale={locale} />
           <div className="flex min-h-[calc(100vh-72px)] flex-col">
             <div className="flex-1">{children}</div>
             <SiteFooter locale={locale} />

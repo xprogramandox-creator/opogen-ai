@@ -20,7 +20,6 @@ import TarjetaOfertaDiferida from "@/components/TarjetaOfertaDiferida";
 import ExamenHero from "@/components/ExamenHero";
 import RegistrarEventoInvitado from "@/components/RegistrarEventoInvitado";
 import TestimoniosDiferidos from "@/components/TestimoniosDiferidos";
-import TarjetaZonaKids from "@/components/TarjetaZonaKids";
 import GuiaRapidaDashboard from "@/components/GuiaRapidaDashboard";
 
 export async function generateMetadata({
@@ -187,7 +186,7 @@ export default async function LandingPage({
 
         {/* GUÍA RÁPIDA */}
         <div className="relative z-10 px-5 pb-12 pt-12 sm:px-6 sm:pb-14 sm:pt-16">
-          <GuiaRapidaDashboard className="mb-0" locale={locale} />
+          <GuiaRapidaDashboard className="mb-0" locale={locale} incluirKids />
         </div>
 
         {/* OFERTA PREMIUM */}
@@ -278,14 +277,6 @@ export default async function LandingPage({
           </ol>
           </div>
         </section>
-
-        {/* ZONA KIDS · SECCIÓN SECUNDARIA */}
-        <aside
-          aria-label="Zona Kids"
-          className="relative z-10 mx-auto max-w-5xl px-5 pb-16 pt-0 sm:px-6 sm:pb-20"
-        >
-          <TarjetaZonaKids locale={locale} />
-        </aside>
 
       </main>
     </>

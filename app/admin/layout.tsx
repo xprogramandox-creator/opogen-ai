@@ -60,7 +60,7 @@ export default async function AdminLayout({
           nonce={nonce}
           sesionInicial={sesionInicial}
         >
-          <SiteHeader showBrand temaInicial={temaInicial} />
+          <SiteHeader showBrand temaInicial={temaInicial} locale={locale} />
           {children}
         </RaizProveedores>
       </body>

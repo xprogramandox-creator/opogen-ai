@@ -4,6 +4,7 @@ import LogoOpoGen from "@/components/LogoOpoGen";
 import SelectorIdioma from "@/components/SelectorIdioma";
 import SidebarToggle from "@/components/SidebarToggle";
 import ThemeToggle from "@/components/ThemeToggle";
+import { traductorEstatico } from "@/lib/traductor-estatico";
 
 type SiteHeaderProps = {
   backHref?: string;
@@ -13,6 +14,8 @@ type SiteHeaderProps = {
   title?: string;
   /** Tema inicial estático para la landing (evita leer cookies en servidor). */
   temaInicial?: "claro" | "oscuro";
+  /** Idioma para los textos del Header (por defecto español). */
+  locale?: string;
 };
 
 export default async function SiteHeader({
@@ -21,8 +24,10 @@ export default async function SiteHeader({
   conSidebar = false,
   title,
   temaInicial: temaInicialExplicito,
+  locale = "es",
 }: SiteHeaderProps) {
   const temaInicial = temaInicialExplicito ?? "claro";
+  const t = traductorEstatico(locale, "Header");
 
   return (
     <header
@@ -78,6 +83,13 @@ export default async function SiteHeader({
         </div>
 
         <div className="flex min-w-0 flex-1 items-center justify-end gap-1.5 sm:gap-2">
+          <Link
+            href="/convocatorias"
+            prefetch={false}
+            className="inline-flex h-10 shrink-0 items-center justify-center rounded-full border border-[var(--th)] bg-[var(--card)] px-2.5 text-xs font-bold whitespace-nowrap text-[var(--txt2)] transition-colors hover:border-[var(--azul)]/30 hover:bg-[var(--sel)] hover:text-[var(--azul)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--azul)] focus-visible:ring-offset-2 sm:h-11 sm:px-4 sm:text-sm"
+          >
+            {t("convocatorias")}
+          </Link>
           <AuthControls />
           <div className="hidden sm:block">
             <SelectorIdioma />

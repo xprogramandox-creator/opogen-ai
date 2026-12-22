@@ -6,6 +6,7 @@ import {
   Gamepad2,
 } from "lucide-react";
 import { traductorEstatico } from "@/lib/traductor-estatico";
+import TarjetaZonaKids from "@/components/TarjetaZonaKids";
 
 type ChipKey =
   | "withAI"
@@ -70,6 +71,8 @@ type Props = {
   /** Permite ajustar el espaciado exterior (por defecto, el del Dashboard). */
   className?: string;
   locale?: string;
+  /** La landing muestra Zona Kids como una pieza más del Bento. */
+  incluirKids?: boolean;
 };
 
 /**
@@ -77,7 +80,7 @@ type Props = {
  * acentos coral, dorado y lima. En móvil se apila en una columna y en
  * tablet/escritorio forma una cuadrícula con una pieza destacada más ancha.
  */
-export default function GuiaRapidaDashboard({ className, locale = "es" }: Props) {
+export default function GuiaRapidaDashboard({ className, locale = "es", incluirKids = false }: Props) {
   const t = traductorEstatico(locale, "Dashboard.guiaRapida");
 
   return (
@@ -143,6 +146,12 @@ export default function GuiaRapidaDashboard({ className, locale = "es" }: Props)
             </li>
           ),
         )}
+
+        {incluirKids ? (
+          <li className="sm:col-span-2 lg:col-span-3">
+            <TarjetaZonaKids locale={locale} bento />
+          </li>
+        ) : null}
       </ul>
     </section>
   );

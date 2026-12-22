@@ -58,7 +58,7 @@ export default async function SitioRootLayout({
           <SidebarProvider>
             <AnaliticaTracker />
             <InactivityGuard />
-            <SiteHeader showBrand conSidebar temaInicial={temaInicial} />
+            <SiteHeader showBrand conSidebar temaInicial={temaInicial} locale={locale} />
             <Sidebar />
             <div className="flex min-h-[calc(100vh-72px)] flex-col lg:pl-64">
               <div className="flex-1">{children}</div>
