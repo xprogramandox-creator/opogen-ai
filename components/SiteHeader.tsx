@@ -82,14 +82,20 @@ export default async function SiteHeader({
           ) : null}
         </div>
 
-        <div className="flex min-w-0 flex-1 items-center justify-end gap-1.5 sm:gap-2">
+        <nav
+          aria-label={t("convocatorias")}
+          className="flex min-w-0 flex-1 items-center justify-center px-2 sm:px-6"
+        >
           <Link
             href="/convocatorias"
             prefetch={false}
-            className="mr-2 inline-flex h-10 shrink-0 items-center justify-center rounded-full bg-[var(--azul)] px-3 text-xs font-bold whitespace-nowrap text-white shadow-sm transition-colors hover:bg-[var(--azul-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--azul)] focus-visible:ring-offset-2 sm:mr-4 sm:h-11 sm:px-4 sm:text-sm"
+            className="inline-flex h-10 shrink-0 items-center justify-center rounded-full bg-[var(--azul)] px-3 text-xs font-bold whitespace-nowrap text-white shadow-sm transition-colors hover:bg-[var(--azul-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--azul)] focus-visible:ring-offset-2 sm:h-11 sm:px-4 sm:text-sm"
           >
             {t("convocatorias")}
           </Link>
+        </nav>
+
+        <div className="flex shrink-0 items-center justify-end gap-1.5 sm:gap-2">
           <AuthControls />
           <div className="hidden sm:block">
             <SelectorIdioma />
