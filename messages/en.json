@@ -133,7 +133,8 @@
       "subtitle": "Real testimonials from people already studying with OpoGen AI.",
       "previous": "Previous testimonial",
       "next": "Next testimonial",
-      "anonymous": "Anonymous"
+      "anonymous": "Anonymous",
+      "genericOpposition": "Exam candidate"
     },
     "socialProof": "Thousands of candidates already study with OpoGen AI"
   },
@@ -356,7 +357,10 @@
       },
       "testMixtos": {
         "title": "Mixed Tests",
-        "description": "Combine several tests or summaries into one exam and revise everything together."
+        "description": "Combine several tests or summaries into one exam and revise everything together.",
+        "previewA": "Topic 1",
+        "previewB": "Topic 4",
+        "previewResult": "Mixed Test"
       }
     }
   },
@@ -718,7 +722,8 @@
     "yourAnswer": "Your answer · {letter}",
     "correctAnswer": "Correct · {letter}",
     "score": "{correct} of {total} correct",
-    "time": "7 min 32 s"
+    "time": "7 min 32 s",
+    "badge": "Generated in 2.4s"
   },
   "Resumenes": {
     "button": {

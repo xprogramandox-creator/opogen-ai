@@ -92,7 +92,7 @@ export default function TarjetaOferta() {
           esRecomendado
             ? "border-[var(--azul)] shadow-lg ring-1 ring-[var(--azul)]/20 md:-translate-y-2 md:scale-[1.025]"
             : esMejor
-              ? "border-[#F59E0B]/70"
+              ? "border-[#B45309]/70"
               : "border-[var(--th)]"
         }`}
       >
@@ -117,7 +117,7 @@ export default function TarjetaOferta() {
                 esRecomendado
                   ? "text-[var(--azul)]"
                   : esMejor
-                    ? "text-[#D97706] dark:text-[#F59E0B]"
+                    ? "text-[#B45309] dark:text-[#FBBF24]"
                     : "text-[var(--txt3)]"
               }`}
               strokeWidth={2}
@@ -135,7 +135,7 @@ export default function TarjetaOferta() {
             esRecomendado
               ? "bg-[var(--azul)] text-[var(--btn-txt)]"
               : esMejor
-                ? "bg-gradient-to-r from-[#F59E0B] to-[#D97706] text-[#1F2937]"
+                ? "bg-[#B45309] text-white"
                 : "bg-[var(--sel)] text-[var(--txt)]"
           }`}
         >
@@ -186,7 +186,7 @@ export default function TarjetaOferta() {
             aria-label={`${t("offer.choose")} ${nombre}`}
             className={`inline-flex min-h-11 w-full items-center justify-center rounded-xl px-4 py-2.5 text-sm font-bold transition-colors ${
               esMejor
-                ? "bg-gradient-to-r from-[#F59E0B] to-[#D97706] text-[#1F2937] hover:brightness-95"
+                ? "bg-[#B45309] text-white hover:bg-[#92400E]"
                 : "bg-[var(--azul)] text-[var(--btn-txt)] hover:bg-[var(--azul-hover)]"
             }`}
           >

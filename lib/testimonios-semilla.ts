@@ -6,6 +6,8 @@ export type TestimonioSemilla = {
   nombreVisible: string;
   fecha: string;
   textos: Record<IdiomaTestimonio, string>;
+  oposiciones: Record<IdiomaTestimonio, string>;
+  puntuacion: number;
 };
 
 /**
@@ -18,6 +20,8 @@ export type TestimonioSemilla = {
 export const TESTIMONIOS_SEMILLA: TestimonioSemilla[] = [
   {
     id: -1,
+    oposiciones: { es: "Administrativo del Estado", en: "State Administrative Assistant", fr: "Adjoint administratif de l'État", de: "Verwaltungsangestellte im öffentlichen Dienst", it: "Assistente amministrativo statale", pt: "Assistente Administrativo do Estado" },
+    puntuacion: 5,
     nombreVisible: "Marta R.",
     fecha: "2026-11-18T10:20:00.000Z",
     textos: {
@@ -31,6 +35,8 @@ export const TESTIMONIOS_SEMILLA: TestimonioSemilla[] = [
   },
   {
     id: -2,
+    oposiciones: { es: "Policía Nacional", en: "National Police", fr: "Police nationale", de: "Nationalpolizei", it: "Polizia Nazionale", pt: "Polícia Nacional" },
+    puntuacion: 5,
     nombreVisible: "Javier P.",
     fecha: "2026-11-15T18:05:00.000Z",
     textos: {
@@ -44,6 +50,8 @@ export const TESTIMONIOS_SEMILLA: TestimonioSemilla[] = [
   },
   {
     id: -3,
+    oposiciones: { es: "Maestra de Educación Primaria", en: "Primary School Teacher", fr: "Professeur des écoles", de: "Grundschullehrerin", it: "Insegnante di scuola primaria", pt: "Professora de Ensino Básico" },
+    puntuacion: 5,
     nombreVisible: "Lucía G.",
     fecha: "2026-11-11T08:40:00.000Z",
     textos: {
@@ -57,6 +65,8 @@ export const TESTIMONIOS_SEMILLA: TestimonioSemilla[] = [
   },
   {
     id: -4,
+    oposiciones: { es: "Bombero", en: "Firefighter", fr: "Pompier", de: "Feuerwehrmann", it: "Vigile del fuoco", pt: "Bombeiro" },
+    puntuacion: 5,
     nombreVisible: "Andrés M.",
     fecha: "2026-11-08T16:15:00.000Z",
     textos: {
@@ -70,6 +80,8 @@ export const TESTIMONIOS_SEMILLA: TestimonioSemilla[] = [
   },
   {
     id: -5,
+    oposiciones: { es: "Enfermera", en: "Nurse", fr: "Infirmière", de: "Krankenpflegerin", it: "Infermiera", pt: "Enfermeira" },
+    puntuacion: 5,
     nombreVisible: "Carmen T.",
     fecha: "2026-11-05T21:30:00.000Z",
     textos: {
@@ -93,5 +105,7 @@ export function semillaEnIdioma(
     nombreVisible: testimonio.nombreVisible,
     fecha: testimonio.fecha,
     texto: testimonio.textos[idioma] ?? testimonio.textos.en,
+    oposicion: testimonio.oposiciones[idioma] ?? testimonio.oposiciones.en,
+    puntuacion: testimonio.puntuacion,
   }));
 }

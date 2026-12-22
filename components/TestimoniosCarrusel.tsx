@@ -3,14 +3,28 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { esFechaValida } from "@/lib/fechas";
-import { ChevronLeft, ChevronRight, Quote } from "lucide-react";
+import { ChevronLeft, ChevronRight, Quote, Star } from "lucide-react";
 
 type Testimonio = {
   id: number;
   nombreVisible: string;
   texto: string;
   fecha: string;
+  oposicion?: string;
+  puntuacion?: number;
 };
+
+const AVATAR_COLORES = [
+  "bg-[#D9362E]",
+  "bg-[#B45309]",
+  "bg-emerald-700",
+  "bg-violet-700",
+  "bg-sky-700",
+] as const;
+
+function inicialDe(nombre: string): string {
+  return nombre.trim().charAt(0).toUpperCase() || "?";
+}
 
 const INTERVALO_MS = 6_000;
 const SALIDA_MS = 280;
@@ -148,9 +162,16 @@ export default function TestimoniosCarrusel() {
 
   if (total === 0) return null;
 
-  const testimonio = testimonios[indice];
-
-  if (!testimonio) return null;
+  const visibles = Array.from(
+    { length: Math.min(3, total) },
+    (_, posicion) => testimonios[(indice + posicion) % total],
+  );
+  const claseAnimacion =
+    fase === "salida"
+      ? "animate-testimonio-salida"
+      : fase === "entrada"
+        ? "animate-testimonio-entrada"
+        : "";
 
   return (
     <section
@@ -174,35 +195,72 @@ export default function TestimoniosCarrusel() {
         </p>
       </div>
 
-      <div className="mx-auto max-w-2xl">
-        <figure
-          aria-live="polite"
-          aria-atomic="true"
-          className={`flex flex-col rounded-3xl border border-[var(--th)] bg-[var(--card)]/80 p-6 shadow-xl backdrop-blur-xl sm:p-8 ${
-            fase === "salida"
-              ? "animate-testimonio-salida"
-              : fase === "entrada"
-                ? "animate-testimonio-entrada"
-                : ""
-          }`}
-        >
-          <Quote
-            className="h-5 w-5 shrink-0 text-[var(--azul)]"
-            strokeWidth={2}
-            aria-hidden="true"
-          />
-          <blockquote className="mt-3 flex-1 text-base leading-relaxed text-[var(--txt2)] sm:text-lg">
-            “{testimonio.texto}”
-          </blockquote>
-          <figcaption className="mt-4 flex items-center justify-between gap-3 border-t border-[var(--th)] pt-3 text-xs">
-            <span className="font-bold text-[var(--txt)]">
-              {testimonio.nombreVisible || t("anonymous")}
-            </span>
-            <span className="text-[var(--txt3)]">
-              {fechas.get(testimonio.id) ?? ""}
-            </span>
-          </figcaption>
-        </figure>
+      <div
+        className={`grid grid-cols-1 items-stretch gap-5 md:grid-cols-3 md:gap-6 ${claseAnimacion}`}
+        aria-live="polite"
+        aria-atomic="false"
+      >
+        {visibles.map((testimonio, posicion) => {
+          const puntuacion = testimonio.puntuacion ?? 5;
+          const inicial = inicialDe(
+            testimonio.nombreVisible || t("anonymous"),
+          );
+          const colorAvatar =
+            AVATAR_COLORES[
+              Math.abs(testimonio.id + indice + posicion) %
+                AVATAR_COLORES.length
+            ];
+
+          return (
+            <figure
+              key={testimonio.id}
+              className={`h-full flex-col rounded-3xl border border-[var(--th)] bg-[var(--card)]/80 p-5 shadow-xl backdrop-blur-xl sm:p-6 ${
+                posicion === 0 ? "flex" : "hidden md:flex"
+              }`}
+            >
+              <figcaption className="flex items-start justify-between gap-3">
+                <div className="flex min-w-0 items-center gap-3">
+                  <span
+                    aria-hidden="true"
+                    className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-sm font-black text-white shadow-sm ${colorAvatar}`}
+                  >
+                    {inicial}
+                  </span>
+                  <div className="min-w-0">
+                    <span className="block truncate text-sm font-bold text-[var(--txt)]">
+                      {testimonio.nombreVisible || t("anonymous")}
+                    </span>
+                    <span className="mt-0.5 block text-xs leading-snug text-[var(--txt3)]">
+                      {testimonio.oposicion || t("genericOpposition")}
+                    </span>
+                  </div>
+                </div>
+
+                <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[var(--oro)]/30 bg-[var(--oro)]/15 px-2.5 py-1 text-xs font-bold text-[var(--oro-t)]">
+                  <Star
+                    className="h-3 w-3 fill-current"
+                    strokeWidth={1.5}
+                    aria-hidden="true"
+                  />
+                  {puntuacion}/5
+                </span>
+              </figcaption>
+
+              <Quote
+                className="mt-4 h-5 w-5 shrink-0 text-[var(--azul)]"
+                strokeWidth={2}
+                aria-hidden="true"
+              />
+              <blockquote className="mt-2 flex-1 text-sm leading-relaxed text-[var(--txt2)]">
+                “{testimonio.texto}”
+              </blockquote>
+
+              <div className="mt-4 border-t border-[var(--th)] pt-3 text-xs text-[var(--txt3)]">
+                {fechas.get(testimonio.id) ?? ""}
+              </div>
+            </figure>
+          );
+        })}
       </div>
 
       {total > 1 ? (

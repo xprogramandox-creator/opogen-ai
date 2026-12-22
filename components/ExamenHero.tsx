@@ -1,4 +1,4 @@
-import { Check, X } from "lucide-react";
+import { Check, X, Zap } from "lucide-react";
 import { traductorEstatico } from "@/lib/traductor-estatico";
 
 type Estado = "correcta" | "fallo" | null;
@@ -14,7 +14,12 @@ export default function ExamenHero({ locale = "es" }: { locale?: string }) {
   ];
 
   return (
-    <div className="rounded-2xl border border-[#1f1b16]/10 bg-[#ffffff] shadow-[0_1px_2px_rgba(31,27,22,0.05),0_8px_24px_rgba(31,27,22,0.07)] dark:border-[#efe9de]/10 dark:bg-[#1c1a18] dark:shadow-none">
+    <div className="relative rounded-2xl border border-[#1f1b16]/10 bg-[#ffffff] shadow-[0_1px_2px_rgba(31,27,22,0.05),0_8px_24px_rgba(31,27,22,0.07)] dark:border-[#efe9de]/10 dark:bg-[#1c1a18] dark:shadow-none">
+      <span className="absolute -right-2 -top-3 z-10 inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-emerald-200 bg-emerald-100 px-3 py-1.5 text-xs font-bold text-emerald-800 shadow-sm dark:border-emerald-400/30 dark:bg-emerald-400/15 dark:text-emerald-100 sm:-right-4 sm:-top-4">
+        <Zap className="h-3.5 w-3.5" strokeWidth={2.5} aria-hidden="true" />
+        {t("badge")}
+      </span>
+
       {/* Cabecera */}
       <div className="flex items-start justify-between gap-4 px-6 pt-6 sm:px-8 sm:pt-7">
         <div>
@@ -103,4 +108,3 @@ export default function ExamenHero({ locale = "es" }: { locale?: string }) {
     </div>
   );
 }
-

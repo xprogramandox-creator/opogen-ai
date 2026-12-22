@@ -33,6 +33,8 @@ export type TestimonioPublico = {
   nombreVisible: string;
   texto: string;
   fecha: string;
+  oposicion?: string;
+  puntuacion?: number;
 };
 
 type FilaTestimonio = {

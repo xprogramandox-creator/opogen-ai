@@ -120,34 +120,81 @@ export default function GuiaRapidaDashboard({ className, locale = "es" }: Props)
                   aria-hidden="true"
                   className={`pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-gradient-to-br blur-2xl ${halo}`}
                 />
-                <div className="relative flex flex-1 flex-col">
-                  <span
-                    className={`mb-4 inline-flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl ${iconoFondo}`}
-                  >
-                    <Icono className="h-8 w-8" strokeWidth={1.8} aria-hidden="true" />
-                  </span>
+                <div
+                  className={`relative flex flex-1 ${
+                    clave === "testMixtos"
+                      ? "grid grid-cols-1 items-center gap-6 md:grid-cols-2"
+                      : "flex-col"
+                  }`}
+                >
+                  <div className="flex flex-col">
+                    <span
+                      className={`mb-4 inline-flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl ${iconoFondo}`}
+                    >
+                      <Icono className="h-8 w-8" strokeWidth={1.8} aria-hidden="true" />
+                    </span>
 
-                  <h3
-                    className={`font-black tracking-tight text-[var(--txt)] ${
-                      clave === "miEspacio" || clave === "testMixtos" ? "text-2xl sm:text-3xl" : "text-xl"
-                    }`}
-                  >
-                    {t(`${clave}.title`)}
-                  </h3>
-                  <p className="mt-2 max-w-xl text-sm leading-relaxed text-[var(--txt2)]">
-                    {t(`${clave}.description`)}
-                  </p>
+                    <h3
+                      className={`font-black tracking-tight text-[var(--txt)] ${
+                        clave === "miEspacio" || clave === "testMixtos" ? "text-2xl sm:text-3xl" : "text-xl"
+                      }`}
+                    >
+                      {t(`${clave}.title`)}
+                    </h3>
+                    <p className="mt-2 max-w-xl text-sm leading-relaxed text-[var(--txt2)]">
+                      {t(`${clave}.description`)}
+                    </p>
 
-                  <div className="mt-auto flex flex-wrap gap-1.5 pt-5">
-                    {chips.map((chip) => (
-                      <span
-                        key={chip}
-                        className={`inline-flex items-center rounded-full border px-2.5 py-1 text-xs font-bold leading-none ${chipFondo}`}
-                      >
-                        {t(`chips.${chip}` as `chips.${ChipKey}`)}
-                      </span>
-                    ))}
+                    <div className="mt-auto flex flex-wrap gap-1.5 pt-5">
+                      {chips.map((chip) => (
+                        <span
+                          key={chip}
+                          className={`inline-flex items-center rounded-full border px-2.5 py-1 text-xs font-bold leading-none ${chipFondo}`}
+                        >
+                          {t(`chips.${chip}` as `chips.${ChipKey}`)}
+                        </span>
+                      ))}
+                    </div>
                   </div>
+
+                  {clave === "testMixtos" ? (
+                    <div
+                      aria-hidden="true"
+                      className="relative mx-auto flex w-full max-w-sm items-center justify-center gap-2.5 rounded-2xl border border-[var(--oro)]/25 bg-[var(--card2)]/70 p-4 pb-7 sm:p-5 sm:pb-8"
+                    >
+                      <div className="w-[42%] -rotate-3 rounded-xl border border-[var(--th)] bg-[var(--card)] p-3 shadow-sm">
+                        <span className="mb-2 inline-flex h-7 w-7 items-center justify-center rounded-lg bg-[var(--oro)]/20 text-[var(--oro-t)]">
+                          <FileText className="h-4 w-4" strokeWidth={2} />
+                        </span>
+                        <p className="text-xs font-bold text-[var(--txt)]">
+                          {t("testMixtos.previewA")}
+                        </p>
+                        <div className="mt-2 space-y-1.5">
+                          <span className="block h-1.5 rounded-full bg-[var(--suave2)]" />
+                          <span className="block h-1.5 w-2/3 rounded-full bg-[var(--suave2)]" />
+                        </div>
+                      </div>
+
+                      <span className="shrink-0 text-lg font-black text-[var(--oro-t)]">+</span>
+
+                      <div className="w-[42%] rotate-3 rounded-xl border border-[var(--th)] bg-[var(--card)] p-3 shadow-sm">
+                        <span className="mb-2 inline-flex h-7 w-7 items-center justify-center rounded-lg bg-[var(--oro)]/20 text-[var(--oro-t)]">
+                          <FileText className="h-4 w-4" strokeWidth={2} />
+                        </span>
+                        <p className="text-xs font-bold text-[var(--txt)]">
+                          {t("testMixtos.previewB")}
+                        </p>
+                        <div className="mt-2 space-y-1.5">
+                          <span className="block h-1.5 rounded-full bg-[var(--suave2)]" />
+                          <span className="block h-1.5 w-2/3 rounded-full bg-[var(--suave2)]" />
+                        </div>
+                      </div>
+
+                      <span className="absolute bottom-2.5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border border-[var(--oro)]/30 bg-[var(--card)] px-2.5 py-1 text-xs font-bold text-[var(--oro-t)] shadow-sm">
+                        {t("testMixtos.previewResult")}
+                      </span>
+                    </div>
+                  ) : null}
                 </div>
               </article>
             </li>

@@ -133,7 +133,8 @@
       "subtitle": "Témoignages réels de personnes qui étudient déjà avec OpoGen AI.",
       "previous": "Témoignage précédent",
       "next": "Témoignage suivant",
-      "anonymous": "Anonyme"
+      "anonymous": "Anonyme",
+      "genericOpposition": "Candidat·e aux concours"
     },
     "socialProof": "Des milliers de candidats étudient déjà avec OpoGen AI"
   },
@@ -356,7 +357,10 @@
       },
       "testMixtos": {
         "title": "Tests mixtes",
-        "description": "Combine plusieurs tests ou résumés en un seul examen pour tout réviser ensemble."
+        "description": "Combine plusieurs tests ou résumés en un seul examen pour tout réviser ensemble.",
+        "previewA": "Thème 1",
+        "previewB": "Thème 4",
+        "previewResult": "Test mixte"
       }
     }
   },
@@ -718,7 +722,8 @@
     "yourAnswer": "Votre réponse · {letter}",
     "correctAnswer": "Correcte · {letter}",
     "score": "{correct} sur {total} bonnes réponses",
-    "time": "7 min 32 s"
+    "time": "7 min 32 s",
+    "badge": "Généré en 2,4 s"
   },
   "Resumenes": {
     "button": {

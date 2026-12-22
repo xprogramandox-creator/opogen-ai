@@ -133,7 +133,8 @@
       "subtitle": "Echte Erfahrungen von Menschen, die schon mit OpoGen AI lernen.",
       "previous": "Vorherige Bewertung",
       "next": "Nächste Bewertung",
-      "anonymous": "Anonym"
+      "anonymous": "Anonym",
+      "genericOpposition": "Prüfungsteilnehmer/in"
     },
     "socialProof": "Tausende Bewerber lernen bereits mit OpoGen AI"
   },
@@ -356,7 +357,10 @@
       },
       "testMixtos": {
         "title": "Gemischte Tests",
-        "description": "Kombiniere mehrere Tests oder Zusammenfassungen in einer Prüfung und wiederhole alles gemeinsam."
+        "description": "Kombiniere mehrere Tests oder Zusammenfassungen in einer Prüfung und wiederhole alles gemeinsam.",
+        "previewA": "Thema 1",
+        "previewB": "Thema 4",
+        "previewResult": "Gemischter Test"
       }
     }
   },
@@ -718,7 +722,8 @@
     "yourAnswer": "Deine Antwort · {letter}",
     "correctAnswer": "Richtig · {letter}",
     "score": "{correct} von {total} richtig",
-    "time": "7 Min. 32 Sek."
+    "time": "7 Min. 32 Sek.",
+    "badge": "In 2,4 s erstellt"
   },
   "Resumenes": {
     "button": {
