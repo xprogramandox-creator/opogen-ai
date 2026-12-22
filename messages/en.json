@@ -249,13 +249,13 @@
         },
         "semestral": {
           "name": "6 Months",
-          "detail": "You save €7.26",
+          "detail": "You save €6.00",
           "badge": "Recommended",
           "price": "€8"
         },
         "annual": {
           "name": "12 Months",
-          "detail": "You save €46.68",
+          "detail": "You save €33.00",
           "badge": "Best Price",
           "price": "€7"
         }
@@ -288,7 +288,9 @@
           "noPdf": "No PDF download.",
           "noSummary": "No AI summary."
         }
-      }
+      },
+      "monthlyShow": "View monthly plan",
+      "monthlyHide": "Hide monthly plan"
     },
     "premiumExpiresSoon": "Your Premium plan expires soon: {date}",
     "premiumExpires": "Your Premium plan expires on {date}",
@@ -337,6 +339,17 @@
       "arcade": {
         "title": "Arcade",
         "description": "Learning can be fun too. Play, compete and beat your own records."
+      },
+      "chips": {
+        "withAI": "With AI",
+        "free": "Free",
+        "yourNotes": "Your notes",
+        "personalized": "Tailored to you",
+        "yourProgress": "Your progress",
+        "playAndLearn": "Learn by playing",
+        "organize": "Organise your study",
+        "keyDates": "Key dates",
+        "atYourPace": "At your pace"
       }
     }
   },

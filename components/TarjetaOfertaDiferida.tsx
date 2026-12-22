@@ -6,11 +6,11 @@ import { useSesion } from "@/components/SessionProvider";
 function SkeletonOferta() {
   return (
     <section aria-hidden="true" className="relative mb-8">
-      <div className="mt-4 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4 lg:gap-8">
-        {Array.from({ length: 4 }, (_, indice) => (
+      <div className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-3 lg:gap-6">
+        {Array.from({ length: 3 }, (_, indice) => (
           <div
             key={indice}
-            className="min-h-[360px] animate-pulse rounded-xl border border-[var(--th)] bg-[var(--card)] shadow-md"
+            className="min-h-[440px] animate-pulse rounded-2xl border border-[var(--th)] bg-[var(--card)] shadow-md"
           >
             <div className="mx-auto mt-6 h-5 w-24 rounded-full bg-[var(--suave2)]" />
             <div className="mx-auto mt-3 h-8 w-20 rounded-lg bg-[var(--suave2)]" />

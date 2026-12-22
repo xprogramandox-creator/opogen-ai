@@ -249,13 +249,13 @@
         },
         "semestral": {
           "name": "6 Monate",
-          "detail": "Du sparst 7,26 €",
+          "detail": "Du sparst 6,00 €",
           "badge": "Empfohlen",
           "price": "8€"
         },
         "annual": {
           "name": "12 Monate",
-          "detail": "Du sparst 46,68 €",
+          "detail": "Du sparst 33,00 €",
           "badge": "Bester Preis",
           "price": "7€"
         }
@@ -288,7 +288,9 @@
           "noPdf": "Kein PDF-Download.",
           "noSummary": "Keine KI-Zusammenfassung."
         }
-      }
+      },
+      "monthlyShow": "Monatsplan ansehen",
+      "monthlyHide": "Monatsplan ausblenden"
     },
     "premiumExpiresSoon": "Dein Premium-Tarif läuft bald ab: {date}",
     "premiumExpires": "Dein Premium-Tarif läuft am {date} ab",
@@ -337,6 +339,17 @@
       "arcade": {
         "title": "Arcade",
         "description": "Lernen kann auch Spaß machen. Spiele, tritt gegen andere an und brich deine eigenen Rekorde."
+      },
+      "chips": {
+        "withAI": "Mit KI",
+        "free": "Kostenlos",
+        "yourNotes": "Deine Notizen",
+        "personalized": "Nach Maß",
+        "yourProgress": "Dein Fortschritt",
+        "playAndLearn": "Spielend lernen",
+        "organize": "Organisiere dein Lernen",
+        "keyDates": "Wichtige Termine",
+        "atYourPace": "In deinem Tempo"
       }
     }
   },

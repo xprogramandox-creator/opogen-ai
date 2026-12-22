@@ -249,13 +249,13 @@
         },
         "semestral": {
           "name": "6 Mesi",
-          "detail": "Risparmi 7,26 €",
+          "detail": "Risparmi 6,00 €",
           "badge": "Consigliato",
           "price": "8€"
         },
         "annual": {
           "name": "12 Mesi",
-          "detail": "Risparmi 46,68 €",
+          "detail": "Risparmi 33,00 €",
           "badge": "Miglior prezzo",
           "price": "7€"
         }
@@ -288,7 +288,9 @@
           "noPdf": "Nessun download PDF.",
           "noSummary": "Nessun riepilogo IA."
         }
-      }
+      },
+      "monthlyShow": "Vedi piano mensile",
+      "monthlyHide": "Nascondi piano mensile"
     },
     "premiumExpiresSoon": "Il tuo piano Premium scade a breve: {date}",
     "premiumExpires": "Il tuo piano Premium scade il {date}",
@@ -337,6 +339,17 @@
       "arcade": {
         "title": "Arcade",
         "description": "Anche imparare può essere divertente. Gioca, sfida gli altri e supera i tuoi record."
+      },
+      "chips": {
+        "withAI": "Con IA",
+        "free": "Gratis",
+        "yourNotes": "I tuoi appunti",
+        "personalized": "Su misura",
+        "yourProgress": "I tuoi progressi",
+        "playAndLearn": "Impara giocando",
+        "organize": "Organizza il tuo studio",
+        "keyDates": "Date importanti",
+        "atYourPace": "Al tuo ritmo"
       }
     }
   },
