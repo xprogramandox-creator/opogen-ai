@@ -136,7 +136,16 @@
       "anonymous": "Anonyme",
       "genericOpposition": "Candidat·e aux concours"
     },
-    "socialProof": "Des milliers de candidats étudient déjà avec OpoGen AI"
+    "socialProof": "Des milliers de candidats étudient déjà avec OpoGen AI",
+    "demo": {
+      "eyebrow": "Démo produit",
+      "title": "Vois tes notes se transformer en test",
+      "subtitle": "Télécharge un PDF, Word ou une photo. L’IA crée les questions et tu t’entraînes immédiatement.",
+      "uploadLabel": "Tes notes",
+      "generatedLabel": "Ton test, prêt",
+      "generatedMeta": "Question 1 sur 10",
+      "status": "Prêt à t’entraîner"
+    }
   },
   "Auth": {
     "loginTitle": "Se connecter",

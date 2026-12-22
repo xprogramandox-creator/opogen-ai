@@ -3,10 +3,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
   ArrowRight,
+  Check,
   CloudUpload,
-  FolderKanban,
-  GraduationCap,
-  RotateCcw,
+  FileText,
   Settings2,
   Sparkles,
   Star,
@@ -47,37 +46,6 @@ export async function generateMetadata({
     },
   };
 }
-
-const caracteristicas = [
-  {
-    id: "generation",
-    Icono: Sparkles,
-    fondo: "bg-[var(--sel)] dark:bg-[var(--sel)]",
-    fondoTarjeta: "bg-[var(--card)]/80 backdrop-blur-xl",
-    color: "text-[var(--azul)]",
-  },
-  {
-    id: "level",
-    Icono: GraduationCap,
-    fondo: "bg-[var(--oro)]/20 dark:bg-[var(--oro)]/15",
-    fondoTarjeta: "bg-[var(--card)]/80 backdrop-blur-xl",
-    color: "text-[var(--oro-t)]",
-  },
-  {
-    id: "space",
-    Icono: FolderKanban,
-    fondo: "bg-[var(--sel)] dark:bg-[var(--sel)]",
-    fondoTarjeta: "bg-[var(--card)]/80 backdrop-blur-xl",
-    color: "text-[var(--azul)]",
-  },
-  {
-    id: "mistakes",
-    Icono: RotateCcw,
-    fondo: "bg-[var(--oro)]/20 dark:bg-[var(--oro)]/15",
-    fondoTarjeta: "bg-[var(--card)]/80 backdrop-blur-xl",
-    color: "text-[var(--oro-t)]",
-  },
-] as const;
 
 const pasos = [
   {
@@ -231,40 +199,88 @@ export default async function LandingPage({
           <TestimoniosDiferidos />
         </div>
 
-        {/* CARACTERÍSTICAS */}
+        {/* DEMO DE PRODUCTO */}
         <section
-          aria-labelledby="titulo-caracteristicas"
+          id="demo-producto"
+          aria-labelledby="titulo-demo"
           className="relative z-10 mx-auto max-w-6xl px-5 pb-16 sm:px-6"
         >
-          <div className="mb-9 text-center">
-            <h2
-              id="titulo-caracteristicas"
-              className="text-balance text-3xl font-bold tracking-tight text-[var(--txt)] sm:text-4xl"
-            >
-              {t("featuresTitle")}
-            </h2>
-            <p className="mx-auto mt-3 max-w-2xl text-pretty text-[var(--txt2)]">
-              {t("featuresSubtitle")}
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {caracteristicas.map(({ id, Icono, fondo, color, fondoTarjeta }) => (
-              <article
-                key={id}
-                className={`group rounded-2xl border border-[var(--th)] p-6 shadow-[var(--sombra)] transition-transform duration-200 hover:-translate-y-1 motion-reduce:transform-none ${fondoTarjeta}`}
-              >
-                <span className={`mb-4 inline-flex h-12 w-12 items-center justify-center rounded-xl ${fondo} ${color}`}>
-                  <Icono className="h-6 w-6" strokeWidth={2} aria-hidden="true" />
+          <div className="rounded-3xl border border-[var(--th)] bg-[var(--card)]/80 p-6 shadow-[var(--sombra)] backdrop-blur-xl sm:p-8 lg:p-10">
+            <div className="grid items-center gap-8 lg:grid-cols-[1fr_1.05fr] lg:gap-12">
+              <div>
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--oro)]/25 bg-[var(--oro)]/15 px-3 py-1 text-xs font-bold uppercase tracking-wide text-[var(--oro-t)]">
+                  <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                  {t("demo.eyebrow")}
                 </span>
-                <h3 className="mb-2 text-lg font-bold text-[var(--txt)]">
-                  {t(`features.${id}.title`)}
-                </h3>
-                <p className="text-sm leading-relaxed text-[var(--txt2)]">
-                  {t(`features.${id}.description`)}
+
+                <h2
+                  id="titulo-demo"
+                  className="mt-4 text-balance text-3xl font-bold tracking-tight text-[var(--txt)] sm:text-4xl"
+                >
+                  {t("demo.title")}
+                </h2>
+                <p className="mt-3 max-w-xl text-pretty text-[var(--txt2)]">
+                  {t("demo.subtitle")}
                 </p>
-              </article>
-            ))}
+              </div>
+
+              <div
+                aria-hidden="true"
+                className="relative overflow-hidden rounded-2xl border border-[var(--th)] bg-[var(--card2)]/70 p-4 sm:p-5"
+              >
+                <div className="grid items-center gap-3 sm:grid-cols-[1fr_auto_1.1fr]">
+                  <div className="rounded-xl border border-[var(--th)] bg-[var(--card)] p-3.5 shadow-sm">
+                    <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--sel)] text-[var(--azul)]">
+                      <FileText className="h-4 w-4" strokeWidth={2} />
+                    </span>
+                    <p className="mt-2 text-xs font-bold text-[var(--txt)]">
+                      {t("demo.uploadLabel")}
+                    </p>
+                    <p className="mt-1 truncate text-xs font-semibold text-[var(--txt2)]">
+                      Biología_Básica.pdf
+                    </p>
+                    <div className="mt-3 space-y-1.5">
+                      <span className="block h-1.5 rounded-full bg-[var(--suave2)]" />
+                      <span className="block h-1.5 w-2/3 rounded-full bg-[var(--suave2)]" />
+                    </div>
+                  </div>
+
+                  <ArrowRight
+                    className="mx-auto hidden h-4 w-4 text-[var(--oro-t)] sm:block"
+                    strokeWidth={2}
+                  />
+
+                  <div className="rounded-xl border border-[var(--oro)]/30 bg-[var(--card)] p-3.5 shadow-sm">
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="text-xs font-bold text-[var(--txt)]">
+                        {t("demo.generatedLabel")}
+                      </p>
+                      <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[var(--ok)] text-[var(--ok-t)]">
+                        <Check className="h-3 w-3" strokeWidth={3} />
+                      </span>
+                    </div>
+                    <p className="mt-2 text-xs font-semibold text-[var(--txt2)]">
+                      {t("demo.generatedMeta")}
+                    </p>
+                    <div className="mt-3 space-y-1.5">
+                      <div className="flex items-center gap-2 rounded-md bg-[var(--sel)] px-2 py-1.5">
+                        <span className="text-xs font-bold text-[var(--azul)]">B</span>
+                        <span className="h-1.5 flex-1 rounded-full bg-[var(--azul)]/30" />
+                      </div>
+                      <div className="flex items-center gap-2 rounded-md border border-[var(--th)] px-2 py-1.5">
+                        <span className="text-xs font-bold text-[var(--txt3)]">A</span>
+                        <span className="h-1.5 flex-1 rounded-full bg-[var(--suave2)]" />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="mt-4 flex items-center gap-2 text-xs font-semibold text-[var(--txt3)]">
+                  <span className="h-2 w-2 rounded-full bg-[var(--lima)] motion-safe:animate-pulse" />
+                  {t("demo.status")}
+                </div>
+              </div>
+            </div>
           </div>
         </section>
 

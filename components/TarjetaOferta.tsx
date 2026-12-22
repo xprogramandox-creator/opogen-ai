@@ -92,7 +92,7 @@ export default function TarjetaOferta() {
           esRecomendado
             ? "border-[var(--azul)] shadow-lg ring-1 ring-[var(--azul)]/20 md:-translate-y-2 md:scale-[1.025]"
             : esMejor
-              ? "border-[#B45309]/70"
+              ? "border-amber-200 dark:border-amber-400/30"
               : "border-[var(--th)]"
         }`}
       >
@@ -131,12 +131,12 @@ export default function TarjetaOferta() {
         </div>
 
         <div
-          className={`w-full border-y border-[var(--th)] px-4 py-5 text-center ${
+          className={`w-full border-y px-4 py-5 text-center ${
             esRecomendado
-              ? "bg-[var(--azul)] text-[var(--btn-txt)]"
+              ? "border-[var(--azul)] bg-[var(--azul)] text-[var(--btn-txt)]"
               : esMejor
-                ? "bg-[#B45309] text-white"
-                : "bg-[var(--sel)] text-[var(--txt)]"
+                ? "border-amber-200 bg-amber-50/80 text-amber-900 dark:border-amber-400/25 dark:bg-amber-400/10 dark:text-amber-100"
+                : "border-[var(--th)] bg-[var(--sel)] text-[var(--txt)]"
           }`}
         >
           <p className="flex flex-wrap items-baseline justify-center gap-x-1.5">
@@ -186,7 +186,7 @@ export default function TarjetaOferta() {
             aria-label={`${t("offer.choose")} ${nombre}`}
             className={`inline-flex min-h-11 w-full items-center justify-center rounded-xl px-4 py-2.5 text-sm font-bold transition-colors ${
               esMejor
-                ? "bg-[#B45309] text-white hover:bg-[#92400E]"
+                ? "bg-amber-100 text-amber-900 hover:bg-amber-200 dark:bg-amber-400/15 dark:text-amber-100 dark:hover:bg-amber-400/25"
                 : "bg-[var(--azul)] text-[var(--btn-txt)] hover:bg-[var(--azul-hover)]"
             }`}
           >

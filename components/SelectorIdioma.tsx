@@ -3,6 +3,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import { usePathname, useRouter } from "next/navigation";
 import { routing, LOCALE_COOKIE } from "@/i18n/routing";
+import { Globe } from "lucide-react";
 
 const ETIQUETAS: Record<string, string> = {
   es: "ES",
@@ -52,13 +53,18 @@ export default function SelectorIdioma() {
   }
 
   return (
-    <label className="inline-flex h-9 shrink-0 items-center rounded-full border border-[var(--th)] bg-[var(--card)] px-2 text-[var(--txt)] transition-colors focus-within:ring-2 focus-within:ring-[var(--azul)] sm:h-10">
+    <label className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full border border-[var(--th)] bg-[var(--card)] px-3 text-[var(--txt)] transition-colors focus-within:ring-2 focus-within:ring-[var(--azul)] focus-within:ring-offset-2">
       <span className="sr-only">{t("language")}</span>
+      <Globe
+        className="h-4 w-4 shrink-0 text-[var(--txt2)]"
+        strokeWidth={2}
+        aria-hidden="true"
+      />
       <select
         value={locale}
         onChange={(evento) => cambiarIdioma(evento.target.value)}
         aria-label={t("language")}
-        className="cursor-pointer rounded-full bg-transparent text-[11px] font-bold text-[var(--txt)] outline-none dark:bg-slate-800 dark:text-white sm:text-xs"
+        className="min-h-11 cursor-pointer rounded-full bg-transparent pr-1 text-sm font-bold text-[var(--txt)] outline-none dark:text-white"
       >
         {routing.locales.map((codigo) => (
           <option

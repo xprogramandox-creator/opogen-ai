@@ -136,7 +136,16 @@
       "anonymous": "Anónimo",
       "genericOpposition": "Opositor/a"
     },
-    "socialProof": "Miles de opositores ya estudian con OpoGen AI"
+    "socialProof": "Miles de opositores ya estudian con OpoGen AI",
+    "demo": {
+      "eyebrow": "Demo de producto",
+      "title": "Mira cómo tus apuntes se convierten en un test",
+      "subtitle": "Sube un PDF, Word o una foto. La IA crea las preguntas y tú practicas al instante.",
+      "uploadLabel": "Tus apuntes",
+      "generatedLabel": "Tu test, listo",
+      "generatedMeta": "Pregunta 1 de 10",
+      "status": "Listo para practicar"
+    }
   },
   "Auth": {
     "loginTitle": "Iniciar sesión",

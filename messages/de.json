@@ -136,7 +136,16 @@
       "anonymous": "Anonym",
       "genericOpposition": "Prüfungsteilnehmer/in"
     },
-    "socialProof": "Tausende Bewerber lernen bereits mit OpoGen AI"
+    "socialProof": "Tausende Bewerber lernen bereits mit OpoGen AI",
+    "demo": {
+      "eyebrow": "Produkt-Demo",
+      "title": "Sieh zu, wie deine Notizen zum Test werden",
+      "subtitle": "Lade eine PDF-, Word-Datei oder ein Foto hoch. Die KI erstellt die Fragen und du übst sofort.",
+      "uploadLabel": "Deine Notizen",
+      "generatedLabel": "Dein Test, fertig",
+      "generatedMeta": "Frage 1 von 10",
+      "status": "Bereit zum Üben"
+    }
   },
   "Auth": {
     "loginTitle": "Anmelden",

@@ -136,7 +136,16 @@
       "anonymous": "Anonymous",
       "genericOpposition": "Exam candidate"
     },
-    "socialProof": "Thousands of candidates already study with OpoGen AI"
+    "socialProof": "Thousands of candidates already study with OpoGen AI",
+    "demo": {
+      "eyebrow": "Product demo",
+      "title": "See your notes become a test",
+      "subtitle": "Upload a PDF, Word file or photo. AI creates the questions and you practise right away.",
+      "uploadLabel": "Your notes",
+      "generatedLabel": "Your test, ready",
+      "generatedMeta": "Question 1 of 10",
+      "status": "Ready to practise"
+    }
   },
   "Auth": {
     "loginTitle": "Log in",
