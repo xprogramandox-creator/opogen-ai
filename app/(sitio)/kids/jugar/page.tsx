@@ -250,7 +250,7 @@ function KidsJuego() {
         <div className="mb-3 flex justify-end">
           <Link
             href="/kids/temas"
-            className="inline-flex items-center gap-2 rounded-xl border border-[var(--th)] bg-[var(--card)] px-4 py-2 text-sm font-bold text-[var(--txt2)] shadow-sm transition-colors hover:bg-[var(--suave2)] dark:border-[var(--th)] dark:bg-[var(--card)] dark:text-[var(--txt2)]"
+            className="inline-flex items-center gap-2 rounded-xl border border-[var(--th)] bg-[var(--card)] px-4 py-2 text-sm font-bold text-[var(--txt2)] shadow-sm transition-colors hover:bg-[var(--suave2)]  dark:text-[var(--txt2)]"
           >
             <span aria-hidden="true">✕</span>
             {t("gameExit")}
@@ -275,7 +275,7 @@ function KidsJuego() {
         </div>
 
         {cargando ? (
-          <div className="kids-glass rounded-3xl border border-white/70 bg-white/80 p-10 text-center shadow-xl dark:border-white/10 dark:bg-slate-800/80">
+          <div className="kids-glass rounded-3xl border border-[var(--kids-card-border)] bg-[var(--kids-card)] p-10 text-center shadow-xl ">
             <span className="text-5xl" aria-hidden="true">
               🧸
             </span>
@@ -287,7 +287,7 @@ function KidsJuego() {
             </div>
           </div>
         ) : error ? (
-          <div className="kids-glass rounded-3xl border border-rose-200 bg-white/90 p-8 text-center shadow-xl dark:border-rose-900 dark:bg-slate-800/90">
+          <div className="kids-glass rounded-3xl border border-[var(--kids-card-border)] bg-[var(--kids-card)] p-8 text-center shadow-xl ">
             <span className="text-5xl" aria-hidden="true">
               🌈
             </span>
@@ -312,7 +312,7 @@ function KidsJuego() {
             </div>
           </div>
         ) : terminado ? (
-          <div className="kids-glass rounded-3xl border border-white/70 bg-white/90 p-8 text-center shadow-xl dark:border-white/10 dark:bg-slate-800/90 sm:p-12">
+          <div className="kids-glass rounded-3xl border border-[var(--kids-card-border)] bg-[var(--kids-card)] p-8 text-center shadow-xl  sm:p-12">
             <span className="text-7xl" aria-hidden="true">
               {emojiFinal}
             </span>
@@ -358,7 +358,7 @@ function KidsJuego() {
               </div>
             </div>
 
-            <section className="kids-glass rounded-3xl border border-white/70 bg-white/90 p-6 shadow-xl dark:border-white/10 dark:bg-slate-800/90 sm:p-9">
+            <section className="kids-glass rounded-3xl border border-[var(--kids-card-border)] bg-[var(--kids-card)] p-6 shadow-xl  sm:p-9">
               <p className="text-center text-2xl font-bold leading-snug text-[var(--txt)] sm:text-4xl">
                 {pregunta.enunciado}
               </p>
@@ -370,7 +370,7 @@ function KidsJuego() {
                 const esSeleccionada = seleccion === indiceOpcion;
 
                 let clase =
-                  "border-white/80 bg-white/85 text-slate-800 dark:border-white/10 dark:bg-slate-800/90 dark:text-white";
+                  "border-[var(--kids-card-border)] bg-[var(--kids-card)] text-[var(--txt)]";
 
                 if (seleccion !== null) {
                   if (esCorrecta) {
@@ -381,7 +381,7 @@ function KidsJuego() {
                       "border-rose-500 bg-rose-100 text-rose-900 dark:bg-rose-900/50 dark:text-rose-100";
                   } else {
                     clase =
-                      "border-white/60 bg-white/50 text-slate-400 opacity-70 dark:border-white/10 dark:bg-slate-800/50 dark:text-slate-400";
+                      "border-[var(--kids-card-border)] bg-[var(--kids-card)] text-[var(--txt3)] opacity-70";
                   }
                 }
 

@@ -128,7 +128,7 @@ export default function RompecabezasPage() {
         <div className="mb-3 flex justify-end">
           <Link
             href="/kids/temas"
-            className="inline-flex items-center gap-2 rounded-xl border border-[var(--th)] bg-[var(--card)] px-4 py-2 text-sm font-bold text-[var(--txt2)] shadow-sm transition-colors hover:bg-[var(--suave2)] dark:border-[var(--th)] dark:bg-[var(--card)] dark:text-[var(--txt2)]"
+            className="inline-flex items-center gap-2 rounded-xl border border-[var(--th)] bg-[var(--card)] px-4 py-2 text-sm font-bold text-[var(--txt2)] shadow-sm transition-colors hover:bg-[var(--suave2)]  dark:text-[var(--txt2)]"
           >
             <span aria-hidden="true">✕</span>
             {t("gameExit")}
@@ -152,7 +152,7 @@ export default function RompecabezasPage() {
           {t("puzzleIntro")}
         </p>
 
-        <div className="kids-glass mx-auto mt-7 max-w-md rounded-3xl border border-[var(--th)] bg-[var(--azul)]/10 p-3 shadow-2xl dark:border-[var(--th)] dark:bg-[var(--azul)]/15">
+        <div className="kids-glass mx-auto mt-7 max-w-md rounded-3xl border border-[var(--kids-card-border)] bg-[var(--kids-card)] p-3 shadow-2xl ">
           <div className="grid aspect-square grid-cols-3 gap-2">
             {tablero.map((pieza, indice) => {
               const esHueco = pieza === 8;

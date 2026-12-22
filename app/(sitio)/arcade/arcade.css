@@ -6,18 +6,18 @@
       --bg-base: #f7f4ee;
       --card: #ffffff;
       --card2: #fdfbf7;
-      --txt: #1f1b16;
-      --txt2: #5e554a;
-      --muted: #7b7266;
+      --txt: #1F2937;
+      --txt2: #374151;
+      --muted: #6B7280;
       --p1: #C8102E;
       --good: #10b981;
       --bad: #ef4444;
       --gold: #C9A227;
-      --line: rgba(31, 27, 22, 0.08);
+      --line: rgba(31, 41, 55, 0.1);
       --blob1: rgba(200, 16, 46, 0.4);
       --blob2: rgba(201, 162, 39, 0.3);
-      --arcade-card: #fffdf8;
-      --arcade-card-border: rgba(200, 16, 46, 0.16);
+      --arcade-card: #F3F4F6;
+      --arcade-card-border: rgba(229, 231, 235, 0.6);
     }
 
     [data-tema="oscuro"] .arcade-app {
@@ -25,18 +25,18 @@
       --bg-base: #12110f;
       --card: #1c1a18;
       --card2: #151311;
-      --txt: #efe9de;
-      --txt2: #aaa398;
-      --muted: #8a847a;
+      --txt: #E5E7EB;
+      --txt2: #CBD5E1;
+      --muted: #94A3B8;
       --p1: #F87171;
       --good: #34d399;
       --bad: #f87171;
       --gold: #E6C45C;
-      --line: rgba(239, 234, 222, 0.12);
+      --line: rgba(229, 231, 235, 0.12);
       --blob1: rgba(200, 16, 46, 0.4);
       --blob2: rgba(201, 162, 39, 0.3);
-      --arcade-card: #1F2937;
-      --arcade-card-border: rgba(200, 16, 46, 0.16);
+      --arcade-card: #374151;
+      --arcade-card-border: rgba(156, 163, 175, 0.25);
     }
 
     .arcade-app * {
@@ -518,7 +518,7 @@
 
     [data-tema="oscuro"] .arcade-app .upload-box {
       background: rgba(28, 26, 24, 0.6);
-      border-color: #5e554a;
+      border-color: var(--arcade-card-border);
     }
 
     .arcade-app .upload-box:hover {
@@ -1412,8 +1412,8 @@
 }
 
 .arcade-app .arcade-modo-card {
-  background: linear-gradient(135deg, rgba(251, 233, 236, 0.92), rgba(229, 203, 126, 0.55));
-  border-color: rgba(255, 255, 255, 0.55);
+  background: var(--arcade-card);
+  border-color: var(--arcade-card-border);
 }
 
 .arcade-app .arcade-intro,
@@ -1421,13 +1421,13 @@
 .arcade-app .cfgrow,
 .arcade-app .topic-box,
 .arcade-app .source-switch {
-  background: linear-gradient(135deg, rgba(251, 233, 236, 0.78), rgba(229, 203, 126, 0.42));
-  border-color: rgba(255, 255, 255, 0.5);
+  background: var(--arcade-card);
+  border-color: var(--arcade-card-border);
 }
 
 .arcade-app .upload-box {
-  background: rgba(251, 233, 236, 0.7);
-  border-color: rgba(200, 16, 46, 0.35);
+  background: var(--arcade-card);
+  border-color: var(--arcade-card-border);
 }
 
 [data-tema="oscuro"] .arcade-app .arcade-modo-card,
@@ -1437,6 +1437,6 @@
 [data-tema="oscuro"] .arcade-app .topic-box,
 [data-tema="oscuro"] .arcade-app .upload-box,
 [data-tema="oscuro"] .arcade-app .source-switch {
-  background: rgba(31, 41, 55, 0.65);
-  border-color: rgba(255, 255, 255, 0.1);
+  background: var(--arcade-card);
+  border-color: var(--arcade-card-border);
 }

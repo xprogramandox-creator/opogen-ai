@@ -138,7 +138,7 @@ export default function KidsTablasPage() {
 
         <section
           aria-labelledby="tablas-elegir"
-          className="mt-5 rounded-2xl border border-white/40 bg-gradient-to-br from-[var(--sel)]/80 to-[var(--oro)]/25 p-4 shadow-xl backdrop-blur-md dark:border-white/10 dark:bg-none dark:bg-[#141b2d]/50 sm:p-5"
+          className="mt-5 rounded-2xl border border-[var(--kids-card-border)] bg-[var(--kids-card)] p-4 shadow-xl backdrop-blur-md  sm:p-5"
         >
           <h2
             id="tablas-elegir"
@@ -174,7 +174,7 @@ export default function KidsTablasPage() {
           </div>
         </section>
 
-        <section className="mt-3 rounded-2xl border border-white/40 bg-gradient-to-br from-[var(--sel)]/80 to-[var(--oro)]/25 p-4 shadow-xl backdrop-blur-md dark:border-white/10 dark:bg-none dark:bg-[#141b2d]/50 sm:p-5">
+        <section className="mt-3 rounded-2xl border border-[var(--kids-card-border)] bg-[var(--kids-card)] p-4 shadow-xl backdrop-blur-md  sm:p-5">
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             {FACTORES.map((factor) => {
               const correcta = Number(respuestas[factor]) === tabla * factor;
