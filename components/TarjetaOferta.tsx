@@ -169,7 +169,7 @@ export default function TarjetaOferta() {
                         className={`inline-flex rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ${
                           esRecomendado
                             ? "bg-[var(--sel)] text-[var(--azul)]"
-                            : "bg-[var(--ambar)] text-[var(--ambar-t)]"
+                            : "bg-[var(--oro)] text-[#1F2937]"
                         }`}
                       >
                         {badge}
@@ -183,7 +183,7 @@ export default function TarjetaOferta() {
                       className={`h-5 w-5 ${
                         esRecomendado
                           ? "text-[var(--azul)]"
-                          : "text-[var(--ambar-t)]"
+                          : "text-[var(--oro-t)]"
                       }`}
                       strokeWidth={2}
                       aria-hidden="true"
@@ -200,7 +200,7 @@ export default function TarjetaOferta() {
                     esRecomendado
                       ? "bg-[var(--azul)] text-white"
                       : esMejor
-                        ? "bg-[var(--ambar)] text-[var(--txt)]"
+                        ? "bg-[var(--oro)] text-[#1F2937]"
                         : "bg-[var(--sel)] text-[var(--txt)]"
                   }`}
                 >

@@ -28,8 +28,8 @@
   --txt3: #6B7280;
 
   /* Colores principales */
-  --azul: #C8102E;
-  --azul-hover: #A30D25;
+  --azul: #FF4338;
+  --azul-hover: #D9362E;
   --rojo: #dc2626;
 
   /* Dorado de marca */
@@ -37,8 +37,11 @@
   --oro-b: rgba(201, 162, 39, 0.45);
   --oro-t: #8A6D1A;
 
+  /* Acento lima para detalles */
+  --lima: #84CC16;
+
   /* Selección */
-  --sel: #FBE9EC;
+  --sel: #FFF0EE;
 
   /* Estados */
   --ok: rgba(16, 185, 129, 0.15);
@@ -86,8 +89,8 @@
   --txt2: #CBD5E1;
   --txt3: #94A3B8;
 
-  --azul: #F87171;
-  --azul-hover: #FCA5A5;
+  --azul: #FF6B6B;
+  --azul-hover: #FF8A8A;
   --rojo: #F87171;
 
   /* Dorado de marca */
@@ -95,7 +98,10 @@
   --oro-b: rgba(230, 196, 92, 0.5);
   --oro-t: #E6C45C;
 
-  --sel: #3B1721;
+  /* Acento lima para detalles */
+  --lima: #A3E635;
+
+  --sel: #3B1F1C;
 
   --ok: rgba(52, 211, 153, 0.16);
   --ok-b: rgba(52, 211, 153, 0.35);

@@ -9,8 +9,6 @@ import RaizProveedores from "@/components/RaizProveedores";
 import InactivityGuard from "@/components/InactivityGuard";
 import SiteFooter from "@/components/SiteFooter";
 import SiteHeader from "@/components/SiteHeader";
-import Sidebar from "@/components/Sidebar";
-import { SidebarProvider } from "@/components/SidebarProvider";
 import AnaliticaTracker from "@/components/AnaliticaTracker";
 import "./landing.css";
 
@@ -83,16 +81,13 @@ export default async function LandingRootLayout({
           sincronizarTema={false}
           estatico
         >
-          <SidebarProvider>
-            <AnaliticaTracker />
-            <InactivityGuard />
-            <SiteHeader showBrand conSidebar temaInicial="claro" />
-            <Sidebar />
-            <div className="flex min-h-[calc(100vh-72px)] flex-col lg:pl-64">
-              <div className="flex-1">{children}</div>
-              <SiteFooter locale={locale} />
-            </div>
-          </SidebarProvider>
+          <AnaliticaTracker />
+          <InactivityGuard />
+          <SiteHeader showBrand temaInicial="claro" />
+          <div className="flex min-h-[calc(100vh-72px)] flex-col">
+            <div className="flex-1">{children}</div>
+            <SiteFooter locale={locale} />
+          </div>
         </RaizProveedores>
       </body>
     </html>
