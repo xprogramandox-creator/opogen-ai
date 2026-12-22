@@ -24,17 +24,17 @@ const PLANES: Record<
 > = {
   mensual: {
     nombre: "Plan Mensual",
-    precio: "10,89 €",
+    precio: "9,00 €",
     detalle: "Renovación mensual",
   },
   semestral: {
     nombre: "Plan Semestral",
-    precio: "58,08 €",
+    precio: "48,00 €",
     detalle: "Cada 6 meses",
   },
   anual: {
     nombre: "Plan Anual",
-    precio: "84,00 €",
+    precio: "75,00 €",
     detalle: "Cada 12 meses",
   },
 };

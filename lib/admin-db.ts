@@ -337,9 +337,9 @@ function numero(valor: unknown): number {
 }
 
 export function precioBasePlan(plan: string): number {
-  if (plan === "mensual") return 9;
-  if (plan === "semestral") return 48;
-  if (plan === "anual") return 69.42;
+  if (plan === "mensual") return 7.44;
+  if (plan === "semestral") return 39.67;
+  if (plan === "anual") return 61.98;
   return 0;
 }
 

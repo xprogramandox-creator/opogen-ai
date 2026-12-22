@@ -22,9 +22,9 @@ const planes = [
 ] as const;
 
 const PRECIOS_BASE: Record<(typeof planes)[number]["id"], number> = {
-  monthly: 9,
-  semestral: 48,
-  annual: 69.42,
+  monthly: 7.44,
+  semestral: 39.67,
+  annual: 61.98,
 };
 
 const IVA = 0.21;
