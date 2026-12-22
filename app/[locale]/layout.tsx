@@ -28,7 +28,7 @@ export async function generateMetadata({
   return {
     metadataBase: new URL("https://opogenai.com"),
     icons: {
-      icon: [{ url: "/favicon.svg", type: "image/svg+xml" }],
+      icon: [{ url: "/favicon.png", type: "image/png" }],
       shortcut: "/favicon.ico",
     },
     title: "OpoGen AI | Convierte tus apuntes en exámenes",

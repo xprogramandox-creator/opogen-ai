@@ -1,5 +1,5 @@
 import Image from "next/image";
-import logoCompleto from "@/public/logo-completo.png";
+import logoRojoCompleto from "@/public/logo-rojo-completo.png";
 import MarcaOpoGen from "@/components/MarcaOpoGen";
 import { traductorEstatico } from "@/lib/traductor-estatico";
 import Link from "next/link";
@@ -24,13 +24,12 @@ export default function SiteFooter({ locale = "es" }: { locale?: string } = {}) 
             aria-label={t("home")}
           >
             <Image
-              src={logoCompleto}
+              src={logoRojoCompleto}
               alt="OpoGen AI"
-              width={442}
-              height={446}
-              sizes="(max-width: 640px) 144px, 176px"
-              unoptimized
-              className="h-auto w-36 object-contain drop-shadow-sm sm:w-44 dark:brightness-110"
+              width={1000}
+              height={373}
+              sizes="(max-width: 640px) 110px, 130px"
+              className="h-10 w-auto object-contain drop-shadow-sm sm:h-12"
             />
           </Link>
 

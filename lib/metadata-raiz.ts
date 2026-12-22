@@ -19,7 +19,7 @@ export async function generarMetadataRaiz(): Promise<Metadata> {
   return {
     metadataBase: new URL("https://opogenai.com"),
     icons: {
-      icon: [{ url: "/favicon.svg", type: "image/svg+xml" }],
+      icon: [{ url: "/favicon.png", type: "image/png" }],
       shortcut: "/favicon.ico",
     },
     alternates: {

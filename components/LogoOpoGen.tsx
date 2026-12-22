@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useState } from "react";
-import logoHeader3d from "@/public/logo-header-3d.png";
+import logoRojoCompleto from "@/public/logo-rojo-completo.png";
 
 export default function LogoOpoGen() {
   const [fallo, setFallo] = useState(false);
@@ -11,7 +11,7 @@ export default function LogoOpoGen() {
     return (
       <span
         aria-label="OpoGen AI"
-        className="inline-flex h-10 shrink-0 items-center rounded-lg bg-[#0f766e] px-3 text-lg font-black text-white shadow-sm sm:h-12 sm:text-xl"
+        className="inline-flex h-10 shrink-0 items-center rounded-lg bg-[#991b1b] px-3 text-lg font-black text-white shadow-sm sm:h-12 sm:text-xl"
       >
         OpoGen AI
       </span>
@@ -20,13 +20,13 @@ export default function LogoOpoGen() {
 
   return (
     <Image
-      src={logoHeader3d}
+      src={logoRojoCompleto}
       alt="OpoGen AI"
-      width={2310}
-      height={709}
+      width={1000}
+      height={373}
       priority
-      sizes="(max-width: 640px) 130px, 156px"
-      className="h-10 w-auto max-w-[72vw] shrink-0 object-contain drop-shadow-md dark:brightness-[2] sm:h-12"
+      sizes="(max-width: 640px) 110px, 130px"
+      className="h-10 w-auto max-w-[72vw] shrink-0 object-contain drop-shadow-md sm:h-12"
       onError={() => setFallo(true)}
     />
   );

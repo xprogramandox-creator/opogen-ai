@@ -69,7 +69,7 @@ const nextConfig: NextConfig = {
         ],
       },
       {
-        source: "/favicon.svg",
+        source: "/favicon.png",
         headers: [
           {
             key: "Cache-Control",
