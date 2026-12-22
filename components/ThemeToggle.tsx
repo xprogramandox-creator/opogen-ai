@@ -45,7 +45,7 @@ export default function ThemeToggle({
     <button
       type="button"
       onClick={cambiarTema}
-      className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[var(--th)] bg-[var(--card)] text-[var(--txt2)] shadow-sm transition-colors hover:text-[var(--azul)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--azul)] focus-visible:ring-offset-2 ${className}`}
+      className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[var(--th)] bg-[var(--card)] text-[var(--txt2)] shadow-sm transition-colors hover:text-[var(--azul)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--azul)] focus-visible:ring-offset-2 ${className}`}
       title={etiqueta}
       aria-label={etiqueta}
       aria-pressed={estaOscuro}

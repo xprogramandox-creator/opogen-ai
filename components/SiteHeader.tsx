@@ -95,7 +95,7 @@ export default async function SiteHeader({
           </Link>
         </nav>
 
-        <div className="flex shrink-0 items-center justify-end gap-1.5 sm:gap-2">
+        <div className="flex shrink-0 items-center justify-end gap-2 sm:gap-3">
           <AuthControls />
           <div className="hidden sm:block">
             <SelectorIdioma />

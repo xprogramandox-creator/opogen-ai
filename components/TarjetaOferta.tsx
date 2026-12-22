@@ -133,7 +133,7 @@ export default function TarjetaOferta() {
         <div
           className={`w-full border-y px-4 py-5 text-center ${
             esRecomendado
-              ? "border-[var(--azul)] bg-[var(--azul)] text-[var(--btn-txt)]"
+              ? "border-[var(--azul)]/40 bg-[var(--sel)] text-[var(--txt)]"
               : esMejor
                 ? "border-amber-200 bg-amber-50/80 text-amber-900 dark:border-amber-400/25 dark:bg-amber-400/10 dark:text-amber-100"
                 : "border-[var(--th)] bg-[var(--sel)] text-[var(--txt)]"
@@ -154,11 +154,11 @@ export default function TarjetaOferta() {
             ) : null}
           </p>
 
-          <p className={`mt-2 text-xs font-medium ${esMejor ? "" : "opacity-75"}`}>
+          <p className={`mt-2 text-xs font-medium ${esMejor || esRecomendado ? "" : "opacity-75"}`}>
             {t("offer.vatIncluded")}
           </p>
 
-          <p className={`mt-2 text-sm leading-snug ${esMejor ? "" : "opacity-85"}`}>
+          <p className={`mt-2 text-sm leading-snug ${esMejor || esRecomendado ? "" : "opacity-85"}`}>
             {detalle}
           </p>
         </div>
@@ -186,7 +186,7 @@ export default function TarjetaOferta() {
             aria-label={`${t("offer.choose")} ${nombre}`}
             className={`inline-flex min-h-11 w-full items-center justify-center rounded-xl px-4 py-2.5 text-sm font-bold transition-colors ${
               esMejor
-                ? "bg-amber-100 text-amber-900 hover:bg-amber-200 dark:bg-amber-400/15 dark:text-amber-100 dark:hover:bg-amber-400/25"
+                ? "bg-[#B45309] text-white hover:bg-[#92400E]"
                 : "bg-[var(--azul)] text-[var(--btn-txt)] hover:bg-[var(--azul-hover)]"
             }`}
           >

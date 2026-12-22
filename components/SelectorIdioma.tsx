@@ -53,7 +53,7 @@ export default function SelectorIdioma() {
   }
 
   return (
-    <label className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full border border-[var(--th)] bg-[var(--card)] px-3 text-[var(--txt)] transition-colors focus-within:ring-2 focus-within:ring-[var(--azul)] focus-within:ring-offset-2">
+    <label className="inline-flex h-11 shrink-0 items-center gap-1 rounded-full border border-[var(--th)] bg-[var(--card)] px-2.5 text-[var(--txt)] transition-colors focus-within:ring-2 focus-within:ring-[var(--azul)] focus-within:ring-offset-2">
       <span className="sr-only">{t("language")}</span>
       <Globe
         className="h-4 w-4 shrink-0 text-[var(--txt2)]"
@@ -64,7 +64,7 @@ export default function SelectorIdioma() {
         value={locale}
         onChange={(evento) => cambiarIdioma(evento.target.value)}
         aria-label={t("language")}
-        className="min-h-11 cursor-pointer rounded-full bg-transparent pr-1 text-sm font-bold text-[var(--txt)] outline-none dark:text-white"
+        className="min-h-11 cursor-pointer rounded-full bg-transparent pr-0.5 text-sm font-bold text-[var(--txt)] outline-none dark:text-white"
       >
         {routing.locales.map((codigo) => (
           <option

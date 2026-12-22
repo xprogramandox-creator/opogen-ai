@@ -154,7 +154,7 @@ export default async function LandingPage({
                   </a>
                 </div>
 
-                <div className="mt-5 flex flex-wrap items-center gap-3">
+                <div className="mt-5 flex flex-col items-start gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-4">
                   <div className="flex -space-x-2" aria-hidden="true">
                     {AVATARES_HERO.map(({ inicial, clase }) => (
                       <span
@@ -166,13 +166,14 @@ export default async function LandingPage({
                     ))}
                   </div>
 
-                  <div className="inline-flex flex-col rounded-2xl border border-[var(--th)] bg-[var(--card)]/80 px-3.5 py-2 shadow-sm backdrop-blur-md">
-                    <div className="flex items-center gap-0.5 text-[#D97706]" aria-hidden="true">
+                  <div className="inline-flex max-w-full flex-wrap items-center gap-x-2 gap-y-1 rounded-2xl border border-[var(--th)] bg-[var(--card)]/80 px-3.5 py-2 shadow-sm backdrop-blur-md">
+                    <span className="flex shrink-0 items-center gap-0.5 text-[#D97706]" aria-hidden="true">
                       {Array.from({ length: 5 }, (_, indice) => (
                         <Star key={indice} className="h-3.5 w-3.5 fill-current" strokeWidth={1.5} />
                       ))}
-                    </div>
-                    <p className="mt-1 text-xs font-semibold leading-snug text-[var(--txt2)]">
+                    </span>
+                    <span aria-hidden="true" className="hidden h-4 w-px bg-[var(--th)] sm:block" />
+                    <p className="text-xs font-semibold leading-snug text-[var(--txt2)]">
                       {t("socialProof")}
                     </p>
                   </div>
