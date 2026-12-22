@@ -11,36 +11,32 @@ const TARJETAS = [
   {
     clave: "miEspacio",
     Icono: FolderOpen,
-    fondo: "bg-blue-50 dark:bg-blue-950/40",
-    iconoFondo:
-      "bg-blue-100 text-blue-700 dark:bg-blue-900/50 dark:text-blue-300",
+    fondo: "bg-[var(--sel)]/50 dark:bg-[var(--sel)]/40",
+    iconoFondo: "bg-[var(--sel)] text-[var(--azul)]",
   },
   {
     clave: "miAgenda",
     Icono: CalendarDays,
-    fondo: "bg-indigo-50 dark:bg-indigo-950/40",
-    iconoFondo:
-      "bg-indigo-100 text-indigo-700 dark:bg-indigo-900/50 dark:text-indigo-300",
+    fondo: "bg-[var(--oro)]/10 dark:bg-[var(--oro)]/10",
+    iconoFondo: "bg-[var(--oro)]/20 text-[var(--oro-t)]",
   },
   {
     clave: "estadisticas",
     Icono: BarChart3,
-    fondo: "bg-teal-50 dark:bg-teal-950/40",
-    iconoFondo:
-      "bg-teal-100 text-teal-700 dark:bg-teal-900/50 dark:text-teal-300",
+    fondo: "bg-[var(--sel)]/50 dark:bg-[var(--sel)]/40",
+    iconoFondo: "bg-[var(--sel)] text-[var(--azul)]",
   },
   {
     clave: "test",
     Icono: FileText,
-    fondo: "bg-sky-50 dark:bg-sky-950/40",
-    iconoFondo: "bg-sky-100 text-sky-700 dark:bg-sky-900/50 dark:text-sky-300",
+    fondo: "bg-[var(--oro)]/10 dark:bg-[var(--oro)]/10",
+    iconoFondo: "bg-[var(--oro)]/20 text-[var(--oro-t)]",
   },
   {
     clave: "arcade",
     Icono: Gamepad2,
-    fondo: "bg-purple-50 dark:bg-purple-950/40",
-    iconoFondo:
-      "bg-purple-100 text-purple-700 dark:bg-purple-900/50 dark:text-purple-300",
+    fondo: "bg-[var(--sel)]/50 dark:bg-[var(--sel)]/40",
+    iconoFondo: "bg-[var(--sel)] text-[var(--azul)]",
   },
 ] as const;
 

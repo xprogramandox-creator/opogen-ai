@@ -45,30 +45,30 @@ const caracteristicas = [
   {
     id: "generation",
     Icono: Sparkles,
-    fondo: "bg-blue-100 dark:bg-blue-900/50",
-    fondoTarjeta: "bg-blue-50 dark:bg-blue-950/30",
-    color: "text-blue-700 dark:text-blue-300",
+    fondo: "bg-[var(--sel)] dark:bg-[var(--sel)]",
+    fondoTarjeta: "bg-[var(--sel)]/60 dark:bg-[var(--sel)]/50",
+    color: "text-[var(--azul)]",
   },
   {
     id: "level",
     Icono: GraduationCap,
-    fondo: "bg-indigo-100 dark:bg-indigo-900/50",
-    fondoTarjeta: "bg-indigo-50 dark:bg-indigo-950/30",
-    color: "text-indigo-700 dark:text-indigo-300",
+    fondo: "bg-[var(--oro)]/20 dark:bg-[var(--oro)]/15",
+    fondoTarjeta: "bg-[var(--oro)]/10 dark:bg-[var(--oro)]/10",
+    color: "text-[var(--oro-t)]",
   },
   {
     id: "space",
     Icono: FolderKanban,
-    fondo: "bg-teal-100 dark:bg-teal-900/50",
-    fondoTarjeta: "bg-teal-50 dark:bg-teal-950/30",
-    color: "text-teal-700 dark:text-teal-300",
+    fondo: "bg-[var(--sel)] dark:bg-[var(--sel)]",
+    fondoTarjeta: "bg-[var(--sel)]/60 dark:bg-[var(--sel)]/50",
+    color: "text-[var(--azul)]",
   },
   {
     id: "mistakes",
     Icono: RotateCcw,
-    fondo: "bg-sky-100 dark:bg-sky-900/50",
-    fondoTarjeta: "bg-sky-50 dark:bg-sky-950/30",
-    color: "text-sky-700 dark:text-sky-300",
+    fondo: "bg-[var(--oro)]/20 dark:bg-[var(--oro)]/15",
+    fondoTarjeta: "bg-[var(--oro)]/10 dark:bg-[var(--oro)]/10",
+    color: "text-[var(--oro-t)]",
   },
 ] as const;
 
@@ -78,21 +78,21 @@ const pasos = [
     id: "upload",
     Icono: CloudUpload,
     pastel:
-      "bg-blue-100 text-blue-800 ring-1 ring-blue-200 dark:bg-blue-900/60 dark:text-blue-200 dark:ring-blue-800",
+      "bg-[var(--sel)] text-[var(--azul)] ring-1 ring-[var(--azul)]/20 dark:bg-[var(--sel)] dark:text-[var(--azul)] dark:ring-[var(--azul)]/30",
   },
   {
     numero: "2",
     id: "configure",
     Icono: Settings2,
     pastel:
-      "bg-indigo-100 text-indigo-800 ring-1 ring-indigo-200 dark:bg-indigo-900/60 dark:text-indigo-200 dark:ring-indigo-800",
+      "bg-[var(--oro)]/20 text-[var(--oro-t)] ring-1 ring-[var(--oro-b)] dark:bg-[var(--oro)]/15 dark:text-[var(--oro-t)] dark:ring-[var(--oro-b)]",
   },
   {
     numero: "3",
     id: "learn",
     Icono: TrendingUp,
     pastel:
-      "bg-teal-100 text-teal-800 ring-1 ring-teal-200 dark:bg-teal-900/60 dark:text-teal-200 dark:ring-teal-800",
+      "bg-[var(--sel)] text-[var(--azul)] ring-1 ring-[var(--azul)]/20 dark:bg-[var(--sel)] dark:text-[var(--azul)] dark:ring-[var(--azul)]/30",
   },
 ] as const;
 
@@ -152,7 +152,7 @@ export default async function LandingPage({
                   className="font-serif text-4xl font-medium leading-[1.08] text-[#1f1b16] dark:text-[#efe9de] sm:text-5xl lg:text-6xl"
                 >
                   {t("titleStart")}{" "}
-                  <span className="text-[#1d4ed8] dark:text-[#60a5fa]">
+                  <span className="text-[var(--azul)]">
                     {t("titleHighlight")}
                   </span>
                 </h1>
@@ -165,7 +165,7 @@ export default async function LandingPage({
                   <Link
                     href="/crear"
                     prefetch={false}
-                    className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-[#1d4ed8] px-6 text-[15px] font-medium text-white transition-colors hover:bg-[#1e40af] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1d4ed8] dark:bg-[#efe9de] dark:text-[#12110f] dark:hover:bg-white dark:focus-visible:ring-[#60a5fa]"
+                    className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-[var(--azul)] px-6 text-[15px] font-medium text-white transition-colors hover:bg-[var(--azul-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--azul)] dark:bg-[#efe9de] dark:text-[#12110f] dark:hover:bg-white dark:focus-visible:ring-[var(--azul)]"
                   >
                     {t("ctaPrimary")}
                     <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -173,7 +173,7 @@ export default async function LandingPage({
 
                   <a
                     href="#como-funciona"
-                    className="inline-flex h-12 items-center justify-center rounded-xl border border-[#1f1b16]/15 px-6 text-[15px] font-medium text-[#1f1b16] transition-colors hover:bg-[#efe9df] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1d4ed8] dark:border-[#efe9de]/15 dark:text-[#efe9de] dark:hover:bg-[#262421] dark:focus-visible:ring-[#60a5fa]"
+                    className="inline-flex h-12 items-center justify-center rounded-xl border border-[#1f1b16]/15 px-6 text-[15px] font-medium text-[#1f1b16] transition-colors hover:bg-[#efe9df] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--azul)] dark:border-[#efe9de]/15 dark:text-[#efe9de] dark:hover:bg-[#262421] dark:focus-visible:ring-[var(--azul)]"
                   >
                     {t("ctaSecondary")}
                   </a>
@@ -245,7 +245,7 @@ export default async function LandingPage({
           aria-labelledby="titulo-como-funciona"
           className="relative z-10 mx-auto max-w-6xl px-5 pb-16 sm:px-6"
         >
-          <div className="rounded-3xl border border-white/40 bg-gradient-to-br from-sky-100/80 to-blue-300/65 px-5 py-8 shadow-xl ring-1 ring-inset ring-sky-200/40 backdrop-blur-md dark:border-white/10 dark:bg-none dark:bg-[#141b2d]/50 dark:ring-sky-400/20 sm:px-8 sm:py-10">
+          <div className="rounded-3xl border border-white/40 bg-gradient-to-br from-[var(--sel)]/80 to-[var(--oro)]/25 px-5 py-8 shadow-xl ring-1 ring-inset ring-[var(--oro-b)] backdrop-blur-md dark:border-white/10 dark:bg-none dark:bg-[#141b2d]/50 dark:ring-[var(--oro-b)] sm:px-8 sm:py-10">
           <div className="mb-9 text-center">
             <h2
               id="titulo-como-funciona"
@@ -260,7 +260,7 @@ export default async function LandingPage({
 
           <ol className="grid grid-cols-1 gap-5 md:grid-cols-3">
             {pasos.map(({ numero, id, Icono, pastel }) => (
-              <li key={numero} className="group relative rounded-2xl border border-white/40 bg-gradient-to-br from-sky-100/80 to-blue-300/65 p-6 pt-10 shadow-xl ring-1 ring-inset ring-sky-200/40 backdrop-blur-md transition-transform duration-300 hover:scale-[1.02] dark:border-white/10 dark:bg-none dark:bg-[#141b2d]/50 dark:ring-sky-400/20 motion-reduce:transform-none">
+              <li key={numero} className="group relative rounded-2xl border border-white/40 bg-gradient-to-br from-[var(--sel)]/80 to-[var(--oro)]/25 p-6 pt-10 shadow-xl ring-1 ring-inset ring-[var(--oro-b)] backdrop-blur-md transition-transform duration-300 hover:scale-[1.02] dark:border-white/10 dark:bg-none dark:bg-[#141b2d]/50 dark:ring-[var(--oro-b)] motion-reduce:transform-none">
                 <span className={`absolute -top-4 left-6 flex h-9 w-9 items-center justify-center rounded-full text-sm font-bold shadow-sm ${pastel}`}>
                   {numero}
                 </span>

@@ -17,7 +17,7 @@ export default function TarjetaZonaKids({ className, locale = "es" }: Props) {
       aria-labelledby="titulo-zona-kids"
       className={`mx-auto w-full max-w-5xl ${className ?? ""}`}
     >
-      <article className="flex items-center gap-4 rounded-2xl border border-[var(--th)] bg-blue-50 p-4 shadow-[var(--sombra)] dark:bg-blue-950/40 sm:p-5">
+      <article className="flex items-center gap-4 rounded-2xl border border-[var(--th)] bg-[var(--oro)]/10 p-4 shadow-[var(--sombra)] dark:bg-[var(--oro)]/10 sm:p-5">
         <span
           className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-white/80 text-3xl shadow-sm dark:bg-slate-900/60"
           aria-hidden="true"
