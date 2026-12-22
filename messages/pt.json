@@ -287,7 +287,8 @@
           "noStats": "Sem acesso às Estatísticas",
           "noPdf": "Sem download de PDF.",
           "noSummary": "Sem resumo de IA."
-        }
+        },
+        "tryFirst": "Queres experimentar primeiro? Começa grátis"
       },
       "monthlyShow": "Ver plano mensal",
       "monthlyHide": "Ocultar plano mensal"

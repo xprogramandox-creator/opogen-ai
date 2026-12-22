@@ -3,7 +3,7 @@
 import { useState } from "react";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
-import { Check, Crown, Gem, X } from "lucide-react";
+import { Check, Crown, Gem } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useSesion } from "@/components/SessionProvider";
 import { useAuthModal } from "@/components/AuthModalProvider";
@@ -45,7 +45,6 @@ export default function TarjetaOferta() {
   const { abrirAuth } = useAuthModal();
   const [planCheckout, setPlanCheckout] =
     useState<PlanCheckout | null>(null);
-  const [mostrarMensual, setMostrarMensual] = useState(false);
   const formatoMoneda = new Intl.NumberFormat(locale, {
     style: "currency",
     currency: "EUR",
@@ -208,94 +207,34 @@ export default function TarjetaOferta() {
         </div>
 
         <div className="mt-6 grid grid-cols-1 items-stretch gap-5 md:grid-cols-3 lg:gap-6">
-          <article className="relative flex h-full flex-col overflow-hidden rounded-2xl border border-[var(--th)] bg-[var(--card)] text-left shadow-md">
-            <div className="flex min-h-[88px] flex-col items-center justify-center gap-1.5 px-4 pb-3 pt-4">
+          {planes.map(({ id, Icono }) => renderPlan(id, Icono))}
+        </div>
+
+        <aside className="mt-5 flex flex-col items-center justify-between gap-4 rounded-2xl border border-[var(--th)] bg-[var(--card)]/90 px-5 py-4 text-center shadow-sm backdrop-blur-sm sm:flex-row sm:text-left">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center justify-center gap-2 sm:justify-start">
               <span className="inline-flex rounded-full border border-[var(--th)] bg-[var(--card2)] px-2.5 py-1 text-xs font-bold uppercase tracking-wide text-[var(--txt2)]">
                 {t("offer.freemium.badge")}
               </span>
-              <p className="text-sm font-bold uppercase tracking-[0.16em] text-[var(--txt3)]">
+              <span className="text-sm font-bold text-[var(--txt)]">
                 {t("offer.freemium.name")}
-              </p>
+              </span>
             </div>
-
-            <div className="w-full border-y border-[var(--th)] bg-[var(--card2)] px-4 py-5 text-center text-[var(--txt)]">
-              <p className="flex flex-wrap items-baseline justify-center gap-x-1.5">
-                <span className="text-3xl font-extrabold tracking-tight">
-                  {formatoMoneda.format(0)}
-                </span>
-                <span className="text-sm font-semibold text-[var(--txt3)]">
-                  {t("offer.perMonth")}
-                </span>
-              </p>
-              <p className="mt-2 text-xs font-medium text-[var(--txt3)]">
-                {t("offer.freemium.vat")}
-              </p>
-              <p className="mt-2 text-sm leading-snug text-[var(--txt2)]">
-                {t("offer.freemium.detail")}
-              </p>
-            </div>
-
-            <ul className="flex flex-1 flex-col gap-2 px-4 py-4">
-              <li className="flex items-start gap-2 text-xs font-medium leading-snug text-[var(--txt2)]">
-                <Check
-                  className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--ok-t)]"
-                  strokeWidth={3}
-                  aria-hidden="true"
-                />
-                {t("offer.freemium.benefits.daily")}
-              </li>
-              {(["noPdf", "noSummary", "noKids", "noSpace", "noAgenda", "noStats"] as const).map(
-                (limite) => (
-                  <li
-                    key={limite}
-                    className="flex items-start gap-2 text-xs font-medium leading-snug text-[var(--txt3)]"
-                  >
-                    <X
-                      className="mt-0.5 h-3.5 w-3.5 shrink-0 text-red-500"
-                      strokeWidth={3}
-                      aria-hidden="true"
-                    />
-                    {t(`offer.freemium.limits.${limite}`)}
-                  </li>
-                ),
-              )}
-            </ul>
-
-            <div className="px-4 pb-4">
-              <button
-                type="button"
-                onClick={() => abrirAuth("registro")}
-                className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border-2 border-[var(--azul)] bg-[var(--card)] px-4 py-2.5 text-sm font-bold text-[var(--azul)] transition-colors hover:bg-[var(--sel)]"
-              >
-                {t("offer.freemium.cta")}
-              </button>
-            </div>
-          </article>
-
-          {planes
-            .filter(({ id }) => id !== "monthly")
-            .map(({ id, Icono }) => renderPlan(id, Icono))}
-        </div>
-
-        <div className="mt-6 text-center">
+            <p className="mt-2 text-base font-bold text-[var(--txt)]">
+              {t("offer.freemium.tryFirst")}
+            </p>
+            <p className="mt-1 text-sm leading-relaxed text-[var(--txt2)]">
+              {t("offer.freemium.benefits.daily")} {t("offer.freemium.detail")}
+            </p>
+          </div>
           <button
             type="button"
-            onClick={() => setMostrarMensual((visible) => !visible)}
-            aria-expanded={mostrarMensual}
-            aria-controls="plan-mensual"
-            className="inline-flex items-center justify-center rounded-xl border border-[var(--th)] bg-[var(--card2)] px-4 py-2.5 text-sm font-bold text-[var(--txt2)] transition-colors hover:bg-[var(--suave)]"
+            onClick={() => abrirAuth("registro")}
+            className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-xl border-2 border-[var(--azul)] bg-[var(--card)] px-4 py-2.5 text-sm font-bold text-[var(--azul)] transition-colors hover:bg-[var(--sel)]"
           >
-            {mostrarMensual
-              ? t("offer.monthlyHide")
-              : t("offer.monthlyShow")}
+            {t("offer.freemium.cta")}
           </button>
-        </div>
-
-        {mostrarMensual ? (
-          <div id="plan-mensual" className="mx-auto mt-5 w-full max-w-sm">
-            {renderPlan("monthly", null)}
-          </div>
-        ) : null}
+        </aside>
       </section>
 
       {planCheckout && sesion?.correo && sesion.telefono ? (

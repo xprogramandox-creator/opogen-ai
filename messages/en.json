@@ -287,7 +287,8 @@
           "noStats": "No access to Statistics",
           "noPdf": "No PDF download.",
           "noSummary": "No AI summary."
-        }
+        },
+        "tryFirst": "Want to try first? Start for free"
       },
       "monthlyShow": "View monthly plan",
       "monthlyHide": "Hide monthly plan"

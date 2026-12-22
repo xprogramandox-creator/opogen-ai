@@ -287,7 +287,8 @@
           "noStats": "Kein Zugang zu Statistiken",
           "noPdf": "Kein PDF-Download.",
           "noSummary": "Keine KI-Zusammenfassung."
-        }
+        },
+        "tryFirst": "Möchtest du es zuerst ausprobieren? Starte kostenlos"
       },
       "monthlyShow": "Monatsplan ansehen",
       "monthlyHide": "Monatsplan ausblenden"

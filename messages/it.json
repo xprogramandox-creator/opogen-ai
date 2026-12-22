@@ -287,7 +287,8 @@
           "noStats": "Nessun accesso alle Statistiche",
           "noPdf": "Nessun download PDF.",
           "noSummary": "Nessun riepilogo IA."
-        }
+        },
+        "tryFirst": "Vuoi provare prima? Inizia gratis"
       },
       "monthlyShow": "Vedi piano mensile",
       "monthlyHide": "Nascondi piano mensile"
