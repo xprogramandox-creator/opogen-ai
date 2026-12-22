@@ -3,6 +3,7 @@ import logoRojoCompleto from "@/public/logo-rojo-completo.png";
 import MarcaOpoGen from "@/components/MarcaOpoGen";
 import { traductorEstatico } from "@/lib/traductor-estatico";
 import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
 
 export default function SiteFooter({ locale = "es" }: { locale?: string } = {}) {
   const t = traductorEstatico(locale, "Footer");
@@ -56,6 +57,21 @@ export default function SiteFooter({ locale = "es" }: { locale?: string } = {}) 
             ))}
           </ul>
         </nav>
+      </div>
+
+      <div className="border-t border-[var(--th)]">
+        <div className="mx-auto w-full max-w-7xl px-5 py-4 text-center text-xs text-[var(--txt3)] sm:px-6">
+          <p className="flex flex-wrap items-center justify-center gap-x-1.5 gap-y-1">
+            <span>{t("kidsPrompt")}</span>
+            <Link
+              href={`${prefijo}/kids`}
+              className="inline-flex items-center gap-1 rounded-md font-semibold text-[var(--txt2)] underline-offset-4 transition-colors hover:text-[var(--azul)] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--azul)] focus-visible:ring-offset-2"
+            >
+              {t("kidsLink")}
+              <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={2} aria-hidden="true" />
+            </Link>
+          </p>
+        </div>
       </div>
 
       <div className="border-t border-[var(--th)]">

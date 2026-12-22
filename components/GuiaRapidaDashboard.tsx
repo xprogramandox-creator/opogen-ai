@@ -2,11 +2,11 @@ import {
   BarChart3,
   CalendarDays,
   FileText,
+  Files,
   FolderOpen,
   Gamepad2,
 } from "lucide-react";
 import { traductorEstatico } from "@/lib/traductor-estatico";
-import TarjetaZonaKids from "@/components/TarjetaZonaKids";
 
 type ChipKey =
   | "withAI"
@@ -65,14 +65,21 @@ const TARJETAS = [
     halo: "from-[var(--oro)]/25 via-transparent to-transparent",
     chipFondo: "border-[var(--oro)]/30 bg-[var(--oro)]/15 text-[var(--oro-t)]",
   },
+  {
+    clave: "testMixtos",
+    Icono: Files,
+    chips: ["yourNotes", "personalized", "atYourPace"],
+    span: "sm:col-span-2 lg:col-span-3",
+    iconoFondo: "bg-[var(--oro)]/20 text-[var(--oro-t)]",
+    halo: "from-[var(--oro)]/25 via-transparent to-transparent",
+    chipFondo: "border-[var(--oro)]/30 bg-[var(--oro)]/15 text-[var(--oro-t)]",
+  },
 ] as const;
 
 type Props = {
   /** Permite ajustar el espaciado exterior (por defecto, el del Dashboard). */
   className?: string;
   locale?: string;
-  /** La landing muestra Zona Kids como una pieza más del Bento. */
-  incluirKids?: boolean;
 };
 
 /**
@@ -80,7 +87,7 @@ type Props = {
  * acentos coral, dorado y lima. En móvil se apila en una columna y en
  * tablet/escritorio forma una cuadrícula con una pieza destacada más ancha.
  */
-export default function GuiaRapidaDashboard({ className, locale = "es", incluirKids = false }: Props) {
+export default function GuiaRapidaDashboard({ className, locale = "es" }: Props) {
   const t = traductorEstatico(locale, "Dashboard.guiaRapida");
 
   return (
@@ -122,7 +129,7 @@ export default function GuiaRapidaDashboard({ className, locale = "es", incluirK
 
                   <h3
                     className={`font-black tracking-tight text-[var(--txt)] ${
-                      clave === "miEspacio" ? "text-2xl sm:text-3xl" : "text-xl"
+                      clave === "miEspacio" || clave === "testMixtos" ? "text-2xl sm:text-3xl" : "text-xl"
                     }`}
                   >
                     {t(`${clave}.title`)}
@@ -147,11 +154,6 @@ export default function GuiaRapidaDashboard({ className, locale = "es", incluirK
           ),
         )}
 
-        {incluirKids ? (
-          <li className="sm:col-span-2 lg:col-span-3">
-            <TarjetaZonaKids locale={locale} bento />
-          </li>
-        ) : null}
       </ul>
     </section>
   );

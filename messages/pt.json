@@ -353,6 +353,10 @@
         "organize": "Organiza o teu estudo",
         "keyDates": "Datas importantes",
         "atYourPace": "Ao teu ritmo"
+      },
+      "testMixtos": {
+        "title": "Testes mistos",
+        "description": "Combina vários testes ou resumos num único exame para revisar tudo em conjunto."
       }
     }
   },
@@ -980,7 +984,9 @@
     "contact": "Contacto",
     "rights": "Todos os direitos reservados.",
     "home": "OpoGen AI, página inicial",
-    "tagline": "O teu companheiro de estudo inteligente."
+    "tagline": "O teu companheiro de estudo inteligente.",
+    "kidsPrompt": "Estudas com crianças?",
+    "kidsLink": "Experimenta a Zona Kids"
   },
   "AdminPending": {
     "tab": "Pendentes",

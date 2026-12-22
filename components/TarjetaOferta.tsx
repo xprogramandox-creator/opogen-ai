@@ -210,27 +210,27 @@ export default function TarjetaOferta() {
           {planes.map(({ id, Icono }) => renderPlan(id, Icono))}
         </div>
 
-        <aside className="mt-5 flex flex-col items-center justify-between gap-4 rounded-2xl border border-[var(--th)] bg-[var(--card)]/90 px-5 py-4 text-center shadow-sm backdrop-blur-sm sm:flex-row sm:text-left">
+        <aside className="mt-5 flex flex-col items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-slate-50 px-5 py-4 text-center text-slate-700 shadow-sm sm:flex-row sm:text-left dark:border-slate-700 dark:bg-slate-900/60 dark:text-slate-300">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center justify-center gap-2 sm:justify-start">
-              <span className="inline-flex rounded-full border border-[var(--th)] bg-[var(--card2)] px-2.5 py-1 text-xs font-bold uppercase tracking-wide text-[var(--txt2)]">
+              <span className="inline-flex rounded-full border border-slate-300 bg-slate-200 px-2.5 py-1 text-xs font-bold uppercase tracking-wide text-slate-700 dark:border-slate-600 dark:bg-slate-700 dark:text-slate-100">
                 {t("offer.freemium.badge")}
               </span>
-              <span className="text-sm font-bold text-[var(--txt)]">
+              <span className="text-sm font-bold text-slate-900 dark:text-slate-100">
                 {t("offer.freemium.name")}
               </span>
             </div>
-            <p className="mt-2 text-base font-bold text-[var(--txt)]">
+            <p className="mt-2 text-base font-bold text-slate-900 dark:text-slate-100">
               {t("offer.freemium.tryFirst")}
             </p>
-            <p className="mt-1 text-sm leading-relaxed text-[var(--txt2)]">
+            <p className="mt-1 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
               {t("offer.freemium.benefits.daily")} {t("offer.freemium.detail")}
             </p>
           </div>
           <button
             type="button"
             onClick={() => abrirAuth("registro")}
-            className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-xl border-2 border-[var(--azul)] bg-[var(--card)] px-4 py-2.5 text-sm font-bold text-[var(--azul)] transition-colors hover:bg-[var(--sel)]"
+            className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-xl border border-slate-300 bg-slate-800 px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-500 focus-visible:ring-offset-2 dark:border-slate-600 dark:bg-slate-200 dark:text-slate-900 dark:hover:bg-white"
           >
             {t("offer.freemium.cta")}
           </button>

@@ -191,7 +191,7 @@ export default async function LandingPage({
 
         {/* GUÍA RÁPIDA */}
         <div className="relative z-10 px-5 pb-12 pt-12 sm:px-6 sm:pb-14 sm:pt-16">
-          <GuiaRapidaDashboard className="mb-0" locale={locale} incluirKids />
+          <GuiaRapidaDashboard className="mb-0" locale={locale} />
         </div>
 
         {/* OFERTA PREMIUM */}

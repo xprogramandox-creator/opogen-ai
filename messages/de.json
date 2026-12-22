@@ -353,6 +353,10 @@
         "organize": "Organisiere dein Lernen",
         "keyDates": "Wichtige Termine",
         "atYourPace": "In deinem Tempo"
+      },
+      "testMixtos": {
+        "title": "Gemischte Tests",
+        "description": "Kombiniere mehrere Tests oder Zusammenfassungen in einer Prüfung und wiederhole alles gemeinsam."
       }
     }
   },
@@ -980,7 +984,9 @@
     "contact": "Kontakt",
     "rights": "Alle Rechte vorbehalten.",
     "home": "OpoGen AI, Startseite",
-    "tagline": "Dein intelligenter Lernbegleiter."
+    "tagline": "Dein intelligenter Lernbegleiter.",
+    "kidsPrompt": "Lernst du mit Kindern?",
+    "kidsLink": "Probier die Zona Kids"
   },
   "AdminPending": {
     "tab": "Ausstehend",
