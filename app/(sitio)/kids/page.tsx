@@ -69,7 +69,7 @@ export default function KidsPage() {
               type="button"
               onClick={() => elegirEtapa(etapa.codigo)}
               aria-label={`${t(etapa.etapaKey)}: ${t(etapa.edadKey)}`}
-              className={`group relative min-h-[210px] cursor-pointer overflow-hidden rounded-3xl border border-white/40 bg-gradient-to-br from-sky-100/80 to-blue-300/65 p-5 text-left shadow-xl ring-1 ring-inset ring-sky-200/40 backdrop-blur-md transition-transform duration-300 hover:-translate-y-1 hover:scale-105 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[var(--azul)]/60 dark:border-white/10 dark:bg-none dark:bg-[#141b2d]/50 dark:ring-sky-400/20 sm:p-6 ${etapa.clase}`}
+              className={`group relative min-h-[210px] cursor-pointer overflow-hidden rounded-3xl border border-white/40 bg-gradient-to-br from-[var(--sel)]/80 to-[var(--oro)]/25 p-5 text-left shadow-xl ring-1 ring-inset ring-[var(--oro-b)] backdrop-blur-md transition-transform duration-300 hover:-translate-y-1 hover:scale-105 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[var(--azul)]/60 dark:border-white/10 dark:bg-none dark:bg-[#141b2d]/50 dark:ring-[var(--oro-b)] sm:p-6 ${etapa.clase}`}
             >
               <span
                 className="absolute -right-4 -top-4 text-8xl opacity-20 transition-transform duration-300 group-hover:rotate-6 group-hover:scale-110"
@@ -103,7 +103,7 @@ export default function KidsPage() {
           ))}
         </div>
 
-        <div className="mx-auto mt-8 max-w-3xl rounded-3xl border border-white/40 bg-gradient-to-br from-sky-100/80 to-blue-300/65 p-5 text-left shadow-xl backdrop-blur-md dark:border-white/10 dark:bg-none dark:bg-[#141b2d]/50 dark:ring-sky-400/20 sm:p-6">
+        <div className="mx-auto mt-8 max-w-3xl rounded-3xl border border-white/40 bg-gradient-to-br from-[var(--sel)]/80 to-[var(--oro)]/25 p-5 text-left shadow-xl backdrop-blur-md dark:border-white/10 dark:bg-none dark:bg-[#141b2d]/50 dark:ring-[var(--oro-b)] sm:p-6">
           <h3 className="text-xl font-bold text-[var(--txt)] sm:text-2xl">
             {t("infoTitle")}
           </h3>

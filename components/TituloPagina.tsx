@@ -8,10 +8,10 @@ export const CLASE_TITULO_PAGINA =
   "flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[clamp(40px,12vw,66px)] font-semibold leading-none tracking-[-1px] text-[var(--txt)]";
 
 export const CLASE_MARCA_GRADIENTE =
-  "bg-gradient-to-r from-[#4f5bd5] via-[#8b5cf6] to-[#22c3d6] bg-clip-text text-transparent dark:from-[#8090ff] dark:via-[#b49aff] dark:to-[#5eead4]";
+  "bg-gradient-to-r from-[var(--azul)] via-[var(--oro)] to-[var(--txt3)] bg-clip-text text-transparent";
 
 export const CLASE_SUBTITULO_PAGINA =
-  "mx-auto mt-3 max-w-xl text-pretty text-sm text-[#7b7266] dark:text-[#8a847a]";
+  "mx-auto mt-3 max-w-xl text-pretty text-sm text-[var(--txt3)]";
 
 /**
  * Cabecera común de las páginas de la zona de estudio.

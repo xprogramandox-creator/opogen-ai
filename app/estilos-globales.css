@@ -17,13 +17,13 @@
   --suave2: #e2eaf2;
 
   /* Bordes */
-  --th: rgba(15, 23, 42, 0.1);
-  --th2: rgba(15, 23, 42, 0.16);
+  --th: rgba(31, 41, 55, 0.1);
+  --th2: rgba(31, 41, 55, 0.16);
 
   /* Textos */
-  --txt: #172033;
-  --txt2: #334155;
-  --txt3: #475569;
+  --txt: #1F2937;
+  --txt2: #374151;
+  --txt3: #6B7280;
 
   /* Colores principales */
   --azul: #C8102E;
@@ -52,9 +52,9 @@
   --ambar-t: #b45309;
 
   /* Botones */
-  --btn: #172033;
-  --btnh: #334155;
-  --btn-txt: #ffffff;
+  --btn: #1F2937;
+  --btnh: #374151;
+  --btn-txt: #FFFFFF;
 
   /* Sombras */
   --sombra: 0 1px 2px rgba(15, 23, 42, 0.06), 0 8px 24px rgba(15, 23, 42, 0.08);
@@ -75,12 +75,12 @@
   --suave: #263449;
   --suave2: #223044;
 
-  --th: rgba(226, 232, 240, 0.12);
-  --th2: rgba(226, 232, 240, 0.18);
+  --th: rgba(229, 231, 235, 0.12);
+  --th2: rgba(229, 231, 235, 0.18);
 
-  --txt: #e2e8f0;
-  --txt2: #cbd5e1;
-  --txt3: #94a3b8;
+  --txt: #E5E7EB;
+  --txt2: #CBD5E1;
+  --txt3: #94A3B8;
 
   --azul: #F87171;
   --azul-hover: #FCA5A5;
@@ -105,9 +105,9 @@
   --ambar-b: rgba(251, 191, 36, 0.35);
   --ambar-t: #fcd34d;
 
-  --btn: #e2e8f0;
-  --btnh: #ffffff;
-  --btn-txt: #0f172a;
+  --btn: #E5E7EB;
+  --btnh: #FFFFFF;
+  --btn-txt: #1F2937;
 
   --sombra: 0 12px 42px -14px rgba(2, 6, 23, 0.6);
   --sombra-fuerte: 0 20px 60px -20px rgba(2, 6, 23, 0.75);

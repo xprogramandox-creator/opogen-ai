@@ -259,7 +259,7 @@ function KidsJuego() {
 
         <div className="mb-6 w-full text-center">
           <p className="w-full text-center text-3xl font-bold tracking-[0.15em] sm:text-4xl">
-            <span className="bg-gradient-to-r from-[var(--azul)] via-[#7c3aed] to-[#06b6d4] dark:via-[#a78bfa] dark:to-[#22d3ee] bg-clip-text text-transparent">
+            <span className="bg-gradient-to-r from-[var(--azul)] via-[var(--oro)] to-[var(--txt3)] bg-clip-text text-transparent">
               {t("brand")}
             </span>{" "}
             <span className="text-[var(--azul)]">
@@ -282,7 +282,7 @@ function KidsJuego() {
             <p className="mt-4 text-xl font-bold text-[var(--txt)]">
               {t("gameLoading")}
             </p>
-            <div className="mx-auto mt-4 h-3 w-40 overflow-hidden rounded-full bg-sky-100">
+            <div className="mx-auto mt-4 h-3 w-40 overflow-hidden rounded-full bg-[var(--sel)]">
               <div className="h-full w-1/2 animate-pulse rounded-full bg-[var(--azul)]" />
             </div>
           </div>

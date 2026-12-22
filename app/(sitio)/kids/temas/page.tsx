@@ -55,7 +55,7 @@ export default function KidsTemasPage() {
     <main id="contenido" className="min-h-app bg-transparent">
       <section className="mx-auto max-w-4xl px-5 py-12 text-center sm:px-8 sm:py-16">
         <p className="w-full text-center text-3xl font-bold tracking-[0.2em] sm:text-4xl">
-          <span className="bg-gradient-to-r from-[var(--azul)] via-[#7c3aed] to-[#06b6d4] dark:via-[#a78bfa] dark:to-[#22d3ee] bg-clip-text text-transparent">
+          <span className="bg-gradient-to-r from-[var(--azul)] via-[var(--oro)] to-[var(--txt3)] bg-clip-text text-transparent">
             {t("brand")}
           </span>{" "}
           <span className="text-[var(--azul)]">

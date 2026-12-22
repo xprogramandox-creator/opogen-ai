@@ -136,7 +136,7 @@ export default function RompecabezasPage() {
         </div>
 
         <p className="text-3xl font-bold tracking-[0.15em] sm:text-4xl">
-          <span className="bg-gradient-to-r from-[var(--azul)] via-[#7c3aed] to-[#06b6d4] dark:via-[#a78bfa] dark:to-[#22d3ee] bg-clip-text text-transparent">
+          <span className="bg-gradient-to-r from-[var(--azul)] via-[var(--oro)] to-[var(--txt3)] bg-clip-text text-transparent">
             {t("brand")}
           </span>{" "}
           <span className="text-[var(--azul)]">

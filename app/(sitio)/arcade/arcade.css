@@ -9,15 +9,15 @@
       --txt: #1f1b16;
       --txt2: #5e554a;
       --muted: #7b7266;
-      --p1: #1d4ed8;
+      --p1: #C8102E;
       --good: #10b981;
       --bad: #ef4444;
-      --gold: #f59e0b;
+      --gold: #C9A227;
       --line: rgba(31, 27, 22, 0.08);
-      --blob1: rgba(96, 165, 250, 0.4);
-      --blob2: rgba(147, 197, 253, 0.3);
-      --arcade-card: var(--card);
-      --arcade-card-border: var(--th);
+      --blob1: rgba(200, 16, 46, 0.4);
+      --blob2: rgba(201, 162, 39, 0.3);
+      --arcade-card: #fffdf8;
+      --arcade-card-border: rgba(200, 16, 46, 0.16);
     }
 
     [data-tema="oscuro"] .arcade-app {
@@ -28,15 +28,15 @@
       --txt: #efe9de;
       --txt2: #aaa398;
       --muted: #8a847a;
-      --p1: #60a5fa;
+      --p1: #F87171;
       --good: #34d399;
       --bad: #f87171;
-      --gold: #fbbf24;
+      --gold: #E6C45C;
       --line: rgba(239, 234, 222, 0.12);
-      --blob1: rgba(30, 58, 138, 0.5);
-      --blob2: rgba(88, 28, 135, 0.3);
-      --arcade-card: #141b2d;
-      --arcade-card-border: rgba(96, 165, 250, 0.16);
+      --blob1: rgba(200, 16, 46, 0.4);
+      --blob2: rgba(201, 162, 39, 0.3);
+      --arcade-card: #1F2937;
+      --arcade-card-border: rgba(200, 16, 46, 0.16);
     }
 
     .arcade-app * {
@@ -501,7 +501,7 @@
 
     .arcade-app .cfgrow select:focus {
       border-color: var(--p1);
-      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.18);
+      box-shadow: 0 0 0 3px rgba(200, 16, 46, 0.18);
     }
 
     .arcade-app .upload-box {
@@ -509,7 +509,7 @@
       margin-bottom: 12px;
       padding: 20px;
       background: rgba(255, 255, 255, 0.6);
-      border: 2px dashed #93c5fd;
+      border: 2px dashed rgba(200, 16, 46, 0.45);
       border-radius: 14px;
       text-align: center;
       cursor: pointer;
@@ -583,7 +583,7 @@
 
     .arcade-app .topic-input:focus {
       border-color: var(--p1);
-      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.18);
+      box-shadow: 0 0 0 3px rgba(200, 16, 46, 0.18);
     }
 
     .arcade-app .topic-help {
@@ -758,7 +758,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      color: #1d4ed8;
+      color: var(--p1);
       font-size: 9px;
       font-weight: 600;
       line-height: 1;
@@ -1412,7 +1412,7 @@
 }
 
 .arcade-app .arcade-modo-card {
-  background: linear-gradient(135deg, rgba(224, 242, 254, 0.88), rgba(147, 197, 253, 0.68));
+  background: linear-gradient(135deg, rgba(251, 233, 236, 0.92), rgba(229, 203, 126, 0.55));
   border-color: rgba(255, 255, 255, 0.55);
 }
 
@@ -1421,13 +1421,13 @@
 .arcade-app .cfgrow,
 .arcade-app .topic-box,
 .arcade-app .source-switch {
-  background: linear-gradient(135deg, rgba(224, 242, 254, 0.72), rgba(147, 197, 253, 0.48));
+  background: linear-gradient(135deg, rgba(251, 233, 236, 0.78), rgba(229, 203, 126, 0.42));
   border-color: rgba(255, 255, 255, 0.5);
 }
 
 .arcade-app .upload-box {
-  background: rgba(224, 242, 254, 0.65);
-  border-color: rgba(147, 197, 253, 0.75);
+  background: rgba(251, 233, 236, 0.7);
+  border-color: rgba(200, 16, 46, 0.35);
 }
 
 [data-tema="oscuro"] .arcade-app .arcade-modo-card,
@@ -1437,6 +1437,6 @@
 [data-tema="oscuro"] .arcade-app .topic-box,
 [data-tema="oscuro"] .arcade-app .upload-box,
 [data-tema="oscuro"] .arcade-app .source-switch {
-  background: rgba(20, 27, 45, 0.55);
+  background: rgba(31, 41, 55, 0.65);
   border-color: rgba(255, 255, 255, 0.1);
 }

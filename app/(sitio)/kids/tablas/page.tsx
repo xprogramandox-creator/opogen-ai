@@ -38,18 +38,18 @@ const COLORES_TABLA = [
     input: "border-emerald-300 focus:border-emerald-500 focus:ring-emerald-200",
   },
   {
-    boton: "border-sky-500 bg-sky-400 text-white",
-    anillo: "ring-sky-300",
-    suave: "border-sky-200 bg-sky-50 dark:border-sky-900/60 dark:bg-sky-950/30",
-    acento: "bg-sky-500 hover:bg-sky-600 focus-visible:ring-sky-300",
-    input: "border-sky-300 focus:border-sky-500 focus:ring-sky-200",
+    boton: "border-[var(--azul)] bg-[var(--azul)] text-white",
+    anillo: "ring-[var(--azul)]/30",
+    suave: "border-[var(--azul)]/30 bg-[var(--sel)] dark:border-[var(--azul)]/30 dark:bg-[var(--sel)]/50",
+    acento: "bg-[var(--azul)] hover:bg-[var(--azul-hover)] focus-visible:ring-[var(--azul)]/30",
+    input: "border-[var(--azul)]/30 focus:border-[var(--azul)] focus:ring-[var(--azul)]/20",
   },
   {
-    boton: "border-violet-500 bg-violet-400 text-white",
-    anillo: "ring-violet-300",
-    suave: "border-violet-200 bg-violet-50 dark:border-violet-900/60 dark:bg-violet-950/30",
-    acento: "bg-violet-500 hover:bg-violet-600 focus-visible:ring-violet-300",
-    input: "border-violet-300 focus:border-violet-500 focus:ring-violet-200",
+    boton: "border-[var(--oro)] bg-[var(--oro)] text-[#1F2937]",
+    anillo: "ring-[var(--oro)]/30",
+    suave: "border-[var(--oro-b)] bg-[var(--oro)]/10 dark:border-[var(--oro-b)] dark:bg-[var(--oro)]/10",
+    acento: "bg-[var(--oro)] hover:brightness-95 focus-visible:ring-[var(--oro)]/30",
+    input: "border-[var(--oro-b)] focus:border-[var(--oro)] focus:ring-[var(--oro)]/20",
   },
   {
     boton: "border-pink-500 bg-pink-400 text-white",
@@ -59,18 +59,18 @@ const COLORES_TABLA = [
     input: "border-pink-300 focus:border-pink-500 focus:ring-pink-200",
   },
   {
-    boton: "border-teal-500 bg-teal-400 text-white",
-    anillo: "ring-teal-300",
-    suave: "border-teal-200 bg-teal-50 dark:border-teal-900/60 dark:bg-teal-950/30",
-    acento: "bg-teal-500 hover:bg-teal-600 focus-visible:ring-teal-300",
-    input: "border-teal-300 focus:border-teal-500 focus:ring-teal-200",
+    boton: "border-[var(--txt3)] bg-[var(--txt3)] text-white",
+    anillo: "ring-[var(--txt3)]/30",
+    suave: "border-[var(--th2)] bg-[var(--suave)] dark:border-[var(--th2)] dark:bg-[var(--suave2)]",
+    acento: "bg-[var(--txt3)] hover:opacity-90 focus-visible:ring-[var(--txt3)]/30",
+    input: "border-[var(--txt3)]/30 focus:border-[var(--txt3)] focus:ring-[var(--txt3)]/20",
   },
   {
-    boton: "border-indigo-500 bg-indigo-400 text-white",
-    anillo: "ring-indigo-300",
-    suave: "border-indigo-200 bg-indigo-50 dark:border-indigo-900/60 dark:bg-indigo-950/30",
-    acento: "bg-indigo-500 hover:bg-indigo-600 focus-visible:ring-indigo-300",
-    input: "border-indigo-300 focus:border-indigo-500 focus:ring-indigo-200",
+    boton: "border-[var(--azul)] bg-[var(--azul)] text-white",
+    anillo: "ring-[var(--azul)]/30",
+    suave: "border-[var(--azul)]/30 bg-[var(--sel)] dark:border-[var(--azul)]/30 dark:bg-[var(--sel)]/50",
+    acento: "bg-[var(--azul)] hover:bg-[var(--azul-hover)] focus-visible:ring-[var(--azul)]/30",
+    input: "border-[var(--azul)]/30 focus:border-[var(--azul)] focus:ring-[var(--azul)]/20",
   },
   {
     boton: "border-lime-500 bg-lime-300 text-lime-950",
@@ -138,7 +138,7 @@ export default function KidsTablasPage() {
 
         <section
           aria-labelledby="tablas-elegir"
-          className="mt-5 rounded-2xl border border-white/40 bg-gradient-to-br from-sky-100/80 to-blue-300/65 p-4 shadow-xl backdrop-blur-md dark:border-white/10 dark:bg-none dark:bg-[#141b2d]/50 sm:p-5"
+          className="mt-5 rounded-2xl border border-white/40 bg-gradient-to-br from-[var(--sel)]/80 to-[var(--oro)]/25 p-4 shadow-xl backdrop-blur-md dark:border-white/10 dark:bg-none dark:bg-[#141b2d]/50 sm:p-5"
         >
           <h2
             id="tablas-elegir"
@@ -174,7 +174,7 @@ export default function KidsTablasPage() {
           </div>
         </section>
 
-        <section className="mt-3 rounded-2xl border border-white/40 bg-gradient-to-br from-sky-100/80 to-blue-300/65 p-4 shadow-xl backdrop-blur-md dark:border-white/10 dark:bg-none dark:bg-[#141b2d]/50 sm:p-5">
+        <section className="mt-3 rounded-2xl border border-white/40 bg-gradient-to-br from-[var(--sel)]/80 to-[var(--oro)]/25 p-4 shadow-xl backdrop-blur-md dark:border-white/10 dark:bg-none dark:bg-[#141b2d]/50 sm:p-5">
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             {FACTORES.map((factor) => {
               const correcta = Number(respuestas[factor]) === tabla * factor;
