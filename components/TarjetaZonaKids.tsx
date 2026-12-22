@@ -16,15 +16,19 @@ export default function TarjetaZonaKids({ className, locale = "es", bento = fals
 
   if (bento) {
     return (
-      <article className="relative flex h-full min-h-[200px] flex-col gap-4 overflow-hidden rounded-3xl border border-[var(--kids-card-border)] bg-[var(--kids-card)] p-5 text-left shadow-[var(--sombra)] backdrop-blur-xl sm:flex-row sm:items-center sm:gap-6 sm:p-6">
+      <article className="relative flex h-full min-h-[200px] flex-col gap-4 overflow-hidden rounded-3xl border border-[var(--th)] bg-[var(--card)]/80 p-5 text-left shadow-[var(--sombra)] backdrop-blur-xl sm:flex-row sm:items-center sm:gap-6 sm:p-6">
         <span
-          className="mb-1 inline-flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-white/80 text-3xl shadow-sm dark:bg-slate-900/60 sm:mb-0"
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-gradient-to-br from-[var(--oro)]/25 via-transparent to-transparent blur-2xl"
+        />
+        <span
+          className="relative mb-1 inline-flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-white/80 text-3xl shadow-sm dark:bg-slate-900/60 sm:mb-0"
           aria-hidden="true"
         >
           🧒
         </span>
 
-        <div className="min-w-0">
+        <div className="relative min-w-0">
           <span className="inline-flex rounded-full border border-[var(--azul)]/35 bg-[var(--sel)] px-2.5 py-1 text-xs font-black uppercase tracking-wider text-[var(--azul)]">
             {t("badge")}
           </span>
