@@ -562,7 +562,7 @@ export function TestExamen({
           <div className="grid grid-cols-2 gap-4 text-center md:grid-cols-4">
             <div className="rounded-xl border border-white/50 bg-white/65 p-4 backdrop-blur-md dark:border-white/10 dark:bg-[#141b2d]/65">
               <p className="mb-1 text-xs font-semibold uppercase tracking-wider text-[var(--txt3)] sm:text-sm">Nota final</p>
-              <p className={`text-3xl font-bold sm:text-4xl ${Number(resultados.nota) >= 5 ? "text-[var(--azul)]" : "text-[var(--rojo)]"}`}>{resultados.nota}</p>
+              <p className={`text-3xl font-bold sm:text-4xl ${Number(resultados.nota) >= 5 ? "text-[var(--ok-t)]" : "text-[var(--rojo)]"}`}>{resultados.nota}</p>
             </div>
             <div className="rounded-xl border border-[var(--ok-b)] bg-[var(--ok)] p-4">
               <p className="mb-1 text-xs font-semibold uppercase tracking-wider text-[var(--ok-t)] sm:text-sm">Aciertos</p>

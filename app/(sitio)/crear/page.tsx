@@ -1221,7 +1221,7 @@ export default function Home() {
                   <div className="grid grid-cols-2 gap-4 text-center md:grid-cols-4">
                     <div className="rounded-xl border border-[var(--th)] bg-[var(--card2)] p-4">
                       <p className="mb-1 text-xs font-semibold uppercase tracking-wider text-[var(--txt3)] sm:text-sm">{t("finalScore")}</p>
-                      <p className={`text-3xl font-bold sm:text-4xl ${Number(resultados.nota) >= 5 ? "text-[var(--azul)]" : "text-[var(--rojo)]"}`}>{resultados.nota}</p>
+                      <p className={`text-3xl font-bold sm:text-4xl ${Number(resultados.nota) >= 5 ? "text-[var(--ok-t)]" : "text-[var(--rojo)]"}`}>{resultados.nota}</p>
                     </div>
                     <div className="rounded-xl border border-[var(--ok-b)] bg-[var(--ok)] p-4">
                       <p className="mb-1 text-xs font-semibold uppercase tracking-wider text-[var(--ok-t)] sm:text-sm">{t("correctAnswers")}</p>

@@ -26,12 +26,17 @@
   --txt3: #475569;
 
   /* Colores principales */
-  --azul: #1d4ed8;
-  --azul-hover: #1e40af;
+  --azul: #C8102E;
+  --azul-hover: #A30D25;
   --rojo: #dc2626;
 
+  /* Dorado de marca */
+  --oro: #C9A227;
+  --oro-b: rgba(201, 162, 39, 0.45);
+  --oro-t: #8A6D1A;
+
   /* Selección */
-  --sel: #dbeafe;
+  --sel: #FBE9EC;
 
   /* Estados */
   --ok: rgba(16, 185, 129, 0.15);
@@ -77,11 +82,16 @@
   --txt2: #cbd5e1;
   --txt3: #94a3b8;
 
-  --azul: #60a5fa;
-  --azul-hover: #3b82f6;
-  --rojo: #f87171;
+  --azul: #F87171;
+  --azul-hover: #FCA5A5;
+  --rojo: #F87171;
 
-  --sel: #1e3a8a;
+  /* Dorado de marca */
+  --oro: #E6C45C;
+  --oro-b: rgba(230, 196, 92, 0.5);
+  --oro-t: #E6C45C;
+
+  --sel: #3B1721;
 
   --ok: rgba(52, 211, 153, 0.16);
   --ok-b: rgba(52, 211, 153, 0.35);
@@ -89,7 +99,7 @@
 
   --err: rgba(248, 113, 113, 0.16);
   --err-b: rgba(248, 113, 113, 0.35);
-  --err-t: #fca5a5;
+  --err-t: #FCA5A5;
 
   --ambar: rgba(251, 191, 36, 0.16);
   --ambar-b: rgba(251, 191, 36, 0.35);
