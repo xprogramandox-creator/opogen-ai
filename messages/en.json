@@ -23,7 +23,8 @@
     "agenda": "My Agenda",
     "adminPanel": "Admin panel",
     "admin": "Admin panel",
-    "convocatorias": "Announcements"
+    "convocatorias": "Announcements",
+    "volverInicio": "Back to home"
   },
   "Agenda": {
     "kicker": "My diary",

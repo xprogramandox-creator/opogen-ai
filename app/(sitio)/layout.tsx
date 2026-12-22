@@ -13,6 +13,7 @@ import SiteHeader from "@/components/SiteHeader";
 import Sidebar from "@/components/Sidebar";
 import { SidebarProvider } from "@/components/SidebarProvider";
 import AnaliticaTracker from "@/components/AnaliticaTracker";
+import BotonVolverInicioInvitado from "@/components/BotonVolverInicioInvitado";
 import "../globals.css";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -77,6 +78,9 @@ export default async function SitioRootLayout({
                 mostrarSidebar ? "lg:pl-64" : ""
               }`}
             >
+              {esRutaSinSidebarInvitado ? (
+                <BotonVolverInicioInvitado locale={locale} />
+              ) : null}
               <div className="flex-1">{children}</div>
               <SiteFooter locale={locale} />
             </div>

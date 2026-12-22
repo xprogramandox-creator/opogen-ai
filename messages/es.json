@@ -23,7 +23,8 @@
     "agenda": "Mi Agenda",
     "adminPanel": "Panel administrativo",
     "admin": "Panel administrativo",
-    "convocatorias": "Convocatorias"
+    "convocatorias": "Convocatorias",
+    "volverInicio": "Volver al inicio"
   },
   "Agenda": {
     "kicker": "Mi agenda",

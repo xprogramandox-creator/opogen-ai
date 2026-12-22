@@ -23,7 +23,8 @@
     "agenda": "Mon agenda",
     "adminPanel": "Panneau d'administration",
     "admin": "Panneau d'administration",
-    "convocatorias": "Annonces"
+    "convocatorias": "Annonces",
+    "volverInicio": "Retour à l’accueil"
   },
   "Agenda": {
     "kicker": "Mon agenda",
