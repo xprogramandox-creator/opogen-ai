@@ -34,7 +34,12 @@ export default async function SitioRootLayout({
   const messages = await getMessages();
   const sesionInicial = crearSesionInicial(await obtenerUsuarioSesion());
   const cookieStore = await cookies();
-  const nonce = (await headers()).get("x-nonce") ?? undefined;
+  const cabeceras = await headers();
+  const nonce = cabeceras.get("x-nonce") ?? undefined;
+  const pathname = cabeceras.get("x-opogen-pathname") ?? "";
+  const esConvocatorias =
+    /^\/(?:(?:es|en|fr|de|it|pt)\/)?convocatorias(?:\/|$)/.test(pathname);
+  const mostrarSidebar = Boolean(sesionInicial) || !esConvocatorias;
   const temaInicial =
     cookieStore.get("opoquiz-tema")?.value === "oscuro"
       ? "oscuro"
@@ -58,9 +63,18 @@ export default async function SitioRootLayout({
           <SidebarProvider>
             <AnaliticaTracker />
             <InactivityGuard />
-            <SiteHeader showBrand conSidebar temaInicial={temaInicial} locale={locale} />
-            <Sidebar />
-            <div className="flex min-h-[calc(100vh-72px)] flex-col lg:pl-64">
+            <SiteHeader
+              showBrand
+              conSidebar={mostrarSidebar}
+              temaInicial={temaInicial}
+              locale={locale}
+            />
+            {mostrarSidebar ? <Sidebar /> : null}
+            <div
+              className={`flex min-h-[calc(100vh-72px)] flex-col ${
+                mostrarSidebar ? "lg:pl-64" : ""
+              }`}
+            >
               <div className="flex-1">{children}</div>
               <SiteFooter locale={locale} />
             </div>
