@@ -27,7 +27,7 @@ const TARJETAS = [
     span: "sm:col-span-2 lg:col-span-2",
     iconoFondo: "bg-[var(--sel)] text-[var(--azul)]",
     halo: "from-[var(--azul)]/20 via-[var(--sel)]/15 to-transparent",
-    chipFondo: "border-[var(--azul)]/20 bg-[var(--sel)] text-[var(--azul)]",
+    chipFondo: "border-[#FFD5D0] bg-[#FFE9E7] text-[#C8102E] dark:border-[#FF4338]/30 dark:bg-[#FF4338]/15 dark:text-[#FFB4AD]",
   },
   {
     clave: "miAgenda",
@@ -36,7 +36,7 @@ const TARJETAS = [
     span: "sm:col-span-1 lg:col-span-1",
     iconoFondo: "bg-[var(--lima)]/15 text-[#4D7C0F] dark:text-[var(--lima)]",
     halo: "from-[var(--lima)]/20 via-transparent to-transparent",
-    chipFondo: "border-[var(--lima)]/30 bg-[var(--lima)]/15 text-[#4D7C0F] dark:text-[var(--lima)]",
+    chipFondo: "border-emerald-200 bg-emerald-100 text-emerald-800 dark:border-emerald-400/30 dark:bg-emerald-400/15 dark:text-emerald-100",
   },
   {
     clave: "estadisticas",
@@ -45,7 +45,7 @@ const TARJETAS = [
     span: "sm:col-span-1 lg:col-span-1",
     iconoFondo: "bg-[var(--oro)]/20 text-[var(--oro-t)]",
     halo: "from-[var(--oro)]/25 via-transparent to-transparent",
-    chipFondo: "border-[var(--oro)]/30 bg-[var(--oro)]/15 text-[var(--oro-t)]",
+    chipFondo: "border-[#EAD9A8] bg-[#FDF3D7] text-[#7A5E12] dark:border-[#E6C45C]/30 dark:bg-[#E6C45C]/15 dark:text-[#F1D88A]",
   },
   {
     clave: "test",
@@ -54,7 +54,7 @@ const TARJETAS = [
     span: "sm:col-span-1 lg:col-span-1",
     iconoFondo: "bg-[var(--sel)] text-[var(--azul)]",
     halo: "from-[var(--azul)]/20 via-transparent to-transparent",
-    chipFondo: "border-[var(--azul)]/20 bg-[var(--sel)] text-[var(--azul)]",
+    chipFondo: "border-[#FFD5D0] bg-[#FFE9E7] text-[#C8102E] dark:border-[#FF4338]/30 dark:bg-[#FF4338]/15 dark:text-[#FFB4AD]",
   },
   {
     clave: "arcade",
@@ -63,7 +63,7 @@ const TARJETAS = [
     span: "sm:col-span-1 lg:col-span-1",
     iconoFondo: "bg-[var(--oro)]/20 text-[var(--oro-t)]",
     halo: "from-[var(--oro)]/25 via-transparent to-transparent",
-    chipFondo: "border-[var(--oro)]/30 bg-[var(--oro)]/15 text-[var(--oro-t)]",
+    chipFondo: "border-violet-200 bg-violet-100 text-violet-700 dark:border-violet-400/30 dark:bg-violet-400/15 dark:text-violet-200",
   },
   {
     clave: "testMixtos",
@@ -72,7 +72,7 @@ const TARJETAS = [
     span: "sm:col-span-2 lg:col-span-3",
     iconoFondo: "bg-[var(--oro)]/20 text-[var(--oro-t)]",
     halo: "from-[var(--oro)]/25 via-transparent to-transparent",
-    chipFondo: "border-[var(--oro)]/30 bg-[var(--oro)]/15 text-[var(--oro-t)]",
+    chipFondo: "border-[#EAD9A8] bg-[#FDF3D7] text-[#7A5E12] dark:border-[#E6C45C]/30 dark:bg-[#E6C45C]/15 dark:text-[#F1D88A]",
   },
 ] as const;
 

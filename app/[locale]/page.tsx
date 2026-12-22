@@ -9,6 +9,7 @@ import {
   RotateCcw,
   Settings2,
   Sparkles,
+  Star,
   TrendingUp,
 } from "lucide-react";
 import { routing } from "@/i18n/routing";
@@ -21,6 +22,13 @@ import ExamenHero from "@/components/ExamenHero";
 import RegistrarEventoInvitado from "@/components/RegistrarEventoInvitado";
 import TestimoniosDiferidos from "@/components/TestimoniosDiferidos";
 import GuiaRapidaDashboard from "@/components/GuiaRapidaDashboard";
+
+const AVATARES_HERO = [
+  { inicial: "M", clase: "bg-[#D9362E] text-white" },
+  { inicial: "L", clase: "bg-[#B45309] text-white" },
+  { inicial: "A", clase: "bg-emerald-700 text-white" },
+  { inicial: "J", clase: "bg-violet-700 text-white" },
+] as const;
 
 export async function generateMetadata({
   params,
@@ -178,10 +186,29 @@ export default async function LandingPage({
                   </a>
                 </div>
 
-                <p className="mt-5 flex items-center gap-2 text-sm font-semibold text-[var(--txt2)]">
-                  <span aria-hidden="true">🔥</span>
-                  {t("socialProof")}
-                </p>
+                <div className="mt-5 flex flex-wrap items-center gap-3">
+                  <div className="flex -space-x-2" aria-hidden="true">
+                    {AVATARES_HERO.map(({ inicial, clase }) => (
+                      <span
+                        key={inicial}
+                        className={`flex h-9 w-9 items-center justify-center rounded-full text-xs font-black ring-2 ring-[var(--fondo)] ${clase}`}
+                      >
+                        {inicial}
+                      </span>
+                    ))}
+                  </div>
+
+                  <div className="inline-flex flex-col rounded-2xl border border-[var(--th)] bg-[var(--card)]/80 px-3.5 py-2 shadow-sm backdrop-blur-md">
+                    <div className="flex items-center gap-0.5 text-[#D97706]" aria-hidden="true">
+                      {Array.from({ length: 5 }, (_, indice) => (
+                        <Star key={indice} className="h-3.5 w-3.5 fill-current" strokeWidth={1.5} />
+                      ))}
+                    </div>
+                    <p className="mt-1 text-xs font-semibold leading-snug text-[var(--txt2)]">
+                      {t("socialProof")}
+                    </p>
+                  </div>
+                </div>
               </div>
 
               <ExamenHero locale={locale} />
