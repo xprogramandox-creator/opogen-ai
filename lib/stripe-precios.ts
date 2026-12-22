@@ -4,9 +4,9 @@
  * No se leen de variables de entorno para evitar IDs obsoletos.
  */
 export const PRECIOS_STRIPE = {
-  mensual: "price_1UZgIiEcQCiUR7vY1oo7urnl",
-  semestral: "price_1UZMRVEcQCiUR7vYYQQIbTRM",
-  anual: "price_1UZzIKEcQCiUR7vYRO0GwoSV",
+  mensual: "price_1Ua1eaEcQCiUR7vYK4J6AfTJ",
+  semestral: "price_1Ua1eaEcQCiUR7vYjK6MaNki",
+  anual: "price_1UpU1xEcQCiUR7vYLcyNmNQg",
 } as const;
 
 export type PlanStripe = keyof typeof PRECIOS_STRIPE;
