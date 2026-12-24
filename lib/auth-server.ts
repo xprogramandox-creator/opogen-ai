@@ -31,6 +31,8 @@ import {
   type PlanUsuario,
 } from "@/lib/rutas-espacio";
 import { RUTA_DATOS } from "@/lib/rutas";
+import { totalesPausasPlan } from "@/lib/pausas-reglas";
+import { cerrarPausasAbiertasPorRenovacion } from "@/lib/pausas-db";
 
 export type UsuarioRegistrado = {
   nombre: string;
@@ -53,6 +55,13 @@ export type UsuarioRegistrado = {
   planContratado?: string;
   fechaCaducidad?: string;
   fechaInicio?: string;
+  pausasTotales?: number;
+  pausasUsadas?: number;
+  pausaActiva?: boolean;
+  pausaInicio?: string;
+  pausaFin?: string;
+  pausaDiasSolicitados?: number;
+  pausaDiasReales?: number;
   nombreCompleto?: string;
   documentoIdentidad?: string;
   tipoDocumento?: TipoDocumento;
@@ -215,6 +224,27 @@ export function serializarDatos(usuario: UsuarioRegistrado): string {
   if (usuario.fechaInicio) {
     lineas.push(`FechaInicio: ${usuario.fechaInicio}`);
   }
+  if (usuario.pausasTotales !== undefined) {
+    lineas.push(`PausasTotales: ${usuario.pausasTotales}`);
+  }
+  if (usuario.pausasUsadas !== undefined) {
+    lineas.push(`PausasUsadas: ${usuario.pausasUsadas}`);
+  }
+  if (usuario.pausaActiva !== undefined) {
+    lineas.push(`PausaActiva: ${usuario.pausaActiva ? "true" : "false"}`);
+  }
+  if (usuario.pausaInicio) {
+    lineas.push(`PausaInicio: ${usuario.pausaInicio}`);
+  }
+  if (usuario.pausaFin) {
+    lineas.push(`PausaFin: ${usuario.pausaFin}`);
+  }
+  if (usuario.pausaDiasSolicitados !== undefined) {
+    lineas.push(`PausaDiasSolicitados: ${usuario.pausaDiasSolicitados}`);
+  }
+  if (usuario.pausaDiasReales !== undefined) {
+    lineas.push(`PausaDiasReales: ${usuario.pausaDiasReales}`);
+  }
   if (usuario.nombreCompleto) {
     lineas.push(`NombreCompleto: ${usuario.nombreCompleto}`);
   }
@@ -315,6 +345,25 @@ function parsearDatos(
   const fechaCaducidad =
     valores.get("fechacaducidad")?.trim() || undefined;
   const fechaInicio = valores.get("fechainicio")?.trim() || undefined;
+  const pausasTotalesStr = valores.get("pausastotales")?.trim();
+  const pausasTotales = pausasTotalesStr ? Number(pausasTotalesStr) : undefined;
+  const pausasUsadasStr = valores.get("pausasusadas")?.trim();
+  const pausasUsadas = pausasUsadasStr ? Number(pausasUsadasStr) : undefined;
+  const pausaActivaTexto = valores.get("pausaactiva")?.trim().toLowerCase();
+  const pausaActiva =
+    pausaActivaTexto === undefined
+      ? undefined
+      : pausaActivaTexto === "true";
+  const pausaInicio = valores.get("pausainicio")?.trim() || undefined;
+  const pausaFin = valores.get("pausafin")?.trim() || undefined;
+  const pausaDiasSolicitadosStr = valores.get("pausadiassolicitados")?.trim();
+  const pausaDiasSolicitados = pausaDiasSolicitadosStr
+    ? Number(pausaDiasSolicitadosStr)
+    : undefined;
+  const pausaDiasRealesStr = valores.get("pausadiasreales")?.trim();
+  const pausaDiasReales = pausaDiasRealesStr
+    ? Number(pausaDiasRealesStr)
+    : undefined;
   const dni = valores.get("dni")?.trim() || undefined;
   const nombreCompletoGuardado =
     valores.get("nombrecompleto")?.trim() || undefined;
@@ -388,6 +437,26 @@ function parsearDatos(
     planContratado,
     fechaCaducidad,
     fechaInicio,
+    pausasTotales:
+      typeof pausasTotales === "number" && Number.isFinite(pausasTotales)
+        ? pausasTotales
+        : undefined,
+    pausasUsadas:
+      typeof pausasUsadas === "number" && Number.isFinite(pausasUsadas)
+        ? pausasUsadas
+        : undefined,
+    pausaActiva,
+    pausaInicio,
+    pausaFin,
+    pausaDiasSolicitados:
+      typeof pausaDiasSolicitados === "number" &&
+      Number.isFinite(pausaDiasSolicitados)
+        ? pausaDiasSolicitados
+        : undefined,
+    pausaDiasReales:
+      typeof pausaDiasReales === "number" && Number.isFinite(pausaDiasReales)
+        ? pausaDiasReales
+        : undefined,
     nombreCompleto,
     documentoIdentidad,
     tipoDocumento,
@@ -900,11 +969,21 @@ export async function actualizarPlanContratado(
     usuario.fechaCaducidad = fechaCaducidad;
     if (fechaInicio) usuario.fechaInicio = fechaInicio;
 
+    // Cada nueva contratación o renovación inicia un ciclo de pausas limpio.
+    usuario.pausasTotales = totalesPausasPlan(planContratado);
+    usuario.pausasUsadas = 0;
+    usuario.pausaActiva = false;
+    usuario.pausaInicio = undefined;
+    usuario.pausaFin = undefined;
+    usuario.pausaDiasSolicitados = 0;
+    usuario.pausaDiasReales = 0;
+
     await writeFile(
       rutaArchivoUsuario(clave, usuario.rol),
       serializarDatos(usuario),
       "utf8",
     );
+    cerrarPausasAbiertasPorRenovacion(clave, new Date().toISOString());
   });
 }
 

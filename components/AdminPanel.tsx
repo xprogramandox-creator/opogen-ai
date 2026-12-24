@@ -3,11 +3,13 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
+import AdminPausas from "@/components/AdminPausas";
 import { esBot, esBotIP } from "@/lib/bots";
 import {
   BarChart3,
   BadgePercent,
   Check,
+  Clock,
   Download,
   FileText,
   Ghost,
@@ -927,6 +929,7 @@ export default function AdminPanel() {
     () => [
       ["resumen", tMenu("resumen"), BarChart3],
       ["usuarios", tMenu("usuarios"), Users],
+      ["pausas", tMenu("pausas"), Clock],
       ["pendientes", tMenu("pendientes"), MailWarning],
       ["testimonios", tMenu("comentarios"), MessageSquareQuote],
       ["descuentos", tMenu("descuentos"), BadgePercent],
@@ -1091,6 +1094,8 @@ export default function AdminPanel() {
           </nav>
 
           <div className="min-w-0 flex-1">
+
+        {tab === "pausas" ? <AdminPausas /> : null}
 
         {cargando && !resumen ? (
           <p className="text-[var(--txt2)]">Cargando panel…</p>

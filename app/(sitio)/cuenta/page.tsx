@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import PerfilCuenta from "@/components/PerfilCuenta";
+import { pausaEfectiva } from "@/lib/pausas-reglas";
 import {
   datosPublicosUsuario,
   obtenerUsuarioSesion,
@@ -21,5 +22,10 @@ export default async function CuentaPage() {
     redirect("/");
   }
 
-  return <PerfilCuenta usuario={datosPublicosUsuario(usuario)} />;
+  return (
+    <PerfilCuenta
+      usuario={datosPublicosUsuario(usuario)}
+      pausada={pausaEfectiva(usuario)}
+    />
+  );
 }

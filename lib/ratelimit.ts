@@ -139,3 +139,10 @@ export const ratelimitRecuperacion = crearLimitador(
   3,
   60 * 60 * 1000,
 );
+
+/** Pausas/reanudaciones por teléfono: evita abuso y fuerzas bruta de fechas. */
+export const ratelimitPausa = crearLimitador(
+  "opogen:suscripcion-pausa",
+  10,
+  15 * 60 * 1000,
+);

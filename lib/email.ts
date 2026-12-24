@@ -228,3 +228,131 @@ export async function enviarCorreoContacto(datos: {
     return { enviado: false, motivo: "No se pudo conectar con Resend" };
   }
 }
+/* =========================================================
+   Emails de pausa de suscripción
+   ========================================================= */
+
+function formatearFechaPausaEmail(fecha: string): string {
+  const instante = new Date(fecha);
+  if (Number.isNaN(instante.getTime())) return fecha;
+  return new Intl.DateTimeFormat("es-ES", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "Europe/Madrid",
+  }).format(instante);
+}
+
+async function enviarCorreoPausaResend(datos: {
+  destino: string;
+  asunto: string;
+  texto: string;
+  html: string;
+}): Promise<ResultadoEnvio> {
+  const apiKey = process.env.RESEND_API_KEY?.trim();
+  const remitente = obtenerRemitente();
+  if (!apiKey) return { enviado: false, motivo: "RESEND_API_KEY no configurada" };
+  if (!remitente) return { enviado: false, motivo: "EMAIL_FROM no configurada" };
+
+  try {
+    const respuesta = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        from: remitente,
+        to: [datos.destino],
+        subject: datos.asunto,
+        text: datos.texto,
+        html: datos.html,
+      }),
+    });
+    if (!respuesta.ok) {
+      console.error("ERROR DE RESEND (Pausa):", await respuesta.json().catch(() => null));
+      return { enviado: false, motivo: `Resend respondió con ${respuesta.status}` };
+    }
+    return { enviado: true };
+  } catch (error) {
+    console.error("ERROR DE CONEXIÓN (Pausa):", error);
+    return { enviado: false, motivo: "No se pudo conectar con Resend" };
+  }
+}
+
+export async function enviarCorreoConfirmacionPausa(
+  destino: string,
+  datos: {
+    nombre: string;
+    inicio: string;
+    fin: string;
+    dias: number;
+    fechaCaducidad: string;
+  },
+): Promise<ResultadoEnvio> {
+  const nombre = escaparHtml(datos.nombre);
+  const inicio = formatearFechaPausaEmail(datos.inicio);
+  const fin = formatearFechaPausaEmail(datos.fin);
+  const caducidad = formatearFechaPausaEmail(datos.fechaCaducidad);
+  return enviarCorreoPausaResend({
+    destino,
+    asunto: "Tu suscripción de OpoGen AI está en pausa",
+    texto: `Hola ${datos.nombre}:\n\nTu suscripción estará en pausa del ${inicio} al ${fin} (${datos.dias} días).\n\nPodrás reactivarla antes de tiempo desde “Mi suscripción”. Si no lo haces, se reactivará automáticamente el ${fin}.\n\nNueva fecha de caducidad: ${caducidad}.\n\nEl equipo de OpoGen AI`,
+    html: `<p>Hola <strong>${nombre}</strong>:</p>
+<p>Tu suscripción estará en pausa del <strong>${inicio}</strong> al <strong>${fin}</strong> (<strong>${datos.dias} días</strong>).</p>
+<p>Puedes reactivarla antes de tiempo desde <strong>Mi suscripción</strong>. Si no lo haces, se reactivará automáticamente el <strong>${fin}</strong>.</p>
+<p>Nueva fecha de caducidad: <strong>${caducidad}</strong>.</p>
+<p>El equipo de OpoGen AI</p>`,
+  });
+}
+
+export async function enviarCorreoAvisoReactivacionPausa(
+  destino: string,
+  datos: { nombre: string; fechaReactivacion: string },
+): Promise<ResultadoEnvio> {
+  const nombre = escaparHtml(datos.nombre);
+  const fecha = formatearFechaPausaEmail(datos.fechaReactivacion);
+  return enviarCorreoPausaResend({
+    destino,
+    asunto: `Tu suscripción de OpoGen AI se reactiva el ${fecha}`,
+    texto: `Hola ${datos.nombre}:\n\nTe avisamos de que tu suscripción se reactivará automáticamente el ${fecha}.\n\nSi quieres reactivarla antes, entra en “Mi suscripción”.\n\nEl equipo de OpoGen AI`,
+    html: `<p>Hola <strong>${nombre}</strong>:</p>
+<p>Te avisamos de que tu suscripción se reactivará automáticamente el <strong>${fecha}</strong>.</p>
+<p>Si quieres reactivarla antes, entra en <strong>Mi suscripción</strong>.</p>
+<p>El equipo de OpoGen AI</p>`,
+  });
+}
+
+export async function enviarCorreoDesbloqueoPausa(
+  destino: string,
+  datos: { nombre: string; diasReales: number; fechaCaducidad: string },
+): Promise<ResultadoEnvio> {
+  const nombre = escaparHtml(datos.nombre);
+  const caducidad = formatearFechaPausaEmail(datos.fechaCaducidad);
+  return enviarCorreoPausaResend({
+    destino,
+    asunto: "Tu suscripción de OpoGen AI se ha reactivado",
+    texto: `Hola ${datos.nombre}:\n\nHas reactivado anticipadamente tu suscripción. La pausa ha quedado consumida y se han sumado ${datos.diasReales} días reales.\n\nNueva fecha de caducidad: ${caducidad}.\n\nEl equipo de OpoGen AI`,
+    html: `<p>Hola <strong>${nombre}</strong>:</p>
+<p>Has reactivado anticipadamente tu suscripción. La pausa ha quedado consumida y se han sumado <strong>${datos.diasReales} días reales</strong>.</p>
+<p>Nueva fecha de caducidad: <strong>${caducidad}</strong>.</p>
+<p>El equipo de OpoGen AI</p>`,
+  });
+}
+
+export async function enviarCorreoReactivacionAutomaticaPausa(
+  destino: string,
+  datos: { nombre: string; fechaReactivacion: string },
+): Promise<ResultadoEnvio> {
+  const nombre = escaparHtml(datos.nombre);
+  const fecha = formatearFechaPausaEmail(datos.fechaReactivacion);
+  return enviarCorreoPausaResend({
+    destino,
+    asunto: "Tu suscripción de OpoGen AI está activa de nuevo",
+    texto: `Hola ${datos.nombre}:\n\nTu pausa ha terminado y tu suscripción está activa de nuevo desde el ${fecha}.\n\nYa puedes volver a usar todas las funciones de OpoGen AI.\n\nEl equipo de OpoGen AI`,
+    html: `<p>Hola <strong>${nombre}</strong>:</p>
+<p>Tu pausa ha terminado y tu suscripción está activa de nuevo desde el <strong>${fecha}</strong>.</p>
+<p>Ya puedes volver a usar todas las funciones de OpoGen AI.</p>
+<p>El equipo de OpoGen AI</p>`,
+  });
+}

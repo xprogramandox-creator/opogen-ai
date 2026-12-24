@@ -11,7 +11,9 @@
     "limpiar:estadisticas": "node scripts/limpiar-estadisticas.js",
     "geo:actualizar": "node scripts/actualizar-geolite2.mjs",
     "cron:convocatorias": "node scripts/cron-convocatorias.mjs",
-    "prestart": "node scripts/preparar-standalone.mjs"
+    "prestart": "node scripts/preparar-standalone.mjs",
+    "cron:pausas": "node scripts/cron-pausas.mjs",
+    "test:pausas": "node --test scripts/pausas-reglas.test.mts scripts/pausa-emails.test.mts"
   },
   "dependencies": {
     "@google/genai": "^2.32.0",

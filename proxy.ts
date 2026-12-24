@@ -409,25 +409,22 @@ function base64UrlABytes(
   }
 }
 
-async function esSesionAdmin(request: NextRequest): Promise<boolean> {
+async function claveDeSesion(request: NextRequest): Promise<string | null> {
   const cookie = request.cookies.get(COOKIE_SESION)?.value;
-
-  if (!cookie) return false;
+  if (!cookie) return null;
 
   const partes = cookie.split(".");
-  if (partes.length !== 2) return false;
+  if (partes.length !== 2) return null;
 
   const [datos, firma] = partes;
   const firmaBytes = base64UrlABytes(firma);
   const datosBytes = base64UrlABytes(datos);
-
-  if (!firmaBytes || !datosBytes) return false;
+  if (!firmaBytes || !datosBytes) return null;
 
   const secreto =
     process.env.AUTH_SECRET?.trim() ||
     (process.env.NODE_ENV === "production" ? "" : SECRETO_DESARROLLO);
-
-  if (!secreto) return false;
+  if (!secreto) return null;
 
   try {
     const clave = await crypto.subtle.importKey(
@@ -437,21 +434,91 @@ async function esSesionAdmin(request: NextRequest): Promise<boolean> {
       false,
       ["verify"],
     );
-
-    // La firma se calcula sobre el texto base64url, no sobre la clave.
     const valida = await crypto.subtle.verify(
       "HMAC",
       clave,
       firmaBytes,
       new TextEncoder().encode(datos),
     );
-
-    if (!valida) return false;
-
-    return new TextDecoder().decode(datosBytes) === CLAVE_ADMIN;
+    if (!valida) return null;
+    return new TextDecoder().decode(datosBytes);
   } catch {
-    return false;
+    return null;
   }
+}
+
+async function esSesionAdmin(request: NextRequest): Promise<boolean> {
+  return (await claveDeSesion(request)) === CLAVE_ADMIN;
+}
+
+/* =========================================================
+   Guard de cuenta con pausa de suscripción
+   ========================================================= */
+
+const API_PERMITIDAS_EN_PAUSA = new Set([
+  "/api/suscripcion/pausa",
+  "/api/suscripcion/pausa/desbloquear",
+  "/api/auth/logout",
+  "/api/auth/session",
+  "/api/auth/csrf",
+]);
+
+const PAGINAS_APP_BLOQUEADAS = [
+  "/dashboard",
+  "/crear",
+  "/mi-espacio",
+  "/agenda",
+  "/estadisticas",
+  "/arcade",
+  "/kids",
+  "/checkout",
+];
+
+function leerPausaEfectivaDesdeDisco(clave: string, ahora = Date.now()): boolean {
+  if (!/^\d{1,4}_\d{4,15}$/.test(clave)) return false;
+  const dataDir = process.env.DATA_DIR?.trim() || "/app/datos";
+
+  for (const carpeta of ["Premium", "Freemium"]) {
+    try {
+      const texto = readFileSync(
+        /* turbopackIgnore: true */ path.join(dataDir, carpeta, clave, "datos.txt"),
+        "utf8",
+      );
+      const valor = (nombre: string) =>
+        texto.match(new RegExp(`^${nombre}\\s*:\\s*(.+)$`, "mi"))?.[1]?.trim() ?? "";
+      if (valor("PausaActiva").toLowerCase() !== "true") return false;
+      const inicio = Date.parse(valor("PausaInicio"));
+      const fin = Date.parse(valor("PausaFin"));
+      if (!Number.isFinite(inicio) || !Number.isFinite(fin)) return false;
+      return ahora >= inicio && ahora < fin;
+    } catch {
+      // El usuario puede estar en la otra carpeta de plan.
+    }
+  }
+  return false;
+}
+
+function rutaSinLocale(pathname: string): {
+  ruta: string;
+  localizada: boolean;
+  locale: string | null;
+} {
+  const primer = pathname.split("/")[1];
+  if (esLocale(primer)) {
+    return {
+      ruta: pathname.replace(new RegExp(`^/${primer}`), "") || "/",
+      localizada: true,
+      locale: primer,
+    };
+  }
+  return { ruta: pathname, localizada: false, locale: null };
+}
+
+function esRutaBloqueadaPorPausa(ruta: string): boolean {
+  if (ruta.startsWith("/api/")) return !API_PERMITIDAS_EN_PAUSA.has(ruta);
+  return PAGINAS_APP_BLOQUEADAS.some(
+    (pagina) => ruta === pagina || ruta.startsWith(`${pagina}/`),
+  );
 }
 
 /* =========================================================
@@ -618,6 +685,44 @@ export default async function proxy(request: NextRequest) {
     }
   }
 
+  // Cuenta con pausa activa: bloquea la app premium y las APIs de
+  // modificación; solo permite Mi suscripción, logout y desbloqueo.
+  if (request.cookies.get(COOKIE_SESION)?.value) {
+    const { ruta, localizada, locale } = rutaSinLocale(pathname);
+    if (esRutaBloqueadaPorPausa(ruta)) {
+      const clave = await claveDeSesion(request);
+      if (clave && leerPausaEfectivaDesdeDisco(clave)) {
+        if (ruta.startsWith("/api/")) {
+          return conCsp(
+            NextResponse.json(
+              {
+                ok: false,
+                codigo: "CUENTA_EN_PAUSA",
+                error:
+                  "Tu suscripción está en pausa. Puedes reactivarla desde Mi suscripción.",
+              },
+              { status: 423, headers: { "Cache-Control": "no-store" } },
+            ),
+          );
+        }
+
+        const destino = request.nextUrl.clone();
+        destino.pathname = localizada && locale ? `/${locale}/cuenta` : "/cuenta";
+        destino.search = "";
+        destino.hash = "#suscripcion";
+        const redireccion = NextResponse.redirect(destino, 307);
+        redireccion.headers.set("Cache-Control", "no-store");
+        return conCsp(redireccion);
+      }
+    }
+  }
+
+  // Las rutas API no usan el enrutado por idioma; si no están bloqueadas por
+  // una pausa, siguen su curso normal sin pasar por next-intl.
+  if (pathname.startsWith("/api/")) {
+    return conCsp(NextResponse.next());
+  }
+
   const primerSegmento = pathname.split("/")[1];
   const yaLocalizada = esLocale(primerSegmento);
   const esPortada =
@@ -741,7 +846,7 @@ export default async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Se excluyen API, recursos internos de Next y cualquier archivo con
-  // extensión (imágenes, CSS, JS, fuentes, robots.txt, sitemap.xml...).
-  matcher: "/((?!api|_next|_vercel|.*\\..*).*)",
+  // Se incluyen las APIs para que el guard de cuenta pausada también las
+  // proteja. Recursos internos de Next y archivos estáticos siguen excluidos.
+  matcher: "/((?!_next|_vercel|.*\\..*).*)",
 };

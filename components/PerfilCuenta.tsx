@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import {
   Check,
   Crown,
@@ -11,6 +12,7 @@ import {
   X,
 } from "lucide-react";
 import PhoneField from "@/components/PhoneField";
+import MiSuscripcion from "@/components/MiSuscripcion";
 import CheckoutModal from "@/components/CheckoutModal";
 import type { UsuarioPublico } from "@/lib/auth-server";
 import {
@@ -37,10 +39,13 @@ type Mensaje = {
 
 export default function PerfilCuenta({
   usuario,
+  pausada = false,
 }: {
   usuario: UsuarioPublico;
+  pausada?: boolean;
 }) {
   const router = useRouter();
+  const tPausa = useTranslations("MiSuscripcion");
   const [codigoInicial, numeroInicial] = usuario.telefono.split("_");
 
   const [guardado, setGuardado] = useState({
@@ -373,6 +378,7 @@ export default function PerfilCuenta({
                 <button
                   type="button"
                   onClick={empezarEdicion}
+                  disabled={pausada}
                   className={`${CLASE_BOTON} bg-[var(--azul)] text-[var(--btn-txt)] hover:bg-[var(--azul-hover)]`}
                 >
                   <Pencil className="h-4 w-4" aria-hidden="true" />
@@ -382,6 +388,7 @@ export default function PerfilCuenta({
 
               <button
                 type="button"
+                disabled={pausada}
                 onClick={() => {
                   setMostrarPassword((visible) => !visible);
                   setMensajePassword(null);
@@ -394,7 +401,13 @@ export default function PerfilCuenta({
             </div>
           </form>
 
-          {mostrarPassword ? (
+          {pausada ? (
+            <p role="status" className="mt-5 rounded-xl border border-amber-200 bg-amber-50/80 p-4 text-sm font-semibold text-amber-900 dark:border-amber-400/25 dark:bg-amber-400/10 dark:text-amber-100">
+              {tPausa("pausedNotice")}
+            </p>
+          ) : null}
+
+          {mostrarPassword && !pausada ? (
             <section
               aria-label="Cambiar contraseña"
               className="mt-6 rounded-2xl border border-[var(--th)] bg-[var(--card2)] p-4 sm:p-5"
@@ -542,6 +555,10 @@ export default function PerfilCuenta({
             </button>
           </div>
         </div>
+      </section>
+
+      <section className="mx-auto max-w-3xl px-5 pb-16 sm:px-6 sm:pb-20">
+        <MiSuscripcion />
       </section>
 
       {checkoutPremium ? (

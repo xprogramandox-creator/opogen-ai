@@ -70,9 +70,21 @@ export async function obtenerFechaCaducidadPremium(
     if (!suscripcion) return respaldo;
 
     const timestamp = finDePeriodo(suscripcion);
-    return timestamp
-      ? new Date(timestamp * 1_000).toISOString()
-      : respaldo;
+    if (!timestamp) return respaldo;
+
+    const fechaRemota = new Date(timestamp * 1_000).toISOString();
+
+    // La pausa se gestiona en BD local, no con pause_collection de Stripe.
+    // Si la fecha local ya es posterior a la del periodo remoto, es que
+    // contiene días de pausa solicitados: debe prevalecer sobre Stripe.
+    if (
+      respaldo &&
+      new Date(respaldo).getTime() > new Date(fechaRemota).getTime()
+    ) {
+      return respaldo;
+    }
+
+    return fechaRemota;
   } catch (error) {
     console.warn("[Suscripción] No se pudo consultar Stripe", error);
     return respaldo;
