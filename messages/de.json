@@ -1275,8 +1275,6 @@
     "summarySemestral": "Halbjahr · verbraucht deine einzige Pause",
     "summaryA": "Option A · verbraucht 1 Pause",
     "summaryB": "Option B · verbraucht beide Pausen",
-    "maxAvailable": "Maximal verfügbar: {days} Tage",
-    "expiryLimitHint": "Du kannst nicht mehr Tage pausieren, als bis zu deinem Ablaufdatum verbleiben.",
     "pauseButton": "Abonnement pausieren",
     "pausing": "Wird pausiert…",
     "activeTitle": "Pause aktiv bis {date}",
@@ -1303,14 +1301,15 @@
     "successPause": "Pause erfolgreich beantragt.",
     "successUnlock": "Abonnement erfolgreich reaktiviert.",
     "errorGeneric": "Der Vorgang konnte nicht abgeschlossen werden. Bitte versuche es erneut.",
-    "errorMaxDays": "Du kannst höchstens {days} Tage pausieren. Das Maximum wird angezeigt.",
+    "errorMaxDays": "Die maximale Dauer dieser Pause beträgt {days} Tage.",
     "errorNoPauses": "Du hast keine Pausen mehr übrig.",
     "errorOptionB": "Option B verbraucht beide Pausen und du hast nicht genug übrig. Mit Option A kannst du bis zu 30 Tage beantragen.",
     "errorActive": "Du hast bereits eine aktive oder geplante Pause.",
     "errorInvalid": "Wähle einen gültigen Datumsbereich.",
     "errorInactive": "Das Abonnement ist nicht aktiv oder dein Plan erlaubt keine Pausen.",
     "errorRate": "Zu viele Anfragen. Bitte warte einige Minuten und versuche es erneut.",
-    "pausedNotice": "Dein Konto ist pausiert. Du kannst es unter Mein Abonnement reaktivieren."
+    "pausedNotice": "Dein Konto ist pausiert. Du kannst es unter Mein Abonnement reaktivieren.",
+    "freezeInfo": "Während der Pause steht die Zeit still: Dein Ablaufdatum wird genau um die tatsächlich pausierten Tage verlängert."
   },
   "AdminPausas": {
     "title": "Abonnement-Pausen",

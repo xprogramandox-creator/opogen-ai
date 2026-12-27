@@ -1275,8 +1275,6 @@
     "summarySemestral": "Semestrale · consuma la tua unica pausa",
     "summaryA": "Opzione A · consuma 1 pausa",
     "summaryB": "Opzione B · consuma le 2 pause",
-    "maxAvailable": "Massimo disponibile: {days} giorni",
-    "expiryLimitHint": "Non puoi mettere in pausa più giorni di quelli che restano alla scadenza.",
     "pauseButton": "Metti in pausa",
     "pausing": "Messa in pausa…",
     "activeTitle": "Pausa attiva fino al {date}",
@@ -1303,14 +1301,15 @@
     "successPause": "Pausa richiesta correttamente.",
     "successUnlock": "Abbonamento riattivato correttamente.",
     "errorGeneric": "Impossibile completare l’operazione. Riprova.",
-    "errorMaxDays": "Puoi mettere in pausa al massimo {days} giorni. È mostrato il massimo disponibile.",
+    "errorMaxDays": "La durata massima di questa pausa è di {days} giorni.",
     "errorNoPauses": "Non hai più pause disponibili.",
     "errorOptionB": "L’opzione B consuma le 2 pause e non ne hai abbastanza. Puoi richiedere fino a 30 giorni con l’opzione A.",
     "errorActive": "Hai già una pausa attiva o programmata.",
     "errorInvalid": "Scegli un intervallo di date valido.",
     "errorInactive": "L’abbonamento non è attivo o il tuo piano non consente pause.",
     "errorRate": "Troppe richieste. Attendi alcuni minuti prima di riprovare.",
-    "pausedNotice": "Il tuo account è in pausa. Puoi riattivarlo in Il mio abbonamento."
+    "pausedNotice": "Il tuo account è in pausa. Puoi riattivarlo in Il mio abbonamento.",
+    "freezeInfo": "Durante la pausa il tempo si ferma: la scadenza sarà prorogata esattamente dei giorni in cui rimani in pausa."
   },
   "AdminPausas": {
     "title": "Pause di abbonamento",

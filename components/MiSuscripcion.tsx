@@ -135,10 +135,7 @@ export default function MiSuscripcion() {
 
   const esElegible = Boolean(estado?.planPausable && (estado.pausasTotales ?? 0) > 0);
   const maxPlan = estado?.plan === "semestral" ? 30 : 60;
-  const maxDias = Math.max(
-    0,
-    Math.min(estado?.diasDisponibles ?? 0, esElegible ? maxPlan : 0),
-  );
+  const maxDias = esElegible ? maxPlan : 0;
   const restantes = estado?.pausasRestantes ?? 0;
   const pausaEnCurso = Boolean(estado?.pausaActiva || estado?.pausaProgramada);
   const tipoSeleccionado = !esElegible
@@ -178,10 +175,8 @@ export default function MiSuscripcion() {
     return datos.csrfToken;
   }
 
-  function textoError(codigo?: string, maximoDias?: number): string {
+  function textoError(codigo?: string): string {
     switch (codigo) {
-      case "LIMITE_CADUCIDAD":
-        return t("errorMaxDays", { days: maximoDias ?? maxDias });
       case "SIN_PAUSAS":
         return t("errorNoPauses");
       case "OPCION_B_NO_DISPONIBLE":
@@ -223,7 +218,7 @@ export default function MiSuscripcion() {
         error?: string;
       };
       if (!respuesta.ok || !datos.ok || !datos.estado) {
-        setMensaje({ tipo: "error", texto: textoError(datos.codigo, datos.maximoDias) });
+        setMensaje({ tipo: "error", texto: textoError(datos.codigo) });
         return;
       }
       setEstado(datos.estado);
@@ -258,7 +253,7 @@ export default function MiSuscripcion() {
         maximoDias?: number;
       };
       if (!respuesta.ok || !datos.ok || !datos.estado) {
-        setMensaje({ tipo: "error", texto: textoError(datos.codigo, datos.maximoDias) });
+        setMensaje({ tipo: "error", texto: textoError(datos.codigo) });
         return;
       }
       setEstado(datos.estado);
@@ -442,7 +437,7 @@ export default function MiSuscripcion() {
                 id="pausa-inicio"
                 type="date"
                 min={estado.hoy}
-                max={estado.fechaCaducidad?.slice(0, 10) || undefined}
+                max={estado.fechaCaducidadDia ?? undefined}
                 value={inicio}
                 onChange={(evento) => setInicio(evento.target.value)}
                 className="h-11 w-full rounded-xl border border-[var(--th)] bg-[var(--card)] px-3 text-sm font-semibold text-[var(--txt)] outline-none focus:border-[var(--azul)] focus:ring-2 focus:ring-[var(--azul)]/30"
@@ -466,7 +461,7 @@ export default function MiSuscripcion() {
             </div>
           </div>
 
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[var(--th)] bg-[var(--card)] p-4">
+          <div className="mt-4 rounded-xl border border-[var(--th)] bg-[var(--card)] p-4">
             <div>
               <p className="text-2xl font-black text-[var(--txt)]">
                 {dias > 0 ? t("summaryDays", { days: dias }) : "—"}
@@ -481,10 +476,10 @@ export default function MiSuscripcion() {
                       : ""}
               </p>
             </div>
-            <div className="text-right text-xs font-semibold text-[var(--txt3)]">
-              <p>{t("maxAvailable", { days: maxDias })}</p>
-              <p className="mt-1 max-w-xs text-[var(--txt3)]">{t("expiryLimitHint")}</p>
-            </div>
+            <p className="mt-3 flex items-start gap-2 border-t border-[var(--th)] pt-3 text-xs leading-relaxed text-[var(--txt2)]">
+              <Clock className="mt-0.5 h-4 w-4 shrink-0 text-[var(--oro-t)]" aria-hidden="true" />
+              <span>{t("freezeInfo")}</span>
+            </p>
           </div>
 
           {errorSeleccion ? (

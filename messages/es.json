@@ -1275,8 +1275,6 @@
     "summarySemestral": "Semestral · consume tu única pausa",
     "summaryA": "Opción A · consume 1 pausa",
     "summaryB": "Opción B · consume las 2 pausas",
-    "maxAvailable": "Máximo disponible: {days} días",
-    "expiryLimitHint": "No puedes pausar más días de los que quedan hasta tu caducidad.",
     "pauseButton": "Pausar suscripción",
     "pausing": "Pausando…",
     "activeTitle": "Pausa activa hasta {date}",
@@ -1303,14 +1301,15 @@
     "successPause": "Pausa solicitada correctamente.",
     "successUnlock": "Suscripción reactivada correctamente.",
     "errorGeneric": "No se pudo completar la operación. Inténtalo de nuevo.",
-    "errorMaxDays": "Solo puedes pausar hasta {days} días. Hemos mostrado el máximo disponible.",
+    "errorMaxDays": "La duración máxima de esta pausa es de {days} días.",
     "errorNoPauses": "No te quedan pausas disponibles.",
     "errorOptionB": "La Opción B consume las 2 pausas y no te quedan suficientes. Puedes solicitar hasta 30 días con la Opción A.",
     "errorActive": "Ya tienes una pausa activa o programada.",
     "errorInvalid": "Elige un rango válido de fechas.",
     "errorInactive": "La suscripción no está activa o tu plan no permite pausas.",
     "errorRate": "Demasiadas solicitudes. Espera unos minutos antes de volver a intentarlo.",
-    "pausedNotice": "Tu cuenta está en pausa. Puedes reactivarla en Mi suscripción."
+    "pausedNotice": "Tu cuenta está en pausa. Puedes reactivarla en Mi suscripción.",
+    "freezeInfo": "Durante la pausa el tiempo se congela: tu fecha de caducidad se extenderá exactamente por los días que estés pausado."
   },
   "AdminPausas": {
     "title": "Pausas de Suscripción",

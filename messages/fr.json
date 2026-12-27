@@ -1275,8 +1275,6 @@
     "summarySemestral": "Semestriel · utilise votre seule pause",
     "summaryA": "Option A · utilise 1 pause",
     "summaryB": "Option B · utilise les 2 pauses",
-    "maxAvailable": "Maximum disponible : {days} jours",
-    "expiryLimitHint": "Vous ne pouvez pas mettre en pause plus de jours qu’il n’en reste avant votre expiration.",
     "pauseButton": "Mettre en pause",
     "pausing": "Mise en pause…",
     "activeTitle": "Pause active jusqu’au {date}",
@@ -1303,14 +1301,15 @@
     "successPause": "Pause demandée avec succès.",
     "successUnlock": "Abonnement réactivé avec succès.",
     "errorGeneric": "L’opération n’a pas pu être effectuée. Veuillez réessayer.",
-    "errorMaxDays": "Vous pouvez mettre en pause au maximum {days} jours. Le maximum disponible est affiché.",
+    "errorMaxDays": "La durée maximale de cette pause est de {days} jours.",
     "errorNoPauses": "Vous n’avez plus de pauses disponibles.",
     "errorOptionB": "L’option B utilise les 2 pauses et il ne vous en reste pas assez. Vous pouvez demander jusqu’à 30 jours avec l’option A.",
     "errorActive": "Vous avez déjà une pause active ou programmée.",
     "errorInvalid": "Choisissez une période de dates valide.",
     "errorInactive": "L’abonnement n’est pas actif ou votre offre ne permet pas de pause.",
     "errorRate": "Trop de requêtes. Veuillez patienter quelques minutes avant de réessayer.",
-    "pausedNotice": "Votre compte est en pause. Vous pouvez le réactiver dans Mon abonnement."
+    "pausedNotice": "Votre compte est en pause. Vous pouvez le réactiver dans Mon abonnement.",
+    "freezeInfo": "Pendant la pause, le temps est gelé : la date d’expiration sera prolongée exactement du nombre de jours réellement mis en pause."
   },
   "AdminPausas": {
     "title": "Pauses d’abonnement",

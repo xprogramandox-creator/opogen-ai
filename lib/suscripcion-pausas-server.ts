@@ -7,8 +7,8 @@ import {
   type UsuarioRegistrado,
 } from "@/lib/auth-server";
 import {
+  ajustarFechaCaducidad,
   diasCalendarioEntreFechas,
-  diasHastaCaducidad,
   evaluarDesbloqueoPausa,
   evaluarSolicitudPausa,
   fechaMadridDeInstante,
@@ -52,6 +52,7 @@ export type EstadoPausa = {
   plan: string | null;
   planPausable: PlanPausable | null;
   fechaCaducidad: string | null;
+  fechaCaducidadDia: string | null;
   hoy: string;
   pausasTotales: number;
   pausasUsadas: number;
@@ -62,7 +63,6 @@ export type EstadoPausa = {
   pausaFin: string | null;
   pausaDiasSolicitados: number;
   pausaDiasReales: number;
-  diasDisponibles: number;
   historial: PausaHistorialVista[];
 };
 
@@ -102,6 +102,9 @@ export function construirEstadoPausa(
     plan: usuario.planContratado ?? null,
     planPausable: plan,
     fechaCaducidad: usuario.fechaCaducidad ?? null,
+    fechaCaducidadDia: usuario.fechaCaducidad
+      ? fechaMadridDeInstante(usuario.fechaCaducidad)
+      : null,
     hoy: fechaMadridDeInstante(ahora),
     pausasTotales: totales,
     pausasUsadas: usadas,
@@ -112,7 +115,6 @@ export function construirEstadoPausa(
     pausaFin: usuario.pausaFin ?? null,
     pausaDiasSolicitados: Math.max(0, Math.trunc(usuario.pausaDiasSolicitados ?? 0)),
     pausaDiasReales: Math.max(0, Math.trunc(usuario.pausaDiasReales ?? 0)),
-    diasDisponibles: plan ? diasHastaCaducidad(usuario.fechaCaducidad, ahora) : 0,
     historial,
   };
 }
@@ -126,6 +128,17 @@ export async function obtenerEstadoPausa(
 
   if (
     usuario.pausaActiva &&
+    usuario.pausaExtensionAplicada === false &&
+    usuario.pausaInicio &&
+    Date.parse(usuario.pausaInicio) <= ahora.getTime()
+  ) {
+    await asegurarExtensionInicio(clave, ahora);
+    usuario = await leerUsuario(clave);
+    if (!usuario) return null;
+  }
+
+  if (
+    usuario.pausaActiva &&
     usuario.pausaFin &&
     Number.isFinite(Date.parse(usuario.pausaFin)) &&
     Date.parse(usuario.pausaFin) <= ahora.getTime()
@@ -136,6 +149,34 @@ export async function obtenerEstadoPausa(
   }
 
   return construirEstadoPausa(usuario, ahora);
+}
+
+/**
+ * Reloj congelado: una pausa programada con inicio futuro no amplía la
+ * caducidad al solicitarla. La extensión se aplica cuando llega su inicio.
+ */
+export async function asegurarExtensionInicio(
+  clave: string,
+  ahora = new Date(),
+): Promise<boolean> {
+  return conBloqueoUsuario(clave, async () => {
+    const usuario = await leerUsuario(clave);
+    if (!usuario?.pausaActiva || !usuario.pausaInicio || !usuario.fechaCaducidad) {
+      return false;
+    }
+    if (usuario.pausaExtensionAplicada !== false) return false;
+    const inicio = Date.parse(usuario.pausaInicio);
+    if (!Number.isFinite(inicio) || inicio > ahora.getTime()) return false;
+
+    const dias = Math.max(0, Math.trunc(usuario.pausaDiasSolicitados ?? 0));
+    const nuevaCaducidad = ajustarFechaCaducidad(usuario.fechaCaducidad, dias);
+    if (dias <= 0 || !nuevaCaducidad) return false;
+
+    usuario.fechaCaducidad = nuevaCaducidad;
+    usuario.pausaExtensionAplicada = true;
+    await escribirUsuario(usuario);
+    return true;
+  });
 }
 
 async function escribirUsuario(usuario: UsuarioRegistrado): Promise<void> {
@@ -165,6 +206,17 @@ export async function reactivarPausaVencidaSiProcede(
       0,
       Math.trunc(usuario.pausaDiasSolicitados ?? historial?.diasSolicitados ?? 0),
     );
+
+    if (usuario.pausaExtensionAplicada === false) {
+      const nuevaCaducidad = ajustarFechaCaducidad(
+        usuario.fechaCaducidad ?? "",
+        solicitados,
+      );
+      if (nuevaCaducidad) {
+        usuario.fechaCaducidad = nuevaCaducidad;
+        usuario.pausaExtensionAplicada = true;
+      }
+    }
 
     usuario.pausaActiva = false;
     usuario.pausaDiasReales = solicitados;
@@ -262,8 +314,17 @@ export async function procesarPausasDiarias(ahora = new Date()): Promise<{
         if (await reactivarPausaVencidaSiProcede(usuario.clave, ahora)) {
           reactivadas += 1;
         }
-      } else if (await enviarAvisoReactivacionSiProcede(usuario.clave, ahora)) {
-        avisos += 1;
+      } else {
+        if (
+          usuario.pausaExtensionAplicada === false &&
+          usuario.pausaInicio &&
+          Date.parse(usuario.pausaInicio) <= ahora.getTime()
+        ) {
+          await asegurarExtensionInicio(usuario.clave, ahora);
+        }
+        if (await enviarAvisoReactivacionSiProcede(usuario.clave, ahora)) {
+          avisos += 1;
+        }
       }
     } catch (error) {
       errores += 1;
@@ -321,7 +382,10 @@ export async function solicitarPausa(
     usuario.pausaFin = evaluacion.fin;
     usuario.pausaDiasSolicitados = evaluacion.dias;
     usuario.pausaDiasReales = 0;
-    usuario.fechaCaducidad = evaluacion.fechaCaducidadNueva;
+    usuario.pausaExtensionAplicada = evaluacion.extensionInmediata;
+    usuario.fechaCaducidad = evaluacion.extensionInmediata
+      ? evaluacion.fechaCaducidadNueva
+      : evaluacion.fechaCaducidadAnterior;
 
     try {
       await escribirUsuario(usuario);

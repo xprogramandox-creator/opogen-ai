@@ -1275,8 +1275,6 @@
     "summarySemestral": "Six-month · uses your only pause",
     "summaryA": "Option A · uses 1 pause",
     "summaryB": "Option B · uses both pauses",
-    "maxAvailable": "Maximum available: {days} days",
-    "expiryLimitHint": "You cannot pause for more days than remain until your expiry date.",
     "pauseButton": "Pause subscription",
     "pausing": "Pausing…",
     "activeTitle": "Pause active until {date}",
@@ -1303,14 +1301,15 @@
     "successPause": "Pause requested successfully.",
     "successUnlock": "Subscription reactivated successfully.",
     "errorGeneric": "The operation could not be completed. Please try again.",
-    "errorMaxDays": "You can only pause for up to {days} days. The maximum available is shown.",
+    "errorMaxDays": "The maximum duration of this pause is {days} days.",
     "errorNoPauses": "You have no pauses left.",
     "errorOptionB": "Option B uses both pauses and you do not have enough left. You can request up to 30 days using Option A.",
     "errorActive": "You already have an active or scheduled pause.",
     "errorInvalid": "Choose a valid date range.",
     "errorInactive": "The subscription is not active or your plan does not allow pauses.",
     "errorRate": "Too many requests. Please wait a few minutes before trying again.",
-    "pausedNotice": "Your account is paused. You can reactivate it in My subscription."
+    "pausedNotice": "Your account is paused. You can reactivate it in My subscription.",
+    "freezeInfo": "Time freezes during the pause: your expiry date will be extended by exactly the days you remain paused."
   },
   "AdminPausas": {
     "title": "Subscription Pauses",

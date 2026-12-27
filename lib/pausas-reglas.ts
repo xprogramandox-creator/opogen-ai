@@ -18,6 +18,7 @@ export type DatosPausaUsuario = {
   pausaFin?: string;
   pausaDiasSolicitados?: number;
   pausaDiasReales?: number;
+  pausaExtensionAplicada?: boolean;
 };
 
 export type ErrorSolicitudPausa = {
@@ -28,7 +29,6 @@ export type ErrorSolicitudPausa = {
     | "PAUSA_ACTIVA"
     | "SIN_PAUSAS"
     | "FECHAS_INVALIDAS"
-    | "LIMITE_CADUCIDAD"
     | "PAUSA_MAXIMA"
     | "OPCION_B_NO_DISPONIBLE";
   maximoDias?: number;
@@ -49,6 +49,8 @@ export type SolicitudPausa = {
   finDia: string;
   fechaCaducidadAnterior: string;
   fechaCaducidadNueva: string;
+  /** true si la pausa empieza hoy y la extensión se aplica al crearla. */
+  extensionInmediata: boolean;
 };
 
 export type DesbloqueoPausa = {
@@ -255,20 +257,13 @@ export function evaluarSolicitudPausa(
     solicitud.inicio > caducidadDia ||
     solicitud.fin <= solicitud.inicio
   ) {
-    return { ok: false, codigo: "FECHAS_INVALIDAS", maximoDias: disponibles };
+    return { ok: false, codigo: "FECHAS_INVALIDAS" };
   }
 
+  // Reloj congelado: la duración solo está limitada por el máximo del plan.
+  // Puede superar los días que queden hasta la caducidad actual; el inicio
+  // sigue teniendo que estar dentro de la suscripción activa.
   const dias = diasCalendarioEntreFechas(solicitud.inicio, solicitud.fin);
-
-  if (dias > disponibles) {
-    return {
-      ok: false,
-      codigo: "LIMITE_CADUCIDAD",
-      maximoDias: disponibles,
-      pausasRestantes: restantes,
-      tipoSugerido: plan === "anual" && disponibles <= 30 && restantes >= 2 ? "A" : undefined,
-    };
-  }
 
   let tipo: TipoPausa;
   let consumidas: number;
@@ -306,7 +301,7 @@ export function evaluarSolicitudPausa(
   const finIso = fechaHoraMadridAUtc(solicitud.fin);
   const nuevaCaducidad = ajustarFechaCaducidad(fechaCaducidad, dias);
   if (!inicioIso || !finIso || !nuevaCaducidad) {
-    return { ok: false, codigo: "FECHAS_INVALIDAS", maximoDias: disponibles };
+    return { ok: false, codigo: "FECHAS_INVALIDAS" };
   }
 
   return {
@@ -322,6 +317,7 @@ export function evaluarSolicitudPausa(
     finDia: solicitud.fin,
     fechaCaducidadAnterior: fechaCaducidad,
     fechaCaducidadNueva: nuevaCaducidad,
+    extensionInmediata: solicitud.inicio === hoy,
   };
 }
 
@@ -342,7 +338,11 @@ export function evaluarDesbloqueoPausa(
   const transcurridos = Math.max(0, diasCalendarioEntreFechas(inicioDia, hoy));
   const reales = Math.min(solicitados, transcurridos);
   const devueltos = solicitados - reales;
-  const nuevaCaducidad = ajustarFechaCaducidad(usuario.fechaCaducidad, -devueltos);
+  const extensionAplicada = usuario.pausaExtensionAplicada ?? true;
+  const nuevaCaducidad = ajustarFechaCaducidad(
+    usuario.fechaCaducidad,
+    extensionAplicada ? -devueltos : reales,
+  );
   if (!nuevaCaducidad) return { ok: false, codigo: "FECHAS_INVALIDAS" };
 
   return {

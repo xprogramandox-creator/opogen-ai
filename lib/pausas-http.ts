@@ -37,10 +37,6 @@ export function respuestaErrorPausa(
     case "FECHAS_INVALIDAS":
       mensaje = "El rango de fechas no es válido.";
       break;
-    case "LIMITE_CADUCIDAD":
-      estado = 409;
-      mensaje = `Solo puedes pausar hasta ${resultado.maximoDias ?? 0} días, los que quedan hasta tu caducidad.`;
-      break;
     case "PAUSA_MAXIMA":
       mensaje = `La duración máxima para este tipo de pausa es de ${resultado.maximoDias ?? 30} días.`;
       break;

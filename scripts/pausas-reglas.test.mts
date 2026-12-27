@@ -65,26 +65,32 @@ test("semestral: una pausa de 1 a 30 días y extensión de caducidad", () => {
   if (!segundo.ok) assert.equal(segundo.codigo, "SIN_PAUSAS");
 });
 
-test("semestral: no permite más de 30 días ni más días de los que quedan", () => {
-  const demasiado = evaluarSolicitudPausa(usuarioSemestral(), {
+test("reloj congelado: semestral con 10 días restantes puede pausar 28 días", () => {
+  const usuario = usuarioSemestral({
+    fechaCaducidad: "2026-06-11T10:00:00.000Z", // quedan 10 días desde el 1 de junio
+  });
+  const resultado = evaluarSolicitudPausa(usuario, {
     inicio: "2026-06-01",
-    fin: "2026-07-02",
+    fin: "2026-06-29",
     ahora: AHORA,
   });
+  assert.equal(resultado.ok, true);
+  if (!resultado.ok) return;
+  assert.equal(resultado.tipo, "semestral");
+  assert.equal(resultado.dias, 28);
+  assert.equal(resultado.fechaCaducidadNueva, "2026-07-09T10:00:00.000Z");
+  assert.equal(resultado.extensionInmediata, true);
+});
+
+test("semestral: sigue limitado a 30 días por el máximo del plan", () => {
+  const demasiado = evaluarSolicitudPausa(
+    usuarioSemestral({ fechaCaducidad: "2026-06-20T10:00:00.000Z" }),
+    { inicio: "2026-06-01", fin: "2026-07-02", ahora: AHORA },
+  );
   assert.equal(demasiado.ok, false);
   if (!demasiado.ok) {
-    assert.equal(demasiado.codigo, "LIMITE_CADUCIDAD");
-    assert.equal(demasiado.maximoDias, 19);
-  }
-
-  const limite = evaluarSolicitudPausa(
-    usuarioSemestral({ fechaCaducidad: "2026-07-05T10:00:00.000Z" }),
-    { inicio: "2026-06-01", fin: "2026-07-06", ahora: AHORA },
-  );
-  assert.equal(limite.ok, false);
-  if (!limite.ok) {
-    assert.equal(limite.codigo, "LIMITE_CADUCIDAD");
-    assert.equal(limite.maximoDias, 34);
+    assert.equal(demasiado.codigo, "PAUSA_MAXIMA");
+    assert.equal(demasiado.maximoDias, 30);
   }
 });
 
@@ -176,16 +182,47 @@ test("anual B: no disponible con una sola pausa restante y redirige a A", () => 
   }
 });
 
-test("anual B: si quedan <=30 días de caducidad se comunica el límite y sugiere A", () => {
+test("reloj congelado: anual B también se concede con solo 10 días restantes", () => {
   const resultado = evaluarSolicitudPausa(
-    usuarioSemestral({ planContratado: "anual", fechaCaducidad: "2026-06-20T10:00:00.000Z" }),
-    { inicio: "2026-06-01", fin: "2026-07-02", ahora: AHORA },
+    usuarioAnual({ fechaCaducidad: "2026-06-11T10:00:00.000Z" }),
+    { inicio: "2026-06-01", fin: "2026-07-16", ahora: AHORA },
   );
-  assert.equal(resultado.ok, false);
-  if (!resultado.ok) {
-    assert.equal(resultado.codigo, "LIMITE_CADUCIDAD");
-    assert.equal(resultado.maximoDias, 19);
-    assert.equal(resultado.tipoSugerido, "A");
+  assert.equal(resultado.ok, true);
+  if (!resultado.ok) return;
+  assert.equal(resultado.tipo, "B");
+  assert.equal(resultado.dias, 45);
+  assert.equal(resultado.fechaCaducidadNueva, "2026-07-26T10:00:00.000Z");
+});
+
+test("inicio futuro: no se extiende la caducidad hasta que la pausa empieza", () => {
+  const resultado = evaluarSolicitudPausa(
+    usuarioSemestral({ fechaCaducidad: "2026-06-20T10:00:00.000Z" }),
+    { inicio: "2026-06-05", fin: "2026-06-19", ahora: AHORA },
+  );
+  assert.equal(resultado.ok, true);
+  if (!resultado.ok) return;
+  assert.equal(resultado.extensionInmediata, false);
+  assert.equal(resultado.fechaCaducidadNueva, "2026-07-04T10:00:00.000Z");
+
+  const desbloqueoAntesDeEmpezar = evaluarDesbloqueoPausa(
+    usuarioSemestral({
+      pausasUsadas: 1,
+      pausaActiva: true,
+      pausaInicio: resultado.inicio,
+      pausaFin: resultado.fin,
+      pausaDiasSolicitados: 14,
+      pausaExtensionAplicada: false,
+      fechaCaducidad: "2026-06-20T10:00:00.000Z",
+    }),
+    AHORA,
+  );
+  assert.equal(desbloqueoAntesDeEmpezar.ok, true);
+  if (desbloqueoAntesDeEmpezar.ok) {
+    assert.equal(desbloqueoAntesDeEmpezar.diasReales, 0);
+    assert.equal(
+      desbloqueoAntesDeEmpezar.fechaCaducidadNueva,
+      "2026-06-20T10:00:00.000Z",
+    );
   }
 });
 
@@ -244,6 +281,27 @@ test("desbloqueo anticipado: devuelve días no pausados y permite 0 el mismo dí
     assert.equal(mismoDia.diasReales, 0);
     assert.equal(mismoDia.diasDevueltos, 15);
     assert.equal(mismoDia.fechaCaducidadNueva, "2026-06-20T10:00:00.000Z");
+  }
+});
+
+test("desbloqueo con extensión diferida suma solo los días reales a la caducidad original", () => {
+  const base = usuarioSemestral({
+    pausasUsadas: 1,
+    pausaActiva: true,
+    pausaInicio: "2026-05-31T22:00:00.000Z",
+    pausaFin: "2026-06-15T22:00:00.000Z",
+    pausaDiasSolicitados: 15,
+    pausaExtensionAplicada: false,
+    fechaCaducidad: "2026-06-20T10:00:00.000Z",
+  });
+  const resultado = evaluarDesbloqueoPausa(
+    base,
+    new Date("2026-06-06T10:00:00.000Z"),
+  );
+  assert.equal(resultado.ok, true);
+  if (resultado.ok) {
+    assert.equal(resultado.diasReales, 5);
+    assert.equal(resultado.fechaCaducidadNueva, "2026-06-25T10:00:00.000Z");
   }
 });
 

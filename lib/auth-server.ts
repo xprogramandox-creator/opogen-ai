@@ -62,6 +62,7 @@ export type UsuarioRegistrado = {
   pausaFin?: string;
   pausaDiasSolicitados?: number;
   pausaDiasReales?: number;
+  pausaExtensionAplicada?: boolean;
   nombreCompleto?: string;
   documentoIdentidad?: string;
   tipoDocumento?: TipoDocumento;
@@ -245,6 +246,11 @@ export function serializarDatos(usuario: UsuarioRegistrado): string {
   if (usuario.pausaDiasReales !== undefined) {
     lineas.push(`PausaDiasReales: ${usuario.pausaDiasReales}`);
   }
+  if (usuario.pausaExtensionAplicada !== undefined) {
+    lineas.push(
+      `PausaExtensionAplicada: ${usuario.pausaExtensionAplicada ? "true" : "false"}`,
+    );
+  }
   if (usuario.nombreCompleto) {
     lineas.push(`NombreCompleto: ${usuario.nombreCompleto}`);
   }
@@ -364,6 +370,14 @@ function parsearDatos(
   const pausaDiasReales = pausaDiasRealesStr
     ? Number(pausaDiasRealesStr)
     : undefined;
+  const pausaExtensionAplicadaTexto = valores
+    .get("pausaextensionaplicada")
+    ?.trim()
+    .toLowerCase();
+  const pausaExtensionAplicada =
+    pausaExtensionAplicadaTexto === undefined
+      ? undefined
+      : pausaExtensionAplicadaTexto === "true";
   const dni = valores.get("dni")?.trim() || undefined;
   const nombreCompletoGuardado =
     valores.get("nombrecompleto")?.trim() || undefined;
@@ -457,6 +471,7 @@ function parsearDatos(
       typeof pausaDiasReales === "number" && Number.isFinite(pausaDiasReales)
         ? pausaDiasReales
         : undefined,
+    pausaExtensionAplicada,
     nombreCompleto,
     documentoIdentidad,
     tipoDocumento,
@@ -977,6 +992,7 @@ export async function actualizarPlanContratado(
     usuario.pausaFin = undefined;
     usuario.pausaDiasSolicitados = 0;
     usuario.pausaDiasReales = 0;
+    usuario.pausaExtensionAplicada = false;
 
     await writeFile(
       rutaArchivoUsuario(clave, usuario.rol),
