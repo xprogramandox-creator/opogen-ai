@@ -507,7 +507,8 @@
     "studentProfileFpMedio": "Intermediate VET",
     "studentProfileFpSuperior": "Higher VET",
     "studentProfilePosgrado": "Postgraduate",
-    "studentProfileOtro": "Other / general"
+    "studentProfileOtro": "Other / general",
+    "questionsHelp": "Choose how many questions the exam will have."
   },
   "MiEspacio": {
     "newFolder": "New Folder",

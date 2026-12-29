@@ -507,7 +507,8 @@
     "studentProfileFpMedio": "FP de grado medio",
     "studentProfileFpSuperior": "FP de grado superior",
     "studentProfilePosgrado": "Posgrado",
-    "studentProfileOtro": "Otro / general"
+    "studentProfileOtro": "Otro / general",
+    "questionsHelp": "Elige cuántas preguntas tendrá el examen."
   },
   "MiEspacio": {
     "newFolder": "Nueva Carpeta",

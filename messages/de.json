@@ -507,7 +507,8 @@
     "studentProfileFpMedio": "FP mittleres Niveau",
     "studentProfileFpSuperior": "FP höheres Niveau",
     "studentProfilePosgrado": "Aufbaustudium",
-    "studentProfileOtro": "Sonstiges / allgemein"
+    "studentProfileOtro": "Sonstiges / allgemein",
+    "questionsHelp": "Wähle die Anzahl der Fragen für die Prüfung."
   },
   "MiEspacio": {
     "newFolder": "Neuer Ordner",

@@ -1036,10 +1036,10 @@ export default function Home() {
                     </label>
                   </div>
                 )}
-                <div className="grid grid-cols-1 gap-6 border-t border-[var(--th)] pt-6 md:grid-cols-2 xl:grid-cols-4">
-                  <div>
+                <div className="grid grid-cols-1 gap-6 border-t border-[var(--th)] pt-6 md:grid-cols-2 xl:grid-cols-2">
+                  <div className="min-w-0">
                     <label className="mb-2 block text-sm font-semibold text-[var(--txt2)]">{t("examType")}</label>
-                    <select value={tipoExamen} onChange={(e) => setTipoExamen(e.target.value as TipoExamen)} className="block w-full cursor-pointer rounded-lg border border-[var(--th)] bg-[var(--card2)] p-3 text-[var(--txt)] outline-none backdrop-blur-sm focus:border-[var(--azul)] focus:ring-2 focus:ring-[var(--azul)]/30">
+                    <select value={tipoExamen} onChange={(e) => setTipoExamen(e.target.value as TipoExamen)} className="block min-w-0 w-full cursor-pointer rounded-lg border border-[var(--th)] bg-[var(--card2)] p-3 text-[var(--txt)] outline-none backdrop-blur-sm focus:border-[var(--azul)] focus:ring-2 focus:ring-[var(--azul)]/30">
                       {TIPOS_EXAMEN.map((opcion) => (
                         <option key={opcion.id} value={opcion.id}>
                           {t(opcion.etiqueta)}
@@ -1048,9 +1048,9 @@ export default function Home() {
                     </select>
                     <p className="mt-2 text-xs text-[var(--txt3)]">{t("examTypeHelp")}</p>
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <label className="mb-2 block text-sm font-semibold text-[var(--txt2)]">{t("examLanguage")}</label>
-                    <select value={idioma} onChange={(e) => setIdioma(e.target.value)} className="block w-full cursor-pointer rounded-lg border border-[var(--th)] bg-[var(--card2)] p-3 text-[var(--txt)] outline-none backdrop-blur-sm focus:border-[var(--azul)] focus:ring-2 focus:ring-[var(--azul)]/30">
+                    <select value={idioma} onChange={(e) => setIdioma(e.target.value)} className="block min-w-0 w-full cursor-pointer rounded-lg border border-[var(--th)] bg-[var(--card2)] p-3 text-[var(--txt)] outline-none backdrop-blur-sm focus:border-[var(--azul)] focus:ring-2 focus:ring-[var(--azul)]/30">
                       {opcionesIdiomaExamen(locale).map((opcion) => (
                         <option key={opcion.id} value={opcion.id}>
                           {opcion.label}
@@ -1059,9 +1059,9 @@ export default function Home() {
                     </select>
                     <p className="mt-2 text-xs text-[var(--txt3)]">{t("languageHelp")}</p>
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <label className="mb-2 block text-sm font-semibold text-[var(--txt2)]">{t("questions")}</label>
-                    <select value={sesion ? preguntasSeleccionadas : "5"} onChange={(e) => setNumPreguntas(e.target.value)} disabled={!sesion || esFreemium} className="block w-full cursor-pointer rounded-lg border border-[var(--th)] bg-[var(--card2)] p-3 text-[var(--txt)] outline-none backdrop-blur-sm focus:border-[var(--azul)] focus:ring-2 focus:ring-[var(--azul)]/30 disabled:cursor-not-allowed disabled:opacity-70">
+                    <select value={sesion ? preguntasSeleccionadas : "5"} onChange={(e) => setNumPreguntas(e.target.value)} disabled={!sesion || esFreemium} className="block min-w-0 w-full cursor-pointer rounded-lg border border-[var(--th)] bg-[var(--card2)] p-3 text-[var(--txt)] outline-none backdrop-blur-sm focus:border-[var(--azul)] focus:ring-2 focus:ring-[var(--azul)]/30 disabled:cursor-not-allowed disabled:opacity-70">
                       {sesion ? (
                         esFreemium ? (
                           <option value={String(MAX_PREGUNTAS_FREEMIUM)}>
@@ -1096,10 +1096,11 @@ export default function Home() {
                         ) : null}
                       </>
                     )}
+                    <p className="mt-2 text-xs text-[var(--txt3)]">{t("questionsHelp")}</p>
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <label className="mb-2 block text-sm font-semibold text-[var(--txt2)]">{t("optionsCount")}</label>
-                    <select value={opcionesPorPregunta} onChange={(e) => setOpcionesPorPregunta(e.target.value)} className="block w-full cursor-pointer rounded-lg border border-[var(--th)] bg-[var(--card2)] p-3 text-[var(--txt)] outline-none backdrop-blur-sm focus:border-[var(--azul)] focus:ring-2 focus:ring-[var(--azul)]/30">
+                    <select value={opcionesPorPregunta} onChange={(e) => setOpcionesPorPregunta(e.target.value)} className="block min-w-0 w-full cursor-pointer rounded-lg border border-[var(--th)] bg-[var(--card2)] p-3 text-[var(--txt)] outline-none backdrop-blur-sm focus:border-[var(--azul)] focus:ring-2 focus:ring-[var(--azul)]/30">
                       <option value="4">{t("optionCount", { count: 4 })}</option>
                       <option value="3">{t("optionCountAdapted", { count: 3 })}</option>
                     </select>

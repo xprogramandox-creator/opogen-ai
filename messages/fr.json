@@ -507,7 +507,8 @@
     "studentProfileFpMedio": "FP niveau intermédiaire",
     "studentProfileFpSuperior": "FP niveau supérieur",
     "studentProfilePosgrado": "Post-graduation",
-    "studentProfileOtro": "Autre / général"
+    "studentProfileOtro": "Autre / général",
+    "questionsHelp": "Choisissez le nombre de questions de l'examen."
   },
   "MiEspacio": {
     "newFolder": "Nouveau dossier",

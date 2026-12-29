@@ -14,6 +14,7 @@ test("las etiquetas de tipoExamen, perfilEstudiante y opcionesPorPregunta existe
     "optionCount",
     "optionCountAdapted",
     "optionsHelp",
+    "questionsHelp",
     "examType",
     "examTypeHelp",
     "studentProfile",
