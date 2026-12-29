@@ -1,6 +1,12 @@
 import { NextResponse } from "next/server";
 import OpenAI from "openai";
-import { generarTextoGemini } from "@/lib/gemini";
+import { generarTextoGeminiConDetalle } from "@/lib/gemini";
+import {
+  generarExactamente,
+  type PedidoLoteIA,
+  type ProveedorIA,
+  type ResultadoLoteIA,
+} from "@/lib/generacion-exacta";
 import { MARCA_MARKDOWN } from "@/lib/markitdown";
 import { ThinkingLevel } from "@google/genai";
 import {
@@ -42,18 +48,15 @@ export const maxDuration = 150;
    ========================================================= */
 
 const MAX_TEXTO_TOTAL = 700_000;
-const MAX_TEXTO_POR_DOCUMENTO = 80_000;
 const MAX_TAMANO_CUERPO = 3_500_000;
 
 const MAX_PREGUNTAS = 120;
 const MAX_EVITAR = 120;
-const MAX_PREGUNTAS_POR_LOTE = 5;
-const MAX_TRABAJOS_PARALELOS = 3;
+const MAX_INTENTOS_GENERACION = 15;
 
-const TAMANO_SEGMENTO = 3_000;
-const CORTO_DURO_MS = 45_000;
-const TIMEOUT_PROVEEDOR_MS = 40_000;
-const TIMEOUT_GEMINI_MS = 40_000;
+const CORTO_DURO_MS = 50_000;
+const TIMEOUT_PROVEEDOR_MS = 25_000;
+const TIMEOUT_GEMINI_MS = 25_000;
 const MAX_TEXTO_GEMINI = 15_000;
 
 const PETICIONES_POR_MINUTO = 8;
@@ -281,12 +284,6 @@ type Trabajador = {
   timeoutMs: number;
 };
 
-type DocumentoTrabajo = {
-  indice: number;
-  nombre: string;
-  segmentos: string[];
-};
-
 type Trabajo = {
   id: number;
   documento: number;
@@ -296,30 +293,20 @@ type Trabajo = {
   tema: string;
 };
 
-type ResultadoTrabajo = {
-  preguntas: Pregunta[];
-  deficit: number;
-};
-
-type InfoLlamadas = {
-  errores: string[];
-  esperas: number[];
-  huboCuota: boolean;
-  sinTiempo: boolean;
-  /** Llamadas que han agotado su tiempo (para devolver 504 si no hay nada). */
-  timeouts: number;
-};
-
 type ResultadoProveedor =
   | {
       exito: true;
       preguntas: Pregunta[];
+      finishReason?: string;
+      truncado?: boolean;
     }
   | {
       exito: false;
       error: string;
       status?: number;
       esperaSeg?: number;
+      finishReason?: string;
+      truncado?: boolean;
     };
 
 /* =========================================================
@@ -349,11 +336,6 @@ const TRABAJADORES: Trabajador[] = [
     timeoutMs: TIMEOUT_GEMINI_MS,
   },
 ];
-
-const enfriamiento = new Map<string, number>();
-
-// Número de tareas que cada proveedor está procesando actualmente.
-const cargaProveedores = new Map<string, number>();
 
 const limitePorIp = new Map<
   string,
@@ -466,50 +448,6 @@ function normalizarTexto(texto: string): string {
     .replace(/[^a-z0-9\s]/g, " ")
     .replace(/\s+/g, " ")
     .trim();
-}
-
-function esCasiDuplicada(
-  clave: string,
-  historial: string[],
-): boolean {
-  const palabrasNuevas = new Set(
-    normalizarTexto(clave)
-      .split(" ")
-      .filter((palabra) => palabra.length > 3),
-  );
-
-  if (palabrasNuevas.size === 0) {
-    return false;
-  }
-
-  for (const previa of historial) {
-    const palabrasPrevias = new Set(
-      normalizarTexto(previa)
-        .split(" ")
-        .filter((palabra) => palabra.length > 3),
-    );
-
-    if (palabrasPrevias.size === 0) {
-      continue;
-    }
-
-    let comunes = 0;
-
-    for (const palabra of palabrasNuevas) {
-      if (palabrasPrevias.has(palabra)) {
-        comunes++;
-      }
-    }
-
-    const union =
-      palabrasNuevas.size + palabrasPrevias.size - comunes;
-
-    if (union > 0 && comunes / union >= 0.7) {
-      return true;
-    }
-  }
-
-  return false;
 }
 
 function indiceCorrecta(valor: unknown): number | null {
@@ -678,288 +616,6 @@ function estadoError(error: unknown): number | undefined {
   return typeof status === "number" ? status : undefined;
 }
 
-function esperaDeCuota(detalle: string): number {
-  const coincidencia = detalle.match(
-    /try again in ([\d.]+)\s*s/i,
-  );
-
-  if (coincidencia) {
-    return Math.max(1, Math.ceil(Number(coincidencia[1])));
-  }
-
-  const esperaMinima = detalle.match(
-    /wait\s+([\d.]+)\s*s/i,
-  );
-
-  if (esperaMinima) {
-    return Math.max(1, Math.ceil(Number(esperaMinima[1])));
-  }
-
-  return 60;
-}
-
-/* =========================================================
-   SEPARACIÓN Y SEGMENTACIÓN DEL CONTENIDO
-   ========================================================= */
-
-function separarDocumentos(texto: string): string[] {
-  const lineas = texto.split(/\r?\n/);
-  const marcadores: number[] = [];
-
-  const inicioDocumento =
-    /^---\s*INICIO DOCUMENTO\s+\d+\s*:\s*(.*?)\s*---$/;
-
-  const finDocumento =
-    /^---\s*FIN DOCUMENTO\s+\d+\s*---$/;
-
-  for (let i = 0; i < lineas.length; i++) {
-    if (inicioDocumento.test(lineas[i].trim())) {
-      marcadores.push(i);
-    }
-  }
-
-  if (marcadores.length === 0) {
-    return [texto];
-  }
-
-  const documentos: string[] = [];
-
-  for (let i = 0; i < marcadores.length; i++) {
-    const inicio = marcadores[i] + 1;
-    const fin =
-      i + 1 < marcadores.length
-        ? marcadores[i + 1]
-        : lineas.length;
-
-    const contenido = lineas
-      .slice(inicio, fin)
-      .filter((linea) => !finDocumento.test(linea.trim()))
-      .join("\n")
-      .trim();
-
-    if (contenido) {
-      documentos.push(contenido);
-    }
-  }
-
-  return documentos.length > 0 ? documentos : [texto];
-}
-
-function trocear(texto: string): string[] {
-  const limpio = texto.replace(/\r\n/g, "\n").trim();
-
-  if (!limpio) {
-    return [];
-  }
-
-  if (limpio.length <= TAMANO_SEGMENTO) {
-    return [limpio];
-  }
-
-  const trozos: string[] = [];
-  let restante = limpio;
-
-  while (restante.length > TAMANO_SEGMENTO) {
-    let corte = restante.lastIndexOf(
-      " ",
-      TAMANO_SEGMENTO,
-    );
-
-    if (corte < TAMANO_SEGMENTO * 0.5) {
-      corte = TAMANO_SEGMENTO;
-    }
-
-    const trozo = restante.slice(0, corte).trim();
-
-    if (trozo) {
-      trozos.push(trozo);
-    }
-
-    restante = restante.slice(corte).trimStart();
-  }
-
-  if (restante.trim()) {
-    trozos.push(restante.trim());
-  }
-
-  return trozos.filter((trozo) => trozo.length > 20);
-}
-
-function crearDocumentosTrabajo(
-  texto: string,
-): DocumentoTrabajo[] {
-  const documentos = separarDocumentos(texto);
-
-  return documentos
-    .map((documento, indice) => {
-      const recortado = documento.slice(
-        0,
-        MAX_TEXTO_POR_DOCUMENTO,
-      );
-
-      return {
-        indice,
-        nombre: `Documento ${indice + 1}`,
-        segmentos: trocear(recortado),
-      };
-    })
-    .filter((documento) => documento.segmentos.length > 0);
-}
-
-function construirContextoDocumento(
-  documento: DocumentoTrabajo,
-  posicion: number,
-  totalPosiciones: number,
-  desplazamiento: number,
-): string {
-  const segmentos = documento.segmentos;
-
-  if (segmentos.length === 0) {
-    return "";
-  }
-
-  const indice = Math.floor(
-    (posicion * segmentos.length) / Math.max(1, totalPosiciones),
-  );
-
-  const indiceSeguro = Math.min(
-    segmentos.length - 1,
-    Math.max(
-      0,
-      (indice + desplazamiento) % segmentos.length,
-    ),
-  );
-
-  return segmentos[indiceSeguro];
-}
-function crearTrabajos(
-  cantidad: number,
-  documentos: DocumentoTrabajo[],
-  desplazamiento = 0,
-  tema = "",
-): Trabajo[] {
-  if (cantidad <= 0 || documentos.length === 0) {
-    return [];
-  }
-
-  const numeroTrabajos = Math.max(
-    Math.ceil(cantidad / MAX_PREGUNTAS_POR_LOTE),
-    Math.min(documentos.length, cantidad),
-  );
-
-  const ordenDocumentos = [...documentos].sort(
-    (a, b) =>
-      b.segmentos.length - a.segmentos.length ||
-      a.indice - b.indice,
-  );
-
-  const espacios = new Map<number, number>();
-
-  if (numeroTrabajos >= ordenDocumentos.length) {
-    for (const documento of ordenDocumentos) {
-      espacios.set(documento.indice, 1);
-    }
-
-    let extra = numeroTrabajos - ordenDocumentos.length;
-    let indice = 0;
-
-    while (extra > 0) {
-      const documento = ordenDocumentos[
-        indice % ordenDocumentos.length
-      ];
-
-      espacios.set(
-        documento.indice,
-        (espacios.get(documento.indice) || 0) + 1,
-      );
-
-      extra--;
-      indice++;
-    }
-  } else {
-    for (let i = 0; i < numeroTrabajos; i++) {
-      const documento = ordenDocumentos[
-        (i + desplazamiento) % ordenDocumentos.length
-      ];
-
-      espacios.set(documento.indice, 1);
-    }
-  }
-
-  const trabajosPorDocumento = new Map<
-    number,
-    Array<{ texto: string; cantidad: number }>
-  >();
-
-  for (const documento of ordenDocumentos) {
-    const totalEspacios =
-      espacios.get(documento.indice) || 0;
-
-    if (totalEspacios === 0) {
-      continue;
-    }
-
-    const trabajos: Array<{
-      texto: string;
-      cantidad: number;
-    }> = [];
-
-    for (let posicion = 0; posicion < totalEspacios; posicion++) {
-      trabajos.push({
-        texto: construirContextoDocumento(
-          documento,
-          posicion,
-          totalEspacios,
-          desplazamiento,
-        ),
-        cantidad: 0,
-      });
-    }
-
-    trabajosPorDocumento.set(documento.indice, trabajos);
-  }
-
-  const intercalados: Array<{
-    documento: number;
-    texto: string;
-  }> = [];
-
-  const maximoEspacios = Math.max(
-    ...[...espacios.values()],
-    1,
-  );
-
-  for (let posicion = 0; posicion < maximoEspacios; posicion++) {
-    for (const documento of ordenDocumentos) {
-      const trabajos =
-        trabajosPorDocumento.get(documento.indice);
-
-      if (trabajos?.[posicion]) {
-        intercalados.push({
-          documento: documento.indice,
-          texto: trabajos[posicion].texto,
-        });
-      }
-    }
-  }
-
-  const base = Math.floor(
-    cantidad / Math.max(intercalados.length, 1),
-  );
-
-  const sobrante =
-    cantidad % Math.max(intercalados.length, 1);
-
-  return intercalados.map((trabajo, indice) => ({
-    id: desplazamiento * 100 + indice,
-    intento: 0,
-    documento: trabajo.documento,
-    texto: trabajo.texto,
-    cantidad: base + (indice < sobrante ? 1 : 0),
-    tema,
-  }));
-}
-
 /* =========================================================
    PROMPT Y RESPUESTA
    ========================================================= */
@@ -985,6 +641,7 @@ function construirPromptMarkdown(
   tipoEstudio: string,
 ): string {
   return `Genera exactamente ${cantidad} preguntas tipo test sobre el siguiente Markdown.
+El array JSON debe tener exactamente ${cantidad} elementos. No te saltes ninguna.
 Nivel: ${tipoEstudio}. Idioma: ${idioma}.
 No repitas: ${evitar || "ninguna"}.
 ${REGLA_PREGUNTAS_DIRECTAS}
@@ -1061,6 +718,7 @@ ${reglaHistoria}
 
 INSTRUCCIONES:
 - Genera exactamente ${cantidad} preguntas nuevas y distintas (sesión ${semilla}).
+- El array JSON debe tener exactamente ${cantidad} elementos. No te saltes ninguna.
 - La franja de edad obligatoria es ${edadNino || tipoEstudio}; no mezcles ejemplos de otras edades.
 - No repitas: ${evitar}
 - Preguntas y opciones cortas, claras y autocontenidas.
@@ -1212,6 +870,8 @@ Es OBLIGATORIO que TODAS las preguntas traten exclusivamente sobre el tema '${tr
 
   try {
     let contenido: string | undefined;
+    let finishReason: string | undefined;
+    let truncado = false;
 
     if (trabajador.nombre === "Gemini") {
       console.log(
@@ -1219,7 +879,7 @@ Es OBLIGATORIO que TODAS las preguntas traten exclusivamente sobre el tema '${tr
         prompt,
       );
 
-      const respuestaTexto = await generarTextoGemini({
+      const respuestaGemini = await generarTextoGeminiConDetalle({
         apiKey: trabajador.apiKey,
         modelo: trabajador.modelo,
         systemInstruction: instruccionesSistema,
@@ -1230,6 +890,9 @@ Es OBLIGATORIO que TODAS las preguntas traten exclusivamente sobre el tema '${tr
         responseMimeType: "application/json",
         thinkingLevel: ThinkingLevel.LOW,
       });
+      const respuestaTexto = respuestaGemini.texto;
+      finishReason = respuestaGemini.finishReason;
+      truncado = /max_tokens|length/i.test(finishReason ?? "");
 
       console.log(
         "[DEBUG Gemini] Respuesta cruda:",
@@ -1259,18 +922,23 @@ Es OBLIGATORIO que TODAS las preguntas traten exclusivamente sobre el tema '${tr
             },
           ],
           temperature: 0.55,
-          max_tokens: 2_000,
+          max_tokens: Math.max(2_000, Math.min(8_000, trabajo.cantidad * 700)),
+          response_format: { type: "json_object" },
         },
         { signal: AbortSignal.timeout(timeout) },
       );
 
       contenido = completion.choices?.[0]?.message?.content ?? undefined;
+      finishReason = completion.choices?.[0]?.finish_reason ?? undefined;
+      truncado = /length/i.test(finishReason ?? "");
     }
 
     if (!contenido || !contenido.trim()) {
       return {
         exito: false,
         error: "El proveedor devolvió una respuesta vacía.",
+        finishReason,
+        truncado,
       };
     }
 
@@ -1283,12 +951,16 @@ Es OBLIGATORIO que TODAS las preguntas traten exclusivamente sobre el tema '${tr
       return {
         exito: false,
         error: "El proveedor no devolvió preguntas válidas.",
+        finishReason,
+        truncado,
       };
     }
 
     return {
       exito: true,
       preguntas: preguntas.slice(0, trabajo.cantidad),
+      finishReason,
+      truncado,
     };
   } catch (error) {
     return {
@@ -1297,333 +969,6 @@ Es OBLIGATORIO que TODAS las preguntas traten exclusivamente sobre el tema '${tr
       status: estadoError(error),
     };
   }
-}
-function marcarEnfriamiento(
-  trabajador: Trabajador,
-  segundos: number,
-): void {
-  const duracion = Math.min(
-    15 * 60_000,
-    Math.max(1_000, segundos * 1_000),
-  );
-
-  enfriamiento.set(
-    trabajador.nombre,
-    Date.now() + duracion,
-  );
-}
-
-function proveedoresDisponibles(
-  activos: Trabajador[],
-  preferido: number,
-  principal?: string,
-): Trabajador[] {
-  if (activos.length === 0) {
-    return [];
-  }
-
-  const ahora = Date.now();
-
-  const libres = activos.filter(
-    (trabajador) =>
-      (enfriamiento.get(trabajador.nombre) || 0) <= ahora,
-  );
-
-  if (libres.length === 0) {
-    return [];
-  }
-
-  const total = activos.length;
-  const inicioPreferido =
-    ((preferido % total) + total) % total;
-
-  const posicionPreferida = new Map<string, number>();
-
-  activos.forEach((trabajador, indice) => {
-    posicionPreferida.set(
-      trabajador.nombre,
-      (indice - inicioPreferido + total) % total,
-    );
-  });
-
-  const ordenados = [...libres].sort((a, b) => {
-    const cargaA = cargaProveedores.get(a.nombre) || 0;
-    const cargaB = cargaProveedores.get(b.nombre) || 0;
-
-    if (cargaA !== cargaB) {
-      return cargaA - cargaB;
-    }
-
-    const posicionA =
-      posicionPreferida.get(a.nombre) || 0;
-    const posicionB =
-      posicionPreferida.get(b.nombre) || 0;
-
-    if (posicionA !== posicionB) {
-      return posicionA - posicionB;
-    }
-
-    return a.nombre.localeCompare(b.nombre);
-  });
-
-  if (principal) {
-    const indicePrincipal = ordenados.findIndex(
-      (trabajador) => trabajador.nombre === principal,
-    );
-
-    if (indicePrincipal > 0) {
-      const [elegido] = ordenados.splice(indicePrincipal, 1);
-      ordenados.unshift(elegido);
-    }
-  }
-
-  return ordenados;
-}
-
-/**
- * Distribución 80/20: DeepSeek como principal el 80% de las veces y Gemini
- * el 20% restante. El proveedor elegido queda primero para el primer intento;
- * el resto del array define el orden de fallback.
- */
-function ordenarProveedoresPorSorteo(
-  activos: Trabajador[],
-): Trabajador[] {
-  const sorteo = Math.random() * 100;
-  const nombreSorteado = sorteo <= 20 ? "Gemini" : "DeepSeek";
-
-  const principal =
-    activos.find(
-      (trabajador) => trabajador.nombre === nombreSorteado,
-    ) ?? activos[0];
-
-  const ordenFallback = ["DeepSeek", "Gemini"]
-    .filter((nombre) => nombre !== principal.nombre)
-    .map((nombre) =>
-      activos.find((trabajador) => trabajador.nombre === nombre),
-    )
-    .filter((trabajador): trabajador is Trabajador =>
-      Boolean(trabajador),
-    );
-
-  const resto = activos.filter(
-    (trabajador) =>
-      trabajador.nombre !== principal.nombre &&
-      !ordenFallback.some(
-        (candidato) => candidato.nombre === trabajador.nombre,
-      ),
-  );
-
-  console.log(
-    `[Generar] Sorteo: Usando ${principal.nombre} como principal (80/20).`,
-  );
-
-  return [principal, ...ordenFallback, ...resto];
-}
-
-async function esperarProveedorDisponible(
-  activos: Trabajador[],
-  preferido: number,
-  deadline: number,
-  principal?: string,
-): Promise<Trabajador | null> {
-  const disponibles = proveedoresDisponibles(
-    activos,
-    preferido,
-    principal,
-  );
-
-  if (disponibles.length > 0) {
-    return disponibles[0];
-  }
-
-  const ahora = Date.now();
-
-  const siguienteRecuperacion = activos
-    .map((trabajador) => ({
-      trabajador,
-      recuperacion:
-        enfriamiento.get(trabajador.nombre) || ahora,
-    }))
-    .filter((elemento) => elemento.recuperacion > ahora)
-    .sort(
-      (a, b) => a.recuperacion - b.recuperacion,
-    )[0];
-
-  if (!siguienteRecuperacion) {
-    return null;
-  }
-
-  const esperaMs = Math.max(
-    0,
-    siguienteRecuperacion.recuperacion - ahora,
-  );
-
-  const tiempoRestante = deadline - ahora;
-
-  if (tiempoRestante <= esperaMs + 2_000) {
-    return null;
-  }
-
-  const esperaReal = Math.min(esperaMs + 100, 12_000);
-
-  await new Promise<void>((resolve) => {
-    setTimeout(resolve, esperaReal);
-  });
-
-  const nuevosDisponibles = proveedoresDisponibles(
-    activos,
-    preferido,
-  );
-
-  if (nuevosDisponibles.length > 0) {
-    return nuevosDisponibles[0];
-  }
-
-  return siguienteRecuperacion.trabajador;
-}
-async function ejecutarTrabajo(
-  trabajo: Trabajo,
-  activos: Trabajador[],
-  preferido: number,
-  deadline: number,
-  info: InfoLlamadas,
-  evitar: string,
-  tipoEstudio: string,
-  dificultad: string,
-  idioma: string,
-  esArcade: boolean,
-  edadNino: string,
-  principal?: string,
-): Promise<ResultadoTrabajo> {
-  let intentos = 0;
-  const maximoIntentos = Math.max(1, activos.length * 2);
-
-  while (intentos < maximoIntentos) {
-    const trabajador = await esperarProveedorDisponible(
-      activos,
-      preferido + intentos,
-      deadline,
-      intentos === 0 ? principal : undefined,
-    );
-
-    if (!trabajador) {
-      break;
-    }
-    intentos += 1;
-
-    const restante = deadline - Date.now();
-
-    if (restante <= 1_500) {
-      info.sinTiempo = true;
-      break;
-    }
-
-    const cargaActual =
-      cargaProveedores.get(trabajador.nombre) || 0;
-
-    cargaProveedores.set(
-      trabajador.nombre,
-      cargaActual + 1,
-    );
-
-    let resultado: ResultadoProveedor | undefined;
-
-    try {
-      resultado = await llamarProveedor(
-        trabajo,
-        trabajador,
-        restante,
-        tipoEstudio,
-        dificultad,
-        evitar,
-        idioma,
-        esArcade,
-        edadNino,
-      );
-    } finally {
-      const cargaRestante = Math.max(
-        0,
-        (cargaProveedores.get(trabajador.nombre) || 1) - 1,
-      );
-
-      if (cargaRestante === 0) {
-        cargaProveedores.delete(trabajador.nombre);
-      } else {
-        cargaProveedores.set(
-          trabajador.nombre,
-          cargaRestante,
-        );
-      }
-    }
-
-    if (!resultado) {
-      break;
-    }
-
-    if (resultado.exito) {
-      const preguntas = resultado.preguntas.slice(
-        0,
-        trabajo.cantidad,
-      );
-
-      return {
-        preguntas,
-        deficit: Math.max(
-          0,
-          trabajo.cantidad - preguntas.length,
-        ),
-      };
-    }
-
-    const detalle = resultado.error || 'Error desconocido';
-    const status = resultado.status || 0;
-
-    console.error(
-      `[Generar] ${trabajador.nombre} falló:`,
-      detalle.slice(0, 220),
-    );
-
-    info.errores.push(
-      `[${trabajador.nombre}] ${detalle}`,
-    );
-
-    const pareceCuota =
-      status === 429 ||
-      /\b429\b|rate limit|too many requests|cuota/i.test(
-        detalle,
-      );
-
-    if (pareceCuota) {
-      const espera = esperaDeCuota(detalle);
-
-      info.huboCuota = true;
-      info.esperas.push(espera);
-
-      marcarEnfriamiento(trabajador, espera);
-    } else if (
-      status === 401 ||
-      status === 403 ||
-      status === 404
-    ) {
-      marcarEnfriamiento(trabajador, 15 * 60);
-    } else if (status >= 500) {
-      marcarEnfriamiento(trabajador, 5);
-    } else if (
-      /timeout|timed out|abort|etimedout/i.test(detalle)
-    ) {
-      info.timeouts += 1;
-      marcarEnfriamiento(trabajador, 10);
-    } else if (status >= 400) {
-      marcarEnfriamiento(trabajador, 30);
-    } else {
-      marcarEnfriamiento(trabajador, 5);
-    }
-  }
-
-  return {
-    preguntas: [],
-    deficit: trabajo.cantidad,
-  };
 }
 /* =========================================================
    HANDLER
@@ -1905,51 +1250,19 @@ export async function POST(req: Request) {
     return null;
   }
 
-  // No hay caché de preguntas. Si el cliente ya aporta suficientes, se
-  // devuelven tal cual; si no, se generan todas las que falten contra la IA.
-  if (pool.length >= totalSolicitado) {
-    const estadoTests = await registrarUsoGeneracion();
-
-    const estadoLimite = !esKids && limiteInvitado
-      ? await registrarUsoInvitado(req, limiteInvitado)
-      : null;
-
-    return NextResponse.json(
-      {
-        preguntas: barajarPreguntas(
-          mezclar(pool).slice(0, totalSolicitado),
-        ),
-        completado: true,
-        faltan: 0,
-        idioma,
-        limiteInvitado: estadoLimite
-          ? describirLimiteInvitado(estadoLimite)
-          : undefined,
-        limiteTests: estadoTests
-          ? describirLimiteDiario(estadoTests)
-          : undefined,
-      },
-      {
-        headers: {
-          "Cache-Control": "no-store",
-        },
-      },
-    );
-  }
-
   const activosBase = TRABAJADORES.filter(
-    (trabajador) => trabajador.apiKey.length > 0,
+    (trabajador) =>
+      trabajador.apiKey.length > 0 &&
+      (trabajador.nombre === "DeepSeek" || trabajador.nombre === "Gemini"),
   );
 
-  if (activosBase.length === 0) {
-    return NextResponse.json(
-      {
-        error:
-          "No hay claves de IA configuradas en el servidor.",
-      },
-      { status: 503 },
-    );
-  }
+  const trabajadoresPorNombre = new Map<string, Trabajador>(
+    activosBase.map((trabajador) => [trabajador.nombre, trabajador]),
+  );
+
+  const proveedoresActivos: ProveedorIA[] = activosBase.map(
+    (trabajador) => trabajador.nombre as ProveedorIA,
+  );
 
   const claveGeneracion = usuario
     ? `usuario:${usuario.clave}`
@@ -1968,209 +1281,154 @@ export async function POST(req: Request) {
   }
 
   try {
-  const activos = ordenarProveedoresPorSorteo(activosBase);
+    const deadline = Date.now() + CORTO_DURO_MS;
 
-  const documentos = crearDocumentosTrabajo(texto);
-
-  if (documentos.length === 0) {
-    return NextResponse.json(
-      {
-        error:
-          "No se ha podido preparar el contenido de los apuntes.",
-      },
-      { status: 422 },
-    );
-  }
-
-  const info: InfoLlamadas = {
-    errores: [],
-    esperas: [],
-    huboCuota: false,
-    sinTiempo: false,
-    timeouts: 0,
-  };
-
-  const enunciadosVistos = new Set([
-    ...pool.map((pregunta) =>
-      normalizarTexto(pregunta.enunciado),
-    ),
-    ...clavesEvitar,
-  ]);
-
-  const historial = [
-    ...pool.map((pregunta) =>
-      normalizarTexto(pregunta.enunciado),
-    ),
-    ...clavesEvitar,
-  ];
-
-  const deadline = Date.now() + CORTO_DURO_MS;
-
-  const MAX_INTENTOS_POR_TRABAJO = 3;
-
-  const pendientes = crearTrabajos(
-    totalSolicitado - pool.length,
-    documentos,
-    0,
-    tema,
-  );
-
-  while (
-    pendientes.length > 0 &&
-    pool.length < totalSolicitado &&
-    Date.now() < deadline - 1_500
-  ) {
-    const lote = pendientes.splice(
-      0,
-      MAX_TRABAJOS_PARALELOS,
-    );
-
-    const resultados = await Promise.all(
-      lote.map((trabajo) =>
-        ejecutarTrabajo(
-          trabajo,
-          activos,
-          0,
-          deadline,
-          info,
-          construirEvitar(historial),
-          tipoEstudio,
-          dificultad,
-          idioma,
-          esArcade,
-          edadNino,
-          activos[0]?.nombre,
-        ),
-      ),
-    );
-
-    const trabajosParaReintentar: Trabajo[] = [];
-    let aceptadasRonda = 0;
-
-    for (let indice = 0; indice < resultados.length; indice++) {
-      const resultado = resultados[indice];
-      const trabajo = lote[indice];
-      let aceptadasTrabajo = 0;
-
-      for (const pregunta of resultado.preguntas) {
-        if (pool.length >= totalSolicitado) {
-          break;
-        }
-
-        const clavePregunta = normalizarTexto(
-          pregunta.enunciado,
-        );
-
-        if (!clavePregunta) {
-          continue;
-        }
-
-        if (enunciadosVistos.has(clavePregunta)) {
-          continue;
-        }
-
-        if (esCasiDuplicada(clavePregunta, historial)) {
-          continue;
-        }
-
-        enunciadosVistos.add(clavePregunta);
-        historial.push(clavePregunta);
-
-        pool.push(pregunta);
-
-        aceptadasTrabajo += 1;
-        aceptadasRonda += 1;
+    async function pedirLoteGeneracion(
+      pedido: PedidoLoteIA,
+    ): Promise<ResultadoLoteIA> {
+      const trabajador = trabajadoresPorNombre.get(pedido.proveedor);
+      if (!trabajador) {
+        return {
+          ok: false,
+          preguntas: [],
+          error: `El proveedor ${pedido.proveedor} no está configurado.`,
+        };
       }
 
-      const restanteTrabajo = Math.max(
-        0,
-        trabajo.cantidad - aceptadasTrabajo,
+      let textoLote = pedido.texto;
+      if (pedido.fase === "reformular" && pedido.preguntasBase?.length) {
+        textoLote = [
+          "PREGUNTAS YA GENERADAS (no las repitas literalmente; reformula y crea nuevas variantes sobre los mismos temas):",
+          ...pedido.preguntasBase.map(
+            (enunciado, indice) => `${indice + 1}. ${enunciado}`,
+          ),
+          "",
+          "=== MATERIAL ORIGINAL ===",
+          pedido.texto,
+        ].join("\n");
+      }
+
+      const trabajo: Trabajo = {
+        id: pedido.intento,
+        documento: 0,
+        texto: textoLote,
+        cantidad: pedido.cantidad,
+        intento: pedido.intento,
+        tema,
+      };
+
+      const limiteTiempo =
+        pedido.fase === "normal" ? deadline : deadline + 6_000;
+      const restante = limiteTiempo - Date.now();
+      if (restante <= 800) {
+        return {
+          ok: false,
+          preguntas: [],
+          error: "Tiempo de generación agotado.",
+        };
+      }
+
+      const tiempo =
+        pedido.fase === "normal"
+          ? restante
+          : Math.min(restante, 12_000);
+
+      const respuesta = await llamarProveedor(
+        trabajo,
+        trabajador,
+        tiempo,
+        tipoEstudio,
+        dificultad,
+        construirEvitar(pedido.evitar),
+        idioma,
+        esArcade,
+        edadNino,
       );
 
-      const siguienteIntento = trabajo.intento + 1;
-
-      if (
-        restanteTrabajo > 0 &&
-        pool.length < totalSolicitado &&
-        siguienteIntento < MAX_INTENTOS_POR_TRABAJO
-      ) {
-        trabajosParaReintentar.push({
-          ...trabajo,
-          id: trabajo.id + 101 * siguienteIntento,
-          cantidad: restanteTrabajo,
-          intento: siguienteIntento,
-        });
+      if (!respuesta.exito) {
+        return {
+          ok: false,
+          preguntas: [],
+          error: respuesta.error,
+          finishReason: respuesta.finishReason,
+          truncado: respuesta.truncado,
+        };
       }
+
+      return {
+        ok: true,
+        preguntas: respuesta.preguntas,
+        finishReason: respuesta.finishReason,
+        truncado: respuesta.truncado,
+      };
     }
 
-    if (trabajosParaReintentar.length > 0) {
-      pendientes.unshift(...trabajosParaReintentar);
-    }
+    const resultadoGeneracion = await generarExactamente({
+      solicitadas: totalSolicitado,
+      existentes: pool,
+      evitar,
+      texto,
+      proveedores: proveedoresActivos,
+      maxIntentos: MAX_INTENTOS_GENERACION,
+      deadline,
+      pedirLote: pedirLoteGeneracion,
+      log: (evento) => console.log("[GenerarExacto]", JSON.stringify(evento)),
+    });
 
     if (
-      aceptadasRonda === 0 &&
-      trabajosParaReintentar.length === 0
+      !resultadoGeneracion.ok ||
+      resultadoGeneracion.preguntas.length !== totalSolicitado
     ) {
-      break;
-    }
-  }
-  if (pool.length === 0) {
-    if (info.timeouts > 0 || info.sinTiempo) {
+      console.error("[GenerarExacto] No se alcanzaron las preguntas solicitadas", {
+        solicitadas: totalSolicitado,
+        obtenidas: resultadoGeneracion.preguntas.length,
+        intentos: resultadoGeneracion.intentos,
+        lotes: resultadoGeneracion.lotes,
+        emergencia: resultadoGeneracion.usadasEmergencia,
+      });
+
       return NextResponse.json(
         {
-          error: "IA_TIMEOUT",
-          codigo: "IA_TIMEOUT",
-          message:
-            "La IA está tardando más de lo normal. Vuelve a intentarlo en unos segundos.",
+          error:
+            "La IA está tardando más de lo normal. No se ha guardado ningún test incompleto; vuelve a intentarlo en unos segundos.",
+          codigo: "IA_ERROR",
+          reintentable: true,
         },
-        { status: 504 },
+        {
+          status: 503,
+          headers: { "Cache-Control": "no-store" },
+        },
       );
     }
 
+    // El uso y los límites solo se contabilizan cuando el test está completo
+    // con las N preguntas solicitadas.
+    const estadoTests = await registrarUsoGeneracion();
+    const estadoLimite = !esKids && limiteInvitado
+      ? await registrarUsoInvitado(req, limiteInvitado)
+      : null;
+
     return NextResponse.json(
       {
-        error: "No se han podido generar preguntas válidas.",
-        codigo: "IA_ERROR",
-      },
-      { status: 502 },
-    );
-  }
-
-  const faltan = Math.max(
-    0,
-    totalSolicitado - pool.length,
-  );
-
-  const estadoTests = await registrarUsoGeneracion();
-
-  const estadoLimite = !esKids && limiteInvitado
-    ? await registrarUsoInvitado(req, limiteInvitado)
-    : null;
-
-  return NextResponse.json(
-    {
-      preguntas: barajarPreguntas(
-        mezclar(pool).slice(
-          0,
-          totalSolicitado,
+        preguntas: barajarPreguntas(
+          mezclar(resultadoGeneracion.preguntas).slice(0, totalSolicitado),
         ),
-      ),
-      completado: faltan === 0,
-      faltan,
-      idioma,
-      limiteInvitado: estadoLimite
-        ? describirLimiteInvitado(estadoLimite)
-        : undefined,
-      limiteTests: estadoTests
-        ? describirLimiteDiario(estadoTests)
-        : undefined,
-    },
-    {
-      headers: {
-        "Cache-Control": "no-store",
+        completado: true,
+        faltan: 0,
+        idioma,
+        limiteInvitado: estadoLimite
+          ? describirLimiteInvitado(estadoLimite)
+          : undefined,
+        limiteTests: estadoTests
+          ? describirLimiteDiario(estadoTests)
+          : undefined,
       },
-    },
-  );
+      {
+        headers: {
+          "Cache-Control": "no-store",
+        },
+      },
+    );
   } finally {
     liberarGeneracion(claveGeneracion);
   }

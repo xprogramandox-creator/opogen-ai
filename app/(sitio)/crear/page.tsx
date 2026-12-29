@@ -476,7 +476,7 @@ export default function Home() {
         }),
         cache: "no-store",
       },
-      50_000,
+      75_000,
       t("errors.timeout"),
     );
 

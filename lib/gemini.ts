@@ -19,7 +19,7 @@ export function crearClienteGemini(
   });
 }
 
-type OpcionesGeneracionGemini = {
+export type OpcionesGeneracionGemini = {
   apiKey: string;
   modelo: string;
   systemInstruction: string;
@@ -31,7 +31,7 @@ type OpcionesGeneracionGemini = {
   thinkingLevel?: ThinkingLevel;
 };
 
-export async function generarTextoGemini({
+export async function generarTextoGeminiConDetalle({
   apiKey,
   modelo,
   systemInstruction,
@@ -41,7 +41,7 @@ export async function generarTextoGemini({
   timeoutMs,
   responseMimeType,
   thinkingLevel,
-}: OpcionesGeneracionGemini): Promise<string> {
+}: OpcionesGeneracionGemini): Promise<{ texto: string; finishReason?: string }> {
   const ai = crearClienteGemini(apiKey, timeoutMs);
 
   const respuesta = await ai.models.generateContent({
@@ -65,8 +65,8 @@ export async function generarTextoGemini({
     },
   });
 
+  const candidato = respuesta.candidates?.[0];
   const texto = (() => {
-    const candidato = respuesta.candidates?.[0];
     const partes = candidato?.content?.parts ?? [];
 
     const textoPartes = partes
@@ -99,5 +99,17 @@ export async function generarTextoGemini({
     throw new Error("Gemini devolvió una respuesta vacía.");
   }
 
-  return texto;
+  return {
+    texto,
+    finishReason: candidato?.finishReason
+      ? String(candidato.finishReason)
+      : undefined,
+  };
+}
+
+export async function generarTextoGemini(
+  opciones: OpcionesGeneracionGemini,
+): Promise<string> {
+  const respuesta = await generarTextoGeminiConDetalle(opciones);
+  return respuesta.texto;
 }
