@@ -1,0 +1,5 @@
+Contact: mailto:soporte@opogenai.com
+Expires: 2027-12-31T23:59:59.000Z
+Preferred-Languages: es, en
+Canonical: https://opogenai.com/.well-known/security.txt
+Policy: https://opogenai.com/es/legal/privacidad
