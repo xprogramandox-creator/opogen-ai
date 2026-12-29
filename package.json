@@ -15,8 +15,10 @@
     "cron:pausas": "node scripts/cron-pausas.mjs",
     "test:pausas": "node --test scripts/pausas-reglas.test.mts scripts/pausa-emails.test.mts",
     "test:csp": "node --test scripts/csp-report.test.mts",
-    "test:generacion": "node --test scripts/generacion-exacta.test.mts scripts/calidad-preguntas.test.mts",
-    "test:calidad": "node --test scripts/calidad-preguntas.test.mts"
+    "test:generacion": "node --test scripts/generacion-exacta.test.mts scripts/calidad-preguntas.test.mts scripts/tipos-examen.test.mts scripts/idiomas-crear.test.mts",
+    "test:calidad": "node --test scripts/calidad-preguntas.test.mts",
+    "test:tipos-examen": "node --test scripts/tipos-examen.test.mts",
+    "test:idiomas": "node --test scripts/idiomas-crear.test.mts"
   },
   "dependencies": {
     "@google/genai": "^2.32.0",

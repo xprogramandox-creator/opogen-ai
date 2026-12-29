@@ -10,6 +10,40 @@ entregar siempre el número de preguntas solicitado, no una cantidad parcial.
 - El cliente de `crear` envía la selección al endpoint y acepta preguntas de
   3 o 4 opciones. Los PDF y la normalización compartida también admiten ambas.
 
+### Tipo de examen y perfil del estudiante
+
+`tipoExamen` admite `oposicion` (por defecto si no se informa), `primaria`,
+`secundaria`, `bachillerato`, `universidad_fp` y `otro`. Cualquier otro valor
+devuelve `400 TIPO_EXAMEN_INVALIDO`.
+
+`perfilEstudiante` es opcional; si no se informa se aplica el valor por
+defecto del tipo de examen. Los perfiles permitidos dependen del tipo:
+
+- `oposicion`: `principiante`, `intermedio`, `avanzado`.
+- `primaria`: `1_primaria` ... `6_primaria`.
+- `secundaria`: `1_eso` ... `4_eso`.
+- `bachillerato`: `1_bachillerato`, `2_bachillerato`.
+- `universidad_fp`: `universidad`, `fp_grado_medio`, `fp_grado_superior`,
+  `posgrado`.
+- `otro`: `general`.
+
+Un perfil que no corresponde al tipo devuelve `400 PERFIL_INVALIDO`.
+
+El prompt se bifurca:
+
+- `oposicion`: mismas reglas de estilo oficial de oposiciones descritas
+  abajo.
+- Educación (`primaria`, `secundaria`, `bachillerato`, `universidad_fp`,
+  `otro`): preguntas adaptadas al nivel, con vocabulario y dificultad
+  adecuados, priorizando comprensión, aplicación y casos/problemas, sin exigir
+  cita normativa salvo que la fuente sea normativa. Se mantienen distractores
+  plausibles, opciones homogéneas, sin «todas/ninguna», explicación
+  obligatoria y prohibición de opinión, desarrollo abierto y doble negación.
+
+La pantalla de creación incluye los dos selectores (el de perfil cambia sus
+opciones al cambiar el tipo) y las etiquetas están traducidas en los seis
+idiomas.
+
 ## Proveedores
 
 - Orden principal: **DeepSeek**.

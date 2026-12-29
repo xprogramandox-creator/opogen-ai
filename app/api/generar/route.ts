@@ -9,8 +9,13 @@ import {
 } from "@/lib/generacion-exacta";
 import {
   distribucionCorrectas,
+  esFuenteNormativa,
   equilibrarCorrectas,
 } from "@/lib/calidad-preguntas";
+import {
+  validarParametrosExamen,
+  type TipoExamen,
+} from "@/lib/tipos-examen";
 import { MARCA_MARKDOWN } from "@/lib/markitdown";
 import { ThinkingLevel } from "@google/genai";
 import {
@@ -190,6 +195,33 @@ function reglasEstiloOficial(opcionesPorPregunta: number): string {
 - Cada pregunta debe tener exactamente ${opcionesPorPregunta} opciones. "correcta" es el índice numérico 0-${opcionesPorPregunta - 1}.
 - Si el texto de origen menciona una ley, un artículo o una norma, la pregunta o su explicación debe citar esa referencia.
 - No inventes datos, artículos ni afirmaciones que no estén respaldados por el material.`;
+}
+
+const NOMBRE_TIPO_EXAMEN: Record<TipoExamen, string> = {
+  oposicion: "Oposición",
+  primaria: "Primaria",
+  secundaria: "Secundaria",
+  bachillerato: "Bachillerato",
+  universidad_fp: "Universidad/FP",
+  otro: "Otro",
+};
+
+function reglasEstiloEducativo(
+  tipoExamen: TipoExamen,
+  perfilEstudiante: string,
+  opcionesPorPregunta: number,
+): string {
+  return `ESTILO EDUCATIVO (${NOMBRE_TIPO_EXAMEN[tipoExamen]} · perfil ${perfilEstudiante}):
+- Genera preguntas tipo test para el nivel educativo indicado por el perfil del estudiante, con vocabulario y dificultad adecuados a ese nivel.
+- Adapta la longitud, complejidad y vocabulario de enunciados y opciones al curso o perfil ${perfilEstudiante}.
+- Prioriza preguntas de comprensión, aplicación y resolución de casos o problemas, no solo de memoria, adaptadas a la materia y a los apuntes.
+- No exijas referencia normativa, salvo que el apunte sea de una materia jurídica o similar y lo justifique.
+- Mantén distractores plausibles, opciones homogéneas en longitud y categoría gramatical; no uses "todas las anteriores" ni "ninguna de las anteriores" (salvo excepción justificada y explícita).
+- Varía la posición de la respuesta correcta (A/B/C/D) de forma equilibrada a lo largo del test.
+- Evita preguntas de opinión o de desarrollo abierto. Cada pregunta debe incluir una explicación breve de 1-2 frases que justifique la respuesta correcta.
+- Cada pregunta debe evaluar un único hecho, concepto o aplicación; evita preguntas ambiguas, dobles negaciones y pistas innecesarias.
+- Cada pregunta debe tener exactamente ${opcionesPorPregunta} opciones. "correcta" es el índice numérico 0-${opcionesPorPregunta - 1}.
+- No inventes información que no esté respaldada por el material.`;
 }
 
 /** Alias aceptados para el campo `idioma` (todo lo no reconocido cae a español). */
@@ -672,6 +704,8 @@ function construirPromptMarkdown(
   tipoEstudio: string,
   opcionesPorPregunta = 4,
   estiloOficial = true,
+  tipoExamen: TipoExamen = "oposicion",
+  perfilEstudiante = "intermedio",
 ): string {
   const ejemploOpciones = JSON.stringify(
     Array.from({ length: opcionesPorPregunta }, (_, indice) =>
@@ -679,7 +713,9 @@ function construirPromptMarkdown(
     ),
   );
   const bloqueEstilo = estiloOficial
-    ? reglasEstiloOficial(opcionesPorPregunta)
+    ? tipoExamen === "oposicion"
+      ? reglasEstiloOficial(opcionesPorPregunta)
+      : reglasEstiloEducativo(tipoExamen, perfilEstudiante, opcionesPorPregunta)
     : REGLA_PREGUNTAS_DIRECTAS;
   return `Genera exactamente ${cantidad} preguntas tipo test sobre el siguiente Markdown.
 El array JSON debe tener exactamente ${cantidad} elementos. No te saltes ninguna.
@@ -710,6 +746,8 @@ export function construirPrompt(
   edadNino: string,
   opcionesPorPregunta = 4,
   estiloOficial = true,
+  tipoExamen: TipoExamen = "oposicion",
+  perfilEstudiante = "intermedio",
 ): string {
   const enfoque = edadNino
     ? `Actúa como un creador de tests educativos para la Zona Kids. Genera preguntas apropiadas para la franja de edad ${edadNino}; no uses ejemplos ni vocabulario de otras edades.`
@@ -747,7 +785,9 @@ export function construirPrompt(
     ),
   );
   const bloqueEstilo = estiloOficial
-    ? reglasEstiloOficial(opcionesPorPregunta)
+    ? tipoExamen === "oposicion"
+      ? reglasEstiloOficial(opcionesPorPregunta)
+      : reglasEstiloEducativo(tipoExamen, perfilEstudiante, opcionesPorPregunta)
     : REGLA_PREGUNTAS_DIRECTAS;
 
   return `${enfoque}
@@ -858,6 +898,8 @@ async function llamarProveedor(
   edadNino: string,
   opcionesPorPregunta = 4,
   estiloOficial = true,
+  tipoExamen: TipoExamen = "oposicion",
+  perfilEstudiante = "intermedio",
 ): Promise<ResultadoProveedor> {
   const timeout = Math.max(
     1_000,
@@ -895,6 +937,8 @@ Es OBLIGATORIO que TODAS las preguntas traten exclusivamente sobre el tema '${tr
         tipoEstudio,
         opcionesPorPregunta,
         estiloOficial,
+        tipoExamen,
+        perfilEstudiante,
       )
     : construirPrompt(
         trabajo.cantidad,
@@ -909,6 +953,8 @@ Es OBLIGATORIO que TODAS las preguntas traten exclusivamente sobre el tema '${tr
         edadNino,
         opcionesPorPregunta,
         estiloOficial,
+        tipoExamen,
+        perfilEstudiante,
       );
 
   const instruccionesSistema = esMaterialMarkdown
@@ -1290,6 +1336,18 @@ export async function POST(req: Request) {
   // Español salvo que el cliente envíe un idioma reconocido.
   const idioma = normalizarIdioma(body.idioma);
 
+  const parametrosExamen = validarParametrosExamen(
+    body.tipoExamen,
+    body.perfilEstudiante,
+  );
+  if (!parametrosExamen.ok) {
+    return NextResponse.json(
+      { error: parametrosExamen.error, codigo: parametrosExamen.codigo },
+      { status: 400, headers: { "Cache-Control": "no-store" } },
+    );
+  }
+  const { tipoExamen, perfilEstudiante } = parametrosExamen;
+
   const preguntasRecibidas = normalizarPreguntas(
     body.preguntasExistentes,
     opcionesPorPregunta,
@@ -1425,6 +1483,8 @@ export async function POST(req: Request) {
         edadNino,
         opcionesPorPregunta,
         !esArcade && !esKids,
+        tipoExamen,
+        perfilEstudiante,
       );
 
       if (!respuesta.exito) {
@@ -1455,6 +1515,10 @@ export async function POST(req: Request) {
       deadline,
       opcionesPorPregunta,
       validarCalidad: !esArcade && !esKids,
+      tipoExamen,
+      perfilEstudiante,
+      exigirReferenciaNormativa:
+        tipoExamen === "oposicion" || esFuenteNormativa(texto),
       pedirLote: pedirLoteGeneracion,
       log: (evento) => console.log("[GenerarExacto]", JSON.stringify(evento)),
     });
@@ -1511,6 +1575,8 @@ export async function POST(req: Request) {
         faltan: 0,
         idioma,
         opcionesPorPregunta,
+        tipoExamen,
+        perfilEstudiante,
         limiteInvitado: estadoLimite
           ? describirLimiteInvitado(estadoLimite)
           : undefined,

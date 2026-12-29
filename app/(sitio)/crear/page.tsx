@@ -16,6 +16,12 @@ import {
 } from "@/lib/tipos-estudio";
 import { opcionesIdiomaExamen } from "@/lib/idiomas-examen";
 import {
+  PERFIL_POR_DEFECTO,
+  PERFILES_POR_TIPO,
+  TIPOS_EXAMEN,
+  type TipoExamen,
+} from "@/lib/tipos-examen";
+import {
   MAX_PREGUNTAS_INVITADO,
   MAX_TESTS_INVITADO,
 } from "@/lib/limites-invitado-constantes";
@@ -323,6 +329,10 @@ export default function Home() {
   );
   const [numPreguntas, setNumPreguntas] = useState("10");
   const [opcionesPorPregunta, setOpcionesPorPregunta] = useState("4");
+  const [tipoExamen, setTipoExamen] = useState<TipoExamen>("oposicion");
+  const [perfilEstudiante, setPerfilEstudiante] = useState(
+    PERFIL_POR_DEFECTO.oposicion,
+  );
   const preguntasSeleccionadas = esFreemium
     ? String(MAX_PREGUNTAS_FREEMIUM)
     : numPreguntas;
@@ -482,6 +492,8 @@ export default function Home() {
           idioma,
           numPreguntas: String(pedidas),
           opcionesPorPregunta: Number(opcionesPorPregunta),
+          tipoExamen,
+          perfilEstudiante,
           evitar,
         }),
         cache: "no-store",
@@ -516,6 +528,14 @@ export default function Home() {
 
       if (d?.codigo === "DEMASIADAS_GENERACIONES" && typeof d.message === "string") {
         throw new Error(d.message);
+      }
+
+      if (d?.codigo === "TIPO_EXAMEN_INVALIDO") {
+        throw new Error(t("errors.invalidExamType"));
+      }
+
+      if (d?.codigo === "PERFIL_INVALIDO") {
+        throw new Error(t("errors.invalidProfile"));
       }
 
       if (d?.error === "IA_TIMEOUT" && typeof d.message === "string") {
@@ -1030,7 +1050,33 @@ export default function Home() {
                     </label>
                   </div>
                 )}
-                <div className="grid grid-cols-1 gap-6 border-t border-[var(--th)] pt-6 md:grid-cols-2 xl:grid-cols-4">
+                <div className="grid grid-cols-1 gap-6 border-t border-[var(--th)] pt-6 md:grid-cols-2 xl:grid-cols-3">
+                  <div>
+                    <label className="mb-2 block text-sm font-semibold text-[var(--txt2)]">{t("examType")}</label>
+                    <select value={tipoExamen} onChange={(e) => {
+                      const nuevo = e.target.value as TipoExamen;
+                      setTipoExamen(nuevo);
+                      setPerfilEstudiante(PERFIL_POR_DEFECTO[nuevo]);
+                    }} className="block w-full cursor-pointer rounded-lg border border-[var(--th)] bg-[var(--card2)] p-3 text-[var(--txt)] outline-none backdrop-blur-sm focus:border-[var(--azul)] focus:ring-2 focus:ring-[var(--azul)]/30">
+                      {TIPOS_EXAMEN.map((opcion) => (
+                        <option key={opcion.id} value={opcion.id}>
+                          {t(opcion.etiqueta)}
+                        </option>
+                      ))}
+                    </select>
+                    <p className="mt-2 text-xs text-[var(--txt3)]">{t("examTypeHelp")}</p>
+                  </div>
+                  <div>
+                    <label className="mb-2 block text-sm font-semibold text-[var(--txt2)]">{t("studentProfile")}</label>
+                    <select value={perfilEstudiante} onChange={(e) => setPerfilEstudiante(e.target.value)} className="block w-full cursor-pointer rounded-lg border border-[var(--th)] bg-[var(--card2)] p-3 text-[var(--txt)] outline-none backdrop-blur-sm focus:border-[var(--azul)] focus:ring-2 focus:ring-[var(--azul)]/30">
+                      {PERFILES_POR_TIPO[tipoExamen].map((opcion) => (
+                        <option key={opcion.id} value={opcion.id}>
+                          {t(opcion.etiqueta)}
+                        </option>
+                      ))}
+                    </select>
+                    <p className="mt-2 text-xs text-[var(--txt3)]">{t("studentProfileHelp")}</p>
+                  </div>
                   <div>
                     <label className="mb-2 block text-sm font-semibold text-[var(--txt2)]">{t("studyType")}</label>
                     <select value={tipoEstudio} onChange={(e) => setTipoEstudio(e.target.value)} className="block w-full cursor-pointer rounded-lg border border-[var(--th)] bg-[var(--card2)] p-3 text-[var(--txt)] outline-none backdrop-blur-sm focus:border-[var(--azul)] focus:ring-2 focus:ring-[var(--azul)]/30">

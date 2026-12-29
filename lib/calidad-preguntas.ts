@@ -10,6 +10,7 @@ export type OpcionesCalidad = {
   opcionesPorPregunta?: number;
   textoOrigen?: string;
   exigirExplicacion?: boolean;
+  exigirReferenciaNormativa?: boolean;
 };
 
 export type IncidenciaCalidad = {
@@ -41,6 +42,9 @@ const NEGACION_RE =
 
 const PREGUNTA_ABIERTA_RE =
   /\b(?:en\s+tu\s+opini[oó]n|seg[uú]n\s+tu\s+opini[oó]n|qu[eé]\s+opinas|qu[eé]\s+piensas|crees\s+que|consideras\s+que|reflexiona|desarrolla\s+(?:el|la|tu)|argumenta|valora\s+(?:el|la|tu)|con\s+tus\s+palabras|expresa\s+libremente|tu\s+opini[oó]n)\b/iu;
+
+const FUENTE_NORMATIVA_RE =
+  /\b(?:ley(?:\s+org[aá]nica)?\s+\d+\/\d{4}|real\s+decreto(?:\s+legislativo)?\s+\d+\/\d{4}|decreto(?:\s+legislativo)?\s+\d+\/\d{4}|constituci[oó]n\s+espa[nñ]ola|estatuto\s+(?:marco|de\s+autonom[ií]a)|art[ií]culos?\s+\d+|arts?\.\s*\d+)\b/iu;
 
 const PATRONES_BLOQUE: Array<{ nombre: string; regex: RegExp }> = [
   { nombre: "Constitución", regex: /\bconstituci[oó]n(?:\s+espa[nñ]ola)?\b/iu },
@@ -94,6 +98,11 @@ function tieneReferenciaNormativa(texto: string): boolean {
   const tiene = REFERENCIA_NORMATIVA.test(texto);
   REFERENCIA_NORMATIVA.lastIndex = 0;
   return tiene;
+}
+
+/** Indica si la fuente es claramente normativa (ley, artículo, estatuto...). */
+export function esFuenteNormativa(texto: string): boolean {
+  return FUENTE_NORMATIVA_RE.test(texto);
 }
 
 export function contarNegaciones(texto: string): number {
@@ -220,7 +229,7 @@ export function validarCalidadPregunta(
   }
 
   const referenciasFuente = extraerReferenciasNormativas(opciones.textoOrigen ?? "");
-  if (referenciasFuente.length > 0) {
+  if ((opciones.exigirReferenciaNormativa ?? true) && referenciasFuente.length > 0) {
     const textoPregunta = `${enunciado} ${explicacion}`;
     if (!tieneReferenciaNormativa(textoPregunta)) {
       anotar(
