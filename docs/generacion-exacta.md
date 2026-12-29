@@ -16,8 +16,22 @@ entregar siempre el número de preguntas solicitado, no una cantidad parcial.
 `secundaria`, `bachillerato`, `universidad_fp` y `otro`. Cualquier otro valor
 devuelve `400 TIPO_EXAMEN_INVALIDO`.
 
-`perfilEstudiante` es opcional; si no se informa se aplica el valor por
-defecto del tipo de examen. Los perfiles permitidos dependen del tipo:
+El cliente nuevo no envía `perfilEstudiante` ni `tipoEstudio`: se derivan de
+`tipoExamen`. Si un cliente antiguo los envía, se aceptan como opcionales y se
+validan; la ausencia no es un error.
+
+Valores derivados por defecto:
+
+| `tipoExamen` | `perfilEstudiante` | `tipoEstudio` |
+| --- | --- | --- |
+| `oposicion` | `intermedio` | `oposiciones` |
+| `primaria` | `6_primaria` | `primaria` |
+| `secundaria` | `3_eso` | `secundaria` |
+| `bachillerato` | `2_bachillerato` | `bachillerato` |
+| `universidad_fp` | `universidad` | `universidad` |
+| `otro` | `general` | `otro` |
+
+Los perfiles permitidos si se informan dependen del tipo:
 
 - `oposicion`: `principiante`, `intermedio`, `avanzado`.
 - `primaria`: `1_primaria` ... `6_primaria`.
@@ -40,8 +54,9 @@ El prompt se bifurca:
   plausibles, opciones homogéneas, sin «todas/ninguna», explicación
   obligatoria y prohibición de opinión, desarrollo abierto y doble negación.
 
-La pantalla de creación incluye los dos selectores (el de perfil cambia sus
-opciones al cambiar el tipo) y las etiquetas están traducidas en los seis
+La pantalla de creación solo pide tipo de examen, idioma, número de preguntas y
+opciones por pregunta; los antiguos selectores de perfil del estudiante y tipo
+de estudio ya no se muestran. Las etiquetas están traducidas en los seis
 idiomas.
 
 ## Proveedores

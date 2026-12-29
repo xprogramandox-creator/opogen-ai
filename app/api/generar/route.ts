@@ -13,6 +13,8 @@ import {
   equilibrarCorrectas,
 } from "@/lib/calidad-preguntas";
 import {
+  TIPO_ESTUDIO_CANONICO_POR_TIPO_EXAMEN,
+  TIPO_ESTUDIO_POR_TIPO_EXAMEN,
   validarParametrosExamen,
   type TipoExamen,
 } from "@/lib/tipos-examen";
@@ -1310,18 +1312,6 @@ export async function POST(req: Request) {
         ),
       );
 
-  const tipoSolicitado = normalizarTipoEstudio(
-    typeof body.tipoEstudio === "string"
-      ? body.tipoEstudio.trim().slice(0, 50)
-      : "General",
-  );
-
-  const tipoEstudio = TIPOS_ESTUDIO_PERMITIDOS.has(
-    tipoSolicitado,
-  )
-    ? tipoSolicitado
-    : "General";
-
   const dificultadSolicitada =
     typeof body.dificultad === "string"
       ? body.dificultad.trim().toLowerCase()
@@ -1347,6 +1337,22 @@ export async function POST(req: Request) {
     );
   }
   const { tipoExamen, perfilEstudiante } = parametrosExamen;
+
+  // Compatibilidad: si un cliente antiguo envía un tipoEstudio válido, se
+  // respeta. Los clientes nuevos no lo envían y se deriva de tipoExamen.
+  const tipoSolicitado = normalizarTipoEstudio(
+    typeof body.tipoEstudio === "string"
+      ? body.tipoEstudio.trim().slice(0, 50)
+      : "",
+  );
+  const tipoEstudioExplicito = TIPOS_ESTUDIO_PERMITIDOS.has(tipoSolicitado)
+    ? tipoSolicitado
+    : null;
+  const tipoEstudio =
+    tipoEstudioExplicito ?? TIPO_ESTUDIO_CANONICO_POR_TIPO_EXAMEN[tipoExamen];
+  const tipoEstudioDerivado = tipoEstudioExplicito
+    ? tipoEstudioExplicito.toLowerCase()
+    : TIPO_ESTUDIO_POR_TIPO_EXAMEN[tipoExamen];
 
   const preguntasRecibidas = normalizarPreguntas(
     body.preguntasExistentes,
@@ -1517,6 +1523,7 @@ export async function POST(req: Request) {
       validarCalidad: !esArcade && !esKids,
       tipoExamen,
       perfilEstudiante,
+      tipoEstudio: tipoEstudioDerivado,
       exigirReferenciaNormativa:
         tipoExamen === "oposicion" || esFuenteNormativa(texto),
       pedirLote: pedirLoteGeneracion,
@@ -1577,6 +1584,7 @@ export async function POST(req: Request) {
         opcionesPorPregunta,
         tipoExamen,
         perfilEstudiante,
+        tipoEstudio: tipoEstudioDerivado,
         limiteInvitado: estadoLimite
           ? describirLimiteInvitado(estadoLimite)
           : undefined,

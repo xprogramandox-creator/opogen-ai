@@ -54,6 +54,7 @@ export type OpcionesGeneracionExacta = {
   validarCalidad?: boolean;
   tipoExamen?: string;
   perfilEstudiante?: string;
+  tipoEstudio?: string;
   exigirReferenciaNormativa?: boolean;
   pedirLote: (pedido: PedidoLoteIA) => Promise<ResultadoLoteIA>;
   log?: (evento: EventoGeneracion) => void;
@@ -367,6 +368,7 @@ export async function generarExactamente(
   const validarCalidad = opciones.validarCalidad !== false;
   const tipoExamen = opciones.tipoExamen ?? "oposicion";
   const perfilEstudiante = opciones.perfilEstudiante ?? "intermedio";
+  const tipoEstudio = opciones.tipoEstudio ?? "oposiciones";
   const exigirReferenciaNormativa = opciones.exigirReferenciaNormativa ?? true;
   const ahora = opciones.ahora ?? (() => Date.now());
   const deadline = opciones.deadline ?? ahora() + 52_000;
@@ -475,6 +477,7 @@ export async function generarExactamente(
     validarCalidad,
     tipoExamen,
     perfilEstudiante,
+    tipoEstudio,
     distribucionInicial: reparto.map((bloque, indice) => ({
       bloque: bloque.nombre,
       aceptadas: porBloque[indice],
@@ -733,6 +736,7 @@ export async function generarExactamente(
     bloques: bloquesFinales,
     tipoExamen,
     perfilEstudiante,
+    tipoEstudio,
   });
   return {
     ok,

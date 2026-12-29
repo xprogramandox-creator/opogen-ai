@@ -10,13 +10,8 @@ import { useNotification } from "@/components/NotificationProvider";
 import { guardarTestCompletado } from "@/lib/historial-tests";
 import { mensajeError } from "@/lib/errores";
 import { comprimirImagen, prepararArchivos } from "@/lib/imagenes";
-import {
-  opcionesTipoEstudio,
-} from "@/lib/tipos-estudio";
 import { opcionesIdiomaExamen } from "@/lib/idiomas-examen";
 import {
-  PERFIL_POR_DEFECTO,
-  PERFILES_POR_TIPO,
   TIPOS_EXAMEN,
   type TipoExamen,
 } from "@/lib/tipos-examen";
@@ -320,16 +315,12 @@ export default function Home() {
   const [archivos, setArchivos] = useState<File[]>([]);
   const [textoPegado, setTextoPegado] = useState("");
   const [foto, setFoto] = useState<File | null>(null);
-  const [tipoEstudio, setTipoEstudio] = useState<string>("oposiciones");
   const [idioma, setIdioma] = useState(
     () => IDIOMA_POR_LOCALE[locale] ?? "español",
   );
   const [numPreguntas, setNumPreguntas] = useState("10");
   const [opcionesPorPregunta, setOpcionesPorPregunta] = useState("4");
   const [tipoExamen, setTipoExamen] = useState<TipoExamen>("oposicion");
-  const [perfilEstudiante, setPerfilEstudiante] = useState(
-    PERFIL_POR_DEFECTO.oposicion,
-  );
   const preguntasSeleccionadas = esFreemium
     ? String(MAX_PREGUNTAS_FREEMIUM)
     : numPreguntas;
@@ -485,12 +476,10 @@ export default function Home() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           texto,
-          tipoEstudio,
           idioma,
           numPreguntas: String(pedidas),
           opcionesPorPregunta: Number(opcionesPorPregunta),
           tipoExamen,
-          perfilEstudiante,
           evitar,
         }),
         cache: "no-store",
@@ -1047,14 +1036,10 @@ export default function Home() {
                     </label>
                   </div>
                 )}
-                <div className="grid grid-cols-1 gap-6 border-t border-[var(--th)] pt-6 md:grid-cols-2 xl:grid-cols-3">
+                <div className="grid grid-cols-1 gap-6 border-t border-[var(--th)] pt-6 md:grid-cols-2 xl:grid-cols-4">
                   <div>
                     <label className="mb-2 block text-sm font-semibold text-[var(--txt2)]">{t("examType")}</label>
-                    <select value={tipoExamen} onChange={(e) => {
-                      const nuevo = e.target.value as TipoExamen;
-                      setTipoExamen(nuevo);
-                      setPerfilEstudiante(PERFIL_POR_DEFECTO[nuevo]);
-                    }} className="block w-full cursor-pointer rounded-lg border border-[var(--th)] bg-[var(--card2)] p-3 text-[var(--txt)] outline-none backdrop-blur-sm focus:border-[var(--azul)] focus:ring-2 focus:ring-[var(--azul)]/30">
+                    <select value={tipoExamen} onChange={(e) => setTipoExamen(e.target.value as TipoExamen)} className="block w-full cursor-pointer rounded-lg border border-[var(--th)] bg-[var(--card2)] p-3 text-[var(--txt)] outline-none backdrop-blur-sm focus:border-[var(--azul)] focus:ring-2 focus:ring-[var(--azul)]/30">
                       {TIPOS_EXAMEN.map((opcion) => (
                         <option key={opcion.id} value={opcion.id}>
                           {t(opcion.etiqueta)}
@@ -1062,28 +1047,6 @@ export default function Home() {
                       ))}
                     </select>
                     <p className="mt-2 text-xs text-[var(--txt3)]">{t("examTypeHelp")}</p>
-                  </div>
-                  <div>
-                    <label className="mb-2 block text-sm font-semibold text-[var(--txt2)]">{t("studentProfile")}</label>
-                    <select value={perfilEstudiante} onChange={(e) => setPerfilEstudiante(e.target.value)} className="block w-full cursor-pointer rounded-lg border border-[var(--th)] bg-[var(--card2)] p-3 text-[var(--txt)] outline-none backdrop-blur-sm focus:border-[var(--azul)] focus:ring-2 focus:ring-[var(--azul)]/30">
-                      {PERFILES_POR_TIPO[tipoExamen].map((opcion) => (
-                        <option key={opcion.id} value={opcion.id}>
-                          {t(opcion.etiqueta)}
-                        </option>
-                      ))}
-                    </select>
-                    <p className="mt-2 text-xs text-[var(--txt3)]">{t("studentProfileHelp")}</p>
-                  </div>
-                  <div>
-                    <label className="mb-2 block text-sm font-semibold text-[var(--txt2)]">{t("studyType")}</label>
-                    <select value={tipoEstudio} onChange={(e) => setTipoEstudio(e.target.value)} className="block w-full cursor-pointer rounded-lg border border-[var(--th)] bg-[var(--card2)] p-3 text-[var(--txt)] outline-none backdrop-blur-sm focus:border-[var(--azul)] focus:ring-2 focus:ring-[var(--azul)]/30">
-                      {opcionesTipoEstudio(locale).map((opcion) => (
-                        <option key={opcion.id} value={opcion.id}>
-                          {opcion.label}
-                        </option>
-                      ))}
-                    </select>
-                    <p className="mt-2 text-xs text-[var(--txt3)]">{t("studyTypeHelp")}</p>
                   </div>
                   <div>
                     <label className="mb-2 block text-sm font-semibold text-[var(--txt2)]">{t("examLanguage")}</label>

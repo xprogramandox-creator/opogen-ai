@@ -32,3 +32,15 @@ test("las etiquetas de tipoExamen, perfilEstudiante y opcionesPorPregunta existe
     assert.ok(crear.errors.invalidProfile, `${idioma}: falta errors.invalidProfile`);
   }
 });
+
+test("el formulario solo muestra los cuatro controles indicados y no envía los selectores eliminados", () => {
+  const page = fs.readFileSync(path.join(raiz, "app", "(sitio)", "crear", "page.tsx"), "utf8");
+  for (const key of ["examType", "examLanguage", "questions", "optionsCount"]) {
+    assert.ok(page.includes(`t("${key}")`), `falta el control ${key}`);
+  }
+  for (const key of ["studentProfile", "studyType"]) {
+    assert.equal(page.includes(`t("${key}")`), false, `no debe mostrarse ${key}`);
+  }
+  assert.equal(page.includes("perfilEstudiante"), false, "el cliente no debe enviar perfilEstudiante");
+  assert.equal(page.includes("tipoEstudio"), false, "el cliente no debe enviar tipoEstudio");
+});

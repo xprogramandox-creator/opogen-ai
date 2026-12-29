@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import {
   PERFIL_POR_DEFECTO,
   PERFILES_POR_TIPO,
+  TIPO_ESTUDIO_CANONICO_POR_TIPO_EXAMEN,
+  TIPO_ESTUDIO_POR_TIPO_EXAMEN,
   TIPOS_EXAMEN,
   esTipoExamenEducativo,
   normalizarPerfilEstudiante,
@@ -44,6 +46,25 @@ test("parámetros por defecto y validación de tipoExamen", () => {
   assert.equal(TIPOS_EXAMEN.length, 6);
   assert.equal(esTipoExamenEducativo("secundaria"), true);
   assert.equal(esTipoExamenEducativo("oposicion"), false);
+});
+
+test("valores derivados por tipoExamen cuando el cliente no envía tipoEstudio ni perfil", () => {
+  const esperado = {
+    oposicion: { perfil: "intermedio", tipoEstudio: "oposiciones", canonico: "Oposiciones" },
+    primaria: { perfil: "6_primaria", tipoEstudio: "primaria", canonico: "Primaria" },
+    secundaria: { perfil: "3_eso", tipoEstudio: "secundaria", canonico: "Secundaria" },
+    bachillerato: { perfil: "2_bachillerato", tipoEstudio: "bachillerato", canonico: "Bachillerato" },
+    universidad_fp: { perfil: "universidad", tipoEstudio: "universidad", canonico: "Universidad" },
+    otro: { perfil: "general", tipoEstudio: "otro", canonico: "Otro" },
+  } as const;
+  for (const tipo of TIPOS_EXAMEN) {
+    const resultado = validarParametrosExamen(tipo.id, undefined);
+    assert.equal(resultado.ok, true);
+    if (resultado.ok) assert.equal(resultado.perfilEstudiante, esperado[tipo.id].perfil);
+    assert.equal(PERFIL_POR_DEFECTO[tipo.id], esperado[tipo.id].perfil);
+    assert.equal(TIPO_ESTUDIO_POR_TIPO_EXAMEN[tipo.id], esperado[tipo.id].tipoEstudio);
+    assert.equal(TIPO_ESTUDIO_CANONICO_POR_TIPO_EXAMEN[tipo.id], esperado[tipo.id].canonico);
+  }
 });
 
 test("perfilEstudiante por defecto y rechazo de perfiles incoherentes", () => {

@@ -56,6 +56,26 @@ export const PERFIL_POR_DEFECTO: Record<TipoExamen, string> = {
   otro: "general",
 };
 
+/** Valor de tipoEstudio (identificador interno) derivado del tipo de examen. */
+export const TIPO_ESTUDIO_POR_TIPO_EXAMEN: Record<TipoExamen, string> = {
+  oposicion: "oposiciones",
+  primaria: "primaria",
+  secundaria: "secundaria",
+  bachillerato: "bachillerato",
+  universidad_fp: "universidad",
+  otro: "otro",
+};
+
+/** Nombre canónico usado por las reglas de edad y los prompts. */
+export const TIPO_ESTUDIO_CANONICO_POR_TIPO_EXAMEN: Record<TipoExamen, string> = {
+  oposicion: "Oposiciones",
+  primaria: "Primaria",
+  secundaria: "Secundaria",
+  bachillerato: "Bachillerato",
+  universidad_fp: "Universidad",
+  otro: "Otro",
+};
+
 export type ResultadoParametrosExamen =
   | {
       ok: true;
