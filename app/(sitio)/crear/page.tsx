@@ -12,7 +12,6 @@ import { mensajeError } from "@/lib/errores";
 import { comprimirImagen, prepararArchivos } from "@/lib/imagenes";
 import {
   opcionesTipoEstudio,
-  tipoEstudioPorDefecto,
 } from "@/lib/tipos-estudio";
 import { opcionesIdiomaExamen } from "@/lib/idiomas-examen";
 import {
@@ -321,9 +320,7 @@ export default function Home() {
   const [archivos, setArchivos] = useState<File[]>([]);
   const [textoPegado, setTextoPegado] = useState("");
   const [foto, setFoto] = useState<File | null>(null);
-  const [tipoEstudio, setTipoEstudio] = useState<string>(() =>
-    tipoEstudioPorDefecto(locale),
-  );
+  const [tipoEstudio, setTipoEstudio] = useState<string>("oposiciones");
   const [idioma, setIdioma] = useState(
     () => IDIOMA_POR_LOCALE[locale] ?? "español",
   );
