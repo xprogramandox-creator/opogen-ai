@@ -23,7 +23,11 @@ report-uri /api/csp-report
 ```
 
 El endpoint `/api/csp-report` sigue recibiendo informes de violaciones, los
-registra en los logs con el prefijo `[CSP]` y responde `204`.
+registra en los logs con el prefijo `[CSP]` y responde `204`. Está limitado a
+60 peticiones por minuto por IP; al superar el límite responde `429` con
+`Retry-After` y no sigue escribiendo informes en los logs. El límite es en
+memoria (suficiente para una instancia); si se escala a varias réplicas hará
+falta un almacén compartido.
 
 ## Los hashes SHA-256 se calculan en runtime
 

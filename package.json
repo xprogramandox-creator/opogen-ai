@@ -13,7 +13,8 @@
     "cron:convocatorias": "node scripts/cron-convocatorias.mjs",
     "prestart": "node scripts/preparar-standalone.mjs",
     "cron:pausas": "node scripts/cron-pausas.mjs",
-    "test:pausas": "node --test scripts/pausas-reglas.test.mts scripts/pausa-emails.test.mts"
+    "test:pausas": "node --test scripts/pausas-reglas.test.mts scripts/pausa-emails.test.mts",
+    "test:csp": "node --test scripts/csp-report.test.mts"
   },
   "dependencies": {
     "@google/genai": "^2.32.0",
