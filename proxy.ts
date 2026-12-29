@@ -650,10 +650,10 @@ export default async function proxy(request: NextRequest) {
 
   const conCsp = (respuesta: NextResponse): NextResponse => {
     if (localeLanding) {
-      // La landing estática no lleva nonce en el HTML: usamos hashes y la
-      // dejamos en Report-Only para validar antes de aplicar la política.
+      // La landing estática no lleva nonce en el HTML: usamos hashes SHA-256
+      // de sus scripts inline y aplicamos la política en modo enforcing.
       respuesta.headers.set(
-        "Content-Security-Policy-Report-Only",
+        "Content-Security-Policy",
         cspLandingConHashes(hashesLanding(localeLanding)),
       );
     } else {

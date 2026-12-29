@@ -1,4 +1,4 @@
-# CSP Report-Only de la landing estática
+# CSP enforcing de la landing estática
 
 ## Qué hace
 
@@ -8,21 +8,39 @@ Las rutas exactas de la landing:
 /es  /en  /fr  /de  /it  /pt
 ```
 
-reciben una `Content-Security-Policy-Report-Only` con hashes SHA-256 de los scripts inline del HTML estático generado en build. No reciben la CSP enforcing con nonce.
+reciben una `Content-Security-Policy` en modo **enforcing**, con los hashes
+SHA-256 de los scripts inline del HTML estático generado en build. No usan la
+CSP con nonce de las rutas dinámicas.
 
-El resto de la aplicación mantiene la CSP enforcing con nonce y no se ve afectada.
+El resto de la aplicación mantiene la CSP enforcing con nonce y no se ve
+afectada.
 
-La CSP de landing incluye:
+La CSP de la landing mantiene exactamente la misma política que tenía en
+Report-Only, incluida la directiva:
 
 ```text
 report-uri /api/csp-report
 ```
 
-El endpoint `/api/csp-report` recibe los informes, los registra con el prefijo `[CSP Report-Only]` y responde `204`.
+El endpoint `/api/csp-report` sigue recibiendo informes de violaciones, los
+registra en los logs con el prefijo `[CSP]` y responde `204`.
+
+## Los hashes SHA-256 se calculan en runtime
+
+No hay hashes escritos a mano. Al arrancar la aplicación, `hashesLanding()`
+lee el HTML estático de cada idioma desde `.next/server/app/<locale>.html` o
+desde la copia standalone y extrae los hashes de sus scripts inline. Por eso:
+
+- Un build nuevo genera HTML nuevo y recalcula automáticamente los hashes.
+- Si se añaden scripts inline nuevos a la landing y no se reconstruye y
+  despliega, la CSP enforcing los bloqueará.
+- Tras modificar scripts inline de la landing hay que ejecutar el build y
+  volver a desplegar; no basta con editar el código del proxy.
 
 ## Revisar los informes en Coolify
 
-Los informes aparecen en los logs de runtime del contenedor de la aplicación, no en los logs del build:
+Los informes de violaciones aparecen en los logs de runtime del contenedor de
+la aplicación, no en los logs del build:
 
 1. Entrar en Coolify.
 2. Abrir el proyecto y el recurso de la aplicación OpoGen.
@@ -30,13 +48,14 @@ Los informes aparecen en los logs de runtime del contenedor de la aplicación, n
 4. Buscar:
 
 ```text
-[CSP Report-Only]
+[CSP]
 ```
 
-Si se está en la terminal del servidor, también se puede consultar el contenedor:
+Si se está en la terminal del servidor, también se puede consultar el
+contenedor:
 
 ```bash
-docker logs --since 24h <nombre-o-id-del-contenedor> 2>&1 | grep "CSP Report-Only"
+docker logs --since 24h <nombre-o-id-del-contenedor> 2>&1 | grep "\[CSP\]"
 ```
 
 Cada línea contiene el JSON del navegador. Los campos relevantes son:
@@ -47,19 +66,26 @@ effective-directive
 blocked-uri
 document-uri
 script-sample
-disposition   -> "report" para Report-Only
+disposition
 ```
+
+En una landing con CSP enforcing, una violación de script tendrá normalmente
+`disposition: "enforce"`.
 
 ## Qué hacer si hay violaciones
 
-1. Confirmar que el informe viene de una ruta de landing (`/es`, `/en`, `/fr`, `/de`, `/it`, `/pt`) y no de una subruta.
+1. Confirmar que el informe viene de una ruta de landing (`/es`, `/en`,
+   `/fr`, `/de`, `/it`, `/pt`) y no de una subruta.
 2. Si es un script inline:
    - comprobar que aparece en el HTML estático actual;
    - verificar que el hash SHA-256 se ha extraído correctamente;
-   - reconstruir y volver a desplegar. Los hashes se recalculan en runtime leyendo `.next/server/app/<locale>.html` (o la copia standalone), por lo que no hay que editar hashes a mano.
+   - reconstruir y volver a desplegar. Los hashes se recalculan en runtime
+     leyendo `.next/server/app/<locale>.html` (o la copia standalone), por lo
+     que no hay que editar hashes a mano.
 3. Si es un script externo:
    - revisar si debería estar permitido por `'self'`;
-   - si está en un dominio/CDN externo, añadirlo de forma explícita a `script-src` y documentar la decisión;
+   - si está en un dominio/CDN externo, añadirlo de forma explícita a
+     `script-src` y documentar la decisión;
    - no añadir `'unsafe-inline'` sin revisión.
 4. Si es `style-src`, `img-src`, `connect-src`, `font-src` o `frame-src`:
    - identificar el recurso concreto;
@@ -69,8 +95,6 @@ disposition   -> "report" para Report-Only
    - revisar si viene de un build antiguo en caché;
    - comprobar que el contenedor desplegado tiene el HTML estático actual.
 
-No pasar a `Content-Security-Policy` enforcing hasta haber revisado un periodo suficiente de informes y haber validado en local la política resultante.
-
 ## Comprobación en producción
 
 Con la landing desplegada:
@@ -79,9 +103,11 @@ Con la landing desplegada:
 curl -sI https://opogenai.com/es | grep -i "content-security-policy"
 ```
 
-Debe aparecer `Content-Security-Policy-Report-Only` y no `Content-Security-Policy` enforcing.
+Debe aparecer `content-security-policy` con hashes SHA-256 y
+`report-uri /api/csp-report`. No debe aparecer
+`Content-Security-Policy-Report-Only`.
 
-Para una subruta:
+Para una subruta dinámica:
 
 ```bash
 curl -sI https://opogenai.com/es/premium | grep -i "content-security-policy"

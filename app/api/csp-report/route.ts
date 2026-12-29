@@ -9,7 +9,7 @@ export async function POST(request: Request) {
     cuerpo = await request.text();
   }
 
-  console.warn("[CSP Report-Only]", JSON.stringify(cuerpo).slice(0, 4000));
+  console.warn("[CSP]", JSON.stringify(cuerpo).slice(0, 4000));
 
   return new NextResponse(null, { status: 204 });
 }
