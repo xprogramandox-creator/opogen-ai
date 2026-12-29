@@ -1,8 +1,10 @@
 import {
+  contieneMarcadoresParser,
   detectarBloques,
   equilibrarCorrectas,
   extraerReferenciasNormativas,
   indiceBloqueParaPregunta,
+  limpiarMarcadoresFuente,
   repartirPorBloque,
   validarCalidadPregunta,
   type BloqueRepartido,
@@ -163,28 +165,31 @@ function escaparRegex(texto: string): string {
   return texto.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
+function contarPalabras(texto: string): number {
+  return (texto.match(/[\p{L}\p{N}]+(?:['’-][\p{L}\p{N}]+)*/gu) ?? []).length;
+}
+
+function esFraseClozeValida(frase: string): boolean {
+  if (contarPalabras(frase) < 6) return false;
+  if (contieneMarcadoresParser(frase)) return false;
+  if (/[_=<>|{}\[\]*#`~]/.test(frase)) return false;
+  if (!/\p{L}/u.test(frase)) return false;
+  return true;
+}
+
 function extraerOraciones(texto: string): string[] {
-  const limpio = texto
+  const limpio = limpiarMarcadoresFuente(texto)
     .replace(/```[\s\S]*?```/g, " ")
     .replace(/^#{1,6}\s*/gm, "")
-    .replace(/[*_>`~[\]()]/g, " ")
+    .replace(/[*_>`~\[\]()]/g, " ")
     .replace(/\r/g, "\n")
     .replace(/[ \t]+/g, " ")
     .trim();
 
-  const partes = limpio
+  return limpio
     .split(/(?<=[.!?…;])\s+|\n+/)
     .map((parte) => parte.trim())
-    .filter((parte) => parte.length >= 30);
-
-  if (partes.length > 0) return partes;
-
-  const trozos: string[] = [];
-  for (let i = 0; i < limpio.length; i += 120) {
-    const trozo = limpio.slice(i, i + 120).trim();
-    if (trozo.length >= 20) trozos.push(trozo);
-  }
-  return trozos;
+    .filter((parte) => parte.length >= 30 && esFraseClozeValida(parte));
 }
 
 function extraerFragmentos(texto: string): string[] {
@@ -194,7 +199,8 @@ function extraerFragmentos(texto: string): string[] {
     if (oracion.length <= 700) fragmentos.push(oracion);
     else {
       for (let i = 0; i < oracion.length; i += 700) {
-        fragmentos.push(oracion.slice(i, i + 700));
+        const fragmento = oracion.slice(i, i + 700).trim();
+        if (esFraseClozeValida(fragmento)) fragmentos.push(fragmento);
       }
     }
   }
@@ -204,12 +210,11 @@ function extraerFragmentos(texto: string): string[] {
 function terminosDeOracion(oracion: string): string[] {
   const vistos = new Set<string>();
   const terminos: string[] = [];
-  const regex = /[\p{L}\p{N}][\p{L}\p{N}'’-]{2,}/gu;
+  const regex = /[\p{L}][\p{L}'’-]{3,}/gu;
   for (const match of oracion.matchAll(regex)) {
     const termino = match[0].replace(/[’']+$/g, "");
     const clave = normalizarTexto(termino);
-    if (clave.length < 3 || STOPWORDS.has(clave) || vistos.has(clave)) continue;
-    if (/^\d+$/.test(clave) && clave.length < 2) continue;
+    if (clave.length < 4 || STOPWORDS.has(clave) || vistos.has(clave)) continue;
     vistos.add(clave);
     terminos.push(termino);
   }
@@ -224,52 +229,45 @@ function hashTexto(texto: string): number {
   return hash;
 }
 
-function crearDistractoresSimilares(
+function elegirDistractoresReales(
   correcto: string,
   cantidad: number,
+  terminos: string[],
   yaUsados: Set<string>,
-): string[] {
-  const distractores: string[] = [];
-  const base = Array.from(correcto);
-  const alfabeto = /^\d+$/.test(correcto) ? "0123456789" : "abcdefghijklmnopqrstuvwxyz";
-  const usados = new Set([normalizarTexto(correcto), ...yaUsados]);
-  const probar = (caracteres: string[]): void => {
-    if (distractores.length >= cantidad) return;
-    const candidato = caracteres.join("");
+): string[] | null {
+  const longitud = correcto.length;
+  const correctaClave = normalizarTexto(correcto);
+  const candidatos = terminos
+    .filter((termino) => {
+      const clave = normalizarTexto(termino);
+      return (
+        termino.length >= 4 &&
+        clave !== correctaClave &&
+        !yaUsados.has(clave) &&
+        Math.max(longitud, termino.length) <= Math.min(longitud, termino.length) * 1.4
+      );
+    })
+    .sort((a, b) => Math.abs(a.length - longitud) - Math.abs(b.length - longitud));
+
+  const elegidos: string[] = [];
+  const longitudes = [longitud];
+  const vistos = new Set([correctaClave]);
+  for (const candidato of candidatos) {
     const clave = normalizarTexto(candidato);
-    if (!clave || usados.has(clave)) return;
-    usados.add(clave);
-    distractores.push(candidato);
-  };
-
-  for (let posicion = 0; posicion < base.length && distractores.length < cantidad; posicion += 1) {
-    const original = base[posicion];
-    const minuscula = original.toLowerCase();
-    if (!alfabeto.includes(minuscula)) continue;
-    for (const letra of alfabeto) {
-      if (letra === minuscula) continue;
-      const caracteres = [...base];
-      caracteres[posicion] = original === original.toUpperCase() ? letra.toUpperCase() : letra;
-      probar(caracteres);
-      if (distractores.length >= cantidad) break;
-    }
+    if (vistos.has(clave)) continue;
+    const nuevasLongitudes = [...longitudes, candidato.length];
+    if (Math.max(...nuevasLongitudes) > Math.min(...nuevasLongitudes) * 1.4) continue;
+    vistos.add(clave);
+    elegidos.push(candidato.trim().replace(/\s+/g, " "));
+    longitudes.push(candidato.length);
+    if (elegidos.length >= cantidad) break;
   }
-
-  for (let posicion = 0; posicion < base.length && distractores.length < cantidad; posicion += 1) {
-    const caracteres = [...base];
-    caracteres[posicion] = caracteres[posicion] === caracteres[posicion].toUpperCase()
-      ? caracteres[posicion].toLowerCase()
-      : caracteres[posicion].toUpperCase();
-    probar(caracteres);
-  }
-
-  return distractores.slice(0, cantidad);
+  return elegidos.length >= cantidad ? elegidos : null;
 }
 
 /**
- * Relleno determinista local (emergencia C). Construye preguntas cloze
- * válidas, con opciones de la misma longitud y explicación, a partir de
- * frases y términos reales del texto. No usa opciones prohibidas.
+ * Relleno determinista local (emergencia C). Solo usa frases completas y
+ * palabras reales del texto limpio; nunca inventa variantes ni siglas.
  */
 export function crearPreguntasReserva(
   texto: string,
@@ -281,78 +279,79 @@ export function crearPreguntasReserva(
 ): PreguntaGenerada[] {
   if (cantidad <= 0) return [];
   const totalOpciones = opcionesPorPregunta === 3 ? 3 : 4;
+  const textoLimpio = limpiarMarcadoresFuente(texto);
+  const textoOrigenLimpio = limpiarMarcadoresFuente(textoOrigen);
   const resultado: PreguntaGenerada[] = [];
   const usados = new Set([
     ...existentes.map((p) => normalizarTexto(p.enunciado)),
     ...evitar.map(normalizarTexto),
   ]);
-  const referencias = extraerReferenciasNormativas(textoOrigen);
+  const referencias = extraerReferenciasNormativas(textoOrigenLimpio);
   const explicacion = referencias.length > 0
-    ? `La opción correcta aparece en el texto original, que cita ${referencias[0]}.`
-    : "La opción correcta es el término que aparece en el texto original.";
+    ? `La opción correcta completa la frase del apunte, que cita ${referencias[0]}.`
+    : "La opción correcta es el término que completa la frase en el material de estudio.";
 
-  const inicios = [
-    "Según el texto,",
-    "De acuerdo con el texto,",
-    "A partir del texto,",
-    "En relación con el texto,",
-    "Tras leer el texto,",
-    "Fijándote en el texto,",
-    "Tal como aparece en el texto,",
-    "A partir de la información del texto,",
-    "Según el contenido del texto,",
-    "Atendiendo al texto,",
-  ];
-  const preguntas = [
-    "¿qué término completa correctamente la frase?",
-    "¿qué palabra falta en la frase?",
-    "elige el término que completa el hueco de la frase:",
-    "¿cuál de estas opciones encaja en la frase?",
-    "completa la frase con la opción correcta:",
-    "¿qué término del texto encaja en el espacio en blanco de la frase?",
+  const oraciones = extraerOraciones(textoLimpio);
+  const terminosGlobales: string[] = [];
+  const terminosVistos = new Set<string>();
+  for (const oracion of oraciones) {
+    for (const termino of terminosDeOracion(oracion)) {
+      const clave = normalizarTexto(termino);
+      if (!terminosVistos.has(clave)) {
+        terminosVistos.add(clave);
+        terminosGlobales.push(termino);
+      }
+    }
+  }
+
+  const plantillas = [
+    "¿Qué término completa correctamente la siguiente frase?",
+    "¿Qué palabra falta en la frase?",
+    "Completa la frase con la opción correcta:",
+    "Elige el término que completa el hueco:",
+    "¿Cuál de estas opciones completa correctamente la frase?",
+    "¿Qué término encaja en el espacio en blanco?",
   ];
 
-  for (const oracion of extraerOraciones(texto)) {
-    const terminos = terminosDeOracion(oracion);
-    for (const termino of terminos) {
+  for (const oracion of oraciones) {
+    for (const termino of terminosDeOracion(oracion)) {
       const regex = new RegExp(escaparRegex(termino), "giu");
       if (!regex.test(oracion)) continue;
       const frase = oracion.replace(regex, "_____");
-      for (const inicio of inicios) {
-        for (const pregunta of preguntas) {
-          if (resultado.length >= cantidad) return resultado;
-          const enunciado = `${inicio} ${pregunta} «${frase}»`;
-          const clave = normalizarTexto(enunciado);
-          if (!clave || usados.has(clave)) continue;
+      const correcta = termino.trim().replace(/\s+/g, " ");
+      const distractores = elegirDistractoresReales(
+        correcta,
+        totalOpciones - 1,
+        terminosGlobales,
+        new Set([...usados, normalizarTexto(correcta)]),
+      );
+      if (!distractores) continue;
 
-          const correcta = termino.trim().replace(/\s+/g, " ");
-          const distractores = crearDistractoresSimilares(
-            correcta,
-            totalOpciones - 1,
-            new Set(usados),
-          );
-          if (distractores.length < totalOpciones - 1) continue;
+      for (const plantilla of plantillas) {
+        if (resultado.length >= cantidad) return resultado;
+        const enunciado = `${plantilla} «${frase}»`;
+        const clave = normalizarTexto(enunciado);
+        if (!clave || usados.has(clave)) continue;
 
-          const opcionesBase = [correcta, ...distractores];
-          const rotacion = hashTexto(enunciado) % opcionesBase.length;
-          const opciones = [
-            ...opcionesBase.slice(rotacion),
-            ...opcionesBase.slice(0, rotacion),
-          ];
-          const indiceCorrecta = opciones.findIndex(
-            (opcion) => normalizarTexto(opcion) === normalizarTexto(correcta),
-          );
-          if (indiceCorrecta < 0) continue;
+        const opcionesBase = [correcta, ...distractores];
+        const rotacion = hashTexto(enunciado) % opcionesBase.length;
+        const opciones = [
+          ...opcionesBase.slice(rotacion),
+          ...opcionesBase.slice(0, rotacion),
+        ];
+        const indiceCorrecta = opciones.findIndex(
+          (opcion) => normalizarTexto(opcion) === normalizarTexto(correcta),
+        );
+        if (indiceCorrecta < 0) continue;
 
-          usados.add(clave);
-          resultado.push({
-            enunciado,
-            opciones,
-            correcta: indiceCorrecta,
-            explicacion,
-          });
-          if (resultado.length >= cantidad) return resultado;
-        }
+        usados.add(clave);
+        resultado.push({
+          enunciado,
+          opciones,
+          correcta: indiceCorrecta,
+          explicacion,
+        });
+        if (resultado.length >= cantidad) return resultado;
       }
     }
   }
@@ -370,6 +369,7 @@ export async function generarExactamente(
   const perfilEstudiante = opciones.perfilEstudiante ?? "intermedio";
   const tipoEstudio = opciones.tipoEstudio ?? "oposiciones";
   const exigirReferenciaNormativa = opciones.exigirReferenciaNormativa ?? true;
+  const textoFuente = limpiarMarcadoresFuente(opciones.texto);
   const ahora = opciones.ahora ?? (() => Date.now());
   const deadline = opciones.deadline ?? ahora() + 52_000;
   const maxIntentos = Math.max(1, Math.trunc(opciones.maxIntentos ?? 15));
@@ -386,7 +386,7 @@ export async function generarExactamente(
   let usadasEmergencia = false;
   let rechazadasCalidad = 0;
 
-  const bloques = detectarBloques(opciones.texto);
+  const bloques = detectarBloques(textoFuente);
   const reparto: BloqueRepartido[] = repartirPorBloque(solicitadas, bloques);
   const cuotas = reparto.map((bloque) => bloque.cantidad);
   const porBloque = Array.from({ length: reparto.length }, () => 0);
@@ -440,7 +440,7 @@ export async function generarExactamente(
       if (validarCalidad) {
         const calidad = validarCalidadPregunta(limpia, {
           opcionesPorPregunta,
-          textoOrigen: opciones.texto,
+          textoOrigen: textoFuente,
           exigirReferenciaNormativa,
         });
         if (!calidad.ok) {
@@ -498,7 +498,7 @@ export async function generarExactamente(
     const pedido: PedidoLoteIA = {
       proveedor,
       cantidad,
-      texto: extra.texto ?? bloque?.texto ?? opciones.texto,
+      texto: extra.texto ?? bloque?.texto ?? textoFuente,
       evitar: [...(opciones.evitar ?? []), ...preguntas.map((p) => p.enunciado)],
       fase,
       intento: numeroIntento,
@@ -681,7 +681,7 @@ export async function generarExactamente(
         faltanBloque,
         [...(opciones.evitar ?? []), ...preguntas.map((p) => p.enunciado)],
         opcionesPorPregunta,
-        opciones.texto,
+        textoFuente,
       );
       aceptar(reserva, false, indiceBloque);
       log({
@@ -700,7 +700,7 @@ export async function generarExactamente(
       if (indiceBloque !== null) {
         const faltanBloque = cuotas[indiceBloque] - porBloque[indiceBloque];
         const reserva = crearPreguntasReserva(
-          opciones.texto,
+          textoFuente,
           preguntas,
           faltanBloque,
           [...(opciones.evitar ?? []), ...preguntas.map((p) => p.enunciado)],

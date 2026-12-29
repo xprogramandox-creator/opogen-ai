@@ -11,6 +11,7 @@ import {
   distribucionCorrectas,
   esFuenteNormativa,
   equilibrarCorrectas,
+  limpiarMarcadoresFuente,
 } from "@/lib/calidad-preguntas";
 import {
   TIPO_ESTUDIO_CANONICO_POR_TIPO_EXAMEN,
@@ -181,10 +182,15 @@ Las preguntas deben ser directas. NO empieces los enunciados con expresiones com
 Ejemplo incorrecto: "Según el texto, ¿cuál es la capital de Francia?".
 Ejemplo correcto: "¿Cuál es la capital de Francia?".`;
 
+const PROHIBICION_MULETILLAS_REFERENCIA = `PROHIBICIÓN DE MULETILLAS DE REFERENCIA:
+PROHIBIDO empezar o incluir en el enunciado fórmulas como: «Según el texto», «De acuerdo con el texto», «Conforme al texto», «Atendiendo al texto», «Según el material», «Según el documento», «Según las referencias bibliográficas facilitadas», «Según la bibliografía recogida», «Tal y como se indica en el texto», o variantes similares.
+La pregunta debe ser autónoma y directa: formula el concepto, hecho, norma, cifra o caso directamente, sin hacer referencia al documento fuente. Ejemplo correcto: «¿En qué artículo de la Constitución se reconoce el derecho a la protección de la salud?» en lugar de «Según la Constitución Española...».
+La referencia normativa sí se mantiene cuando es parte esencial del hecho evaluado (por ejemplo, «¿Qué ley regula...?» o «¿En qué artículo de la Ley 31/1995...?»), pero no como muletilla introductoria vacía del tipo «según el texto».`;
+
 function reglasEstiloOficial(opcionesPorPregunta: number): string {
   return `ESTILO OFICIAL DE OPOSICIONES:
 - Redacta cada enunciado de forma directa, autónoma y factual, como en un examen oficial de oposiciones.
-- Si el apunte cita una norma, incluye la referencia en el enunciado: "Según la Constitución Española...", "Conforme al Estatuto Marco...", "De acuerdo con la Ley 14/1986...", etc.
+- Si el apunte cita una norma, intégrala de forma natural y autónoma en la pregunta (por ejemplo: «¿En qué artículo de la Constitución Española se reconoce...?», «¿Qué ley regula...?» o «¿Cuál es el plazo previsto en el Estatuto Marco para...?»). No la uses como introducción vacía.
 - Evalúa un único hecho por pregunta: órgano competente, plazo, cifra, función, posición, definición o requisito.
 - Permite enunciados negativos ("¿Cuál de las siguientes NO corresponde...?", "¿Cuál es incorrecta?"), asegurando que la respuesta correcta sea la que cumple la negación. La explicación debe justificar por qué esa opción es la que NO corresponde o es incorrecta.
 - Prohíbe preguntas de opinión, de desarrollo abierto o con doble negación.
@@ -196,7 +202,8 @@ function reglasEstiloOficial(opcionesPorPregunta: number): string {
 - Cada pregunta debe incluir una explicación breve de 1-2 frases que justifique la opción correcta y, si aplica, cite la norma o artículo.
 - Cada pregunta debe tener exactamente ${opcionesPorPregunta} opciones. "correcta" es el índice numérico 0-${opcionesPorPregunta - 1}.
 - Si el texto de origen menciona una ley, un artículo o una norma, la pregunta o su explicación debe citar esa referencia.
-- No inventes datos, artículos ni afirmaciones que no estén respaldados por el material.`;
+- No inventes datos, artículos ni afirmaciones que no estén respaldados por el material.
+${PROHIBICION_MULETILLAS_REFERENCIA}`;
 }
 
 const NOMBRE_TIPO_EXAMEN: Record<TipoExamen, string> = {
@@ -223,7 +230,8 @@ function reglasEstiloEducativo(
 - Evita preguntas de opinión o de desarrollo abierto. Cada pregunta debe incluir una explicación breve de 1-2 frases que justifique la respuesta correcta.
 - Cada pregunta debe evaluar un único hecho, concepto o aplicación; evita preguntas ambiguas, dobles negaciones y pistas innecesarias.
 - Cada pregunta debe tener exactamente ${opcionesPorPregunta} opciones. "correcta" es el índice numérico 0-${opcionesPorPregunta - 1}.
-- No inventes información que no esté respaldada por el material.`;
+- No inventes información que no esté respaldada por el material.
+${PROHIBICION_MULETILLAS_REFERENCIA}`;
 }
 
 /** Alias aceptados para el campo `idioma` (todo lo no reconocido cae a español). */
@@ -1216,20 +1224,20 @@ export async function POST(req: Request) {
     }
   }
 
-  const texto = body.texto;
+  const textoOriginal = body.texto;
   const tema =
     typeof body.tema === "string"
       ? body.tema.trim().slice(0, 100)
       : "";
 
-  if (typeof texto !== "string") {
+  if (typeof textoOriginal !== "string") {
     return NextResponse.json(
       { error: "No se ha recibido el contenido de los apuntes." },
       { status: 400 },
     );
   }
 
-  if (texto.trim().length < 50) {
+  if (textoOriginal.trim().length < 50) {
     return NextResponse.json(
       {
         error:
@@ -1239,13 +1247,24 @@ export async function POST(req: Request) {
     );
   }
 
-  if (texto.length > MAX_TEXTO_TOTAL) {
+  if (textoOriginal.length > MAX_TEXTO_TOTAL) {
     return NextResponse.json(
       {
         error:
           "El contenido de los apuntes supera el máximo procesable.",
       },
       { status: 413 },
+    );
+  }
+
+  const texto = limpiarMarcadoresFuente(textoOriginal);
+  if (texto.trim().length < 50) {
+    return NextResponse.json(
+      {
+        error:
+          "El contenido de los apuntes es demasiado corto para crear un examen.",
+      },
+      { status: 400 },
     );
   }
 

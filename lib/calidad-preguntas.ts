@@ -46,6 +46,18 @@ const PREGUNTA_ABIERTA_RE =
 const FUENTE_NORMATIVA_RE =
   /\b(?:ley(?:\s+org[aá]nica)?\s+\d+\/\d{4}|real\s+decreto(?:\s+legislativo)?\s+\d+\/\d{4}|decreto(?:\s+legislativo)?\s+\d+\/\d{4}|constituci[oó]n\s+espa[nñ]ola|estatuto\s+(?:marco|de\s+autonom[ií]a)|art[ií]culos?\s+\d+|arts?\.\s*\d+)\b/iu;
 
+const MARCADOR_PARSER_RE =
+  /-{3,}|={3,}|\b(?:documento|document|page|p[áa]gina)\b|\bP\d+-H\d+-C\d+\b/iu;
+
+const MULETILLA_REFERENCIA_RE =
+  /\b(?:seg[uú]n|de\s+acuerdo\s+(?:con|al)|conforme\s+(?:al|a|con)|atendiendo\s+(?:al|a)|tal\s+(?:y\s+)?como(?:\s+se\s+\w+)?|seg[uú]n\s+lo\s+dispuesto\s+en|de\s+conformidad\s+con|en\s+funci[oó]n\s+de)\s+(?:(?:a|de|en|con)\s+)?(?:(?:al|a\s+la|a\s+los|a\s+las|a\s+lo|el|la|los|las|lo|un|una|unos|unas|su|sus|del|de\s+la|de\s+los|de\s+las|en\s+el|en\s+la|en\s+los|en\s+las)\s+)?(?:texto|material|documento|apuntes|bibliograf[ií]a|referencias?|fuentes?|extracto|contenido|informaci[oó]n)\b/iu;
+
+const SIGLAS_CONOCIDAS = new Set([
+  "adn", "arn", "iva", "irpf", "onu", "ue", "otan", "oms", "eso", "fp",
+  "tic", "tac", "tdah", "tea", "cee", "acnee", "epi", "ppe", "pcr", "dni",
+  "nie", "nif", "ccaa",
+]);
+
 const PATRONES_BLOQUE: Array<{ nombre: string; regex: RegExp }> = [
   { nombre: "Constitución", regex: /\bconstituci[oó]n(?:\s+espa[nñ]ola)?\b/iu },
   { nombre: "Estatuto Marco", regex: /\bestatuto\s+marco\b/iu },
@@ -103,6 +115,48 @@ function tieneReferenciaNormativa(texto: string): boolean {
 /** Indica si la fuente es claramente normativa (ley, artículo, estatuto...). */
 export function esFuenteNormativa(texto: string): boolean {
   return FUENTE_NORMATIVA_RE.test(texto);
+}
+
+export function contieneMarcadoresParser(texto: string): boolean {
+  return MARCADOR_PARSER_RE.test(texto);
+}
+
+/** Detecta fórmulas que remiten al texto/fuente en lugar de ir directas al contenido. */
+export function contieneMuletillaReferencia(texto: string): boolean {
+  return MULETILLA_REFERENCIA_RE.test(texto);
+}
+
+/**
+ * Quita marcas internas de MarkItDown/PDF antes de construir prompts o
+ * preguntas locales: separadores, marcas de página/documento y coordenadas de
+ * layout como P1-H0-C0.
+ */
+export function limpiarMarcadoresFuente(texto: string): string {
+  return texto
+    .replace(/\r\n?/g, "\n")
+    .replace(/<!--[\s\S]*?-->/g, "")
+    .replace(/^[ \t]*(?:-{3,}|={3,}|_{3,})[^\n]*$/gm, "")
+    .replace(
+      /^[ \t]*(?:INICIO|FIN)?\s*(?:_{2,}\s*)?(?:DOCUMENTO|DOCUMENT|PAGE|P[ÁA]GINA)\b[^\n]*$/gim,
+      "",
+    )
+    .replace(
+      /^[ \t]*(?:P[ÁA]GINA|PAGE)\s+\d+(?:\s*(?:de|of)\s*\d+)?[ \t]*$/gim,
+      "",
+    )
+    .replace(/^[ \t]*\[(?:P[ÁA]GINA|PAGE)\s*\d+\][ \t]*$/gim, "")
+    .replace(/\bP\d+-H\d+-C\d+(?:-\w+)*\b/g, "")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
+
+export function esOpcionCorrupta(opcion: string): boolean {
+  const texto = opcion.trim();
+  if (texto.length < 2) return true;
+  if (/^[A-ZÁÉÍÓÚÜÑ]{2,3}$/.test(texto) && !SIGLAS_CONOCIDAS.has(normalizarOpcaion(texto))) {
+    return true;
+  }
+  return contieneMarcadoresParser(texto);
 }
 
 export function contarNegaciones(texto: string): number {
@@ -183,6 +237,27 @@ export function validarCalidadPregunta(
   const opcionesNormalizadas = opcionesTexto.map(normalizarOpcaion);
   if (new Set(opcionesNormalizadas).size !== opcionesNormalizadas.length) {
     anotar("OPCIONES_DUPLICADAS", "Las opciones no pueden repetirse.");
+  }
+
+  if (contieneMuletillaReferencia(enunciado)) {
+    anotar(
+      "MULETILLA_REFERENCIA",
+      "El enunciado no debe remitir al texto, material, documento o bibliografía; debe ir directo al contenido.",
+    );
+  }
+
+  if (contieneMarcadoresParser(enunciado)) {
+    anotar(
+      "MARCADOR_PARSER",
+      "El enunciado contiene marcadores internos del parser (documento, página, guiones o símbolos).",
+    );
+  }
+
+  if (opcionesTexto.some(esOpcionCorrupta)) {
+    anotar(
+      "OPCION_CORRUPTA",
+      "Hay opciones vacías, demasiado cortas, siglas sin sentido o marcadores del parser.",
+    );
   }
 
   if (exigirExplicacion && explicacion.length < 8) {

@@ -115,6 +115,28 @@ Al final del test se comprueba la distribución de respuestas correctas y se
 equilibra la posición de la correcta entre las letras, sin cambiar qué opción
 es la correcta.
 
+## Sin muletillas de fuente y sin marcadores del parser
+
+Todos los prompts de examen (oposición y educación) prohíben fórmulas como
+«Según el texto», «De acuerdo con el material», «Conforme al texto»,
+«Atendiendo al texto», «Según las referencias bibliográficas facilitadas» o
+«Tal y como se indica en el texto». La pregunta debe formular directamente el
+concepto, hecho o norma; la referencia legal solo se integra cuando forma
+parte esencial del hecho evaluado. El validador rechaza la pregunta y obliga a
+regenerarla si detecta estas muletillas.
+
+`limpiarMarcadoresFuente()` elimina marcas internas como `--- DOCUMENTO 1 ---`,
+`===== Page 1 =====` o `P1-H0-C0` antes de enviar el texto a la IA y antes de
+cualquier generación local. El validador rechaza además enunciados con `---`,
+`DOCUMENTO`, `PAGE`, `=====` o coordenadas del parser, y opciones demasiado
+cortas, siglas aleatorias o con marcadores.
+
+El cloze determinista de emergencia ya no inventa variantes de palabras: solo
+usa frases completas (al menos 6 palabras, sin símbolos raros) y opciones que
+son palabras reales del texto. Si no hay material suficiente, no devuelve
+preguntas corruptas: el endpoint responde `503` reintentable y no guarda ni
+descuenta el test.
+
 ## Bloques temáticos
 
 `detectarBloques()` reconoce encabezados Markdown, líneas `BLOQUE/TEMA/UNIDAD`
