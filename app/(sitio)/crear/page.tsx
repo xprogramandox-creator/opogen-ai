@@ -81,7 +81,15 @@ function normalizarPreguntas(valor: unknown): Pregunta[] {
       ? pregunta.opciones.filter((opcion): opcion is string => typeof opcion === "string").map((opcion) => opcion.trim())
       : [];
     const correcta = indiceCorrecta(pregunta.correcta);
-    if (enunciado.length < 8 || opciones.length !== 4 || opciones.some((opcion) => opcion.length === 0) || correcta === null) continue;
+    const opcionesUnicas = new Set(opciones.map((opcion) => opcion.toLowerCase()));
+    if (
+      enunciado.length < 8 ||
+      (opciones.length !== 3 && opciones.length !== 4) ||
+      opcionesUnicas.size !== opciones.length ||
+      opciones.some((opcion) => opcion.length === 0) ||
+      correcta === null ||
+      correcta >= opciones.length
+    ) continue;
     preguntas.push({
       enunciado,
       opciones,
@@ -314,6 +322,7 @@ export default function Home() {
     () => IDIOMA_POR_LOCALE[locale] ?? "español",
   );
   const [numPreguntas, setNumPreguntas] = useState("10");
+  const [opcionesPorPregunta, setOpcionesPorPregunta] = useState("4");
   const preguntasSeleccionadas = esFreemium
     ? String(MAX_PREGUNTAS_FREEMIUM)
     : numPreguntas;
@@ -472,6 +481,7 @@ export default function Home() {
           tipoEstudio,
           idioma,
           numPreguntas: String(pedidas),
+          opcionesPorPregunta: Number(opcionesPorPregunta),
           evitar,
         }),
         cache: "no-store",
@@ -1020,7 +1030,7 @@ export default function Home() {
                     </label>
                   </div>
                 )}
-                <div className="grid grid-cols-1 gap-6 border-t border-[var(--th)] pt-6 md:grid-cols-3">
+                <div className="grid grid-cols-1 gap-6 border-t border-[var(--th)] pt-6 md:grid-cols-2 xl:grid-cols-4">
                   <div>
                     <label className="mb-2 block text-sm font-semibold text-[var(--txt2)]">{t("studyType")}</label>
                     <select value={tipoEstudio} onChange={(e) => setTipoEstudio(e.target.value)} className="block w-full cursor-pointer rounded-lg border border-[var(--th)] bg-[var(--card2)] p-3 text-[var(--txt)] outline-none backdrop-blur-sm focus:border-[var(--azul)] focus:ring-2 focus:ring-[var(--azul)]/30">
@@ -1080,6 +1090,14 @@ export default function Home() {
                         ) : null}
                       </>
                     )}
+                  </div>
+                  <div>
+                    <label className="mb-2 block text-sm font-semibold text-[var(--txt2)]">{t("optionsCount")}</label>
+                    <select value={opcionesPorPregunta} onChange={(e) => setOpcionesPorPregunta(e.target.value)} className="block w-full cursor-pointer rounded-lg border border-[var(--th)] bg-[var(--card2)] p-3 text-[var(--txt)] outline-none backdrop-blur-sm focus:border-[var(--azul)] focus:ring-2 focus:ring-[var(--azul)]/30">
+                      <option value="4">{t("optionCount", { count: 4 })}</option>
+                      <option value="3">{t("optionCountAdapted", { count: 3 })}</option>
+                    </select>
+                    <p className="mt-2 text-xs text-[var(--txt3)]">{t("optionsHelp")}</p>
                   </div>
                 </div>
                 {limiteAgotado && <div role="alert" className="rounded-lg border border-[var(--err-b)] bg-[var(--err)] p-4 text-sm font-medium text-[var(--err-t)]">{mensajeLimite}</div>}

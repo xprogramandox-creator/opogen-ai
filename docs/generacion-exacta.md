@@ -3,6 +3,13 @@
 `POST /api/generar` usa `generarExactamente()` (`lib/generacion-exacta.ts`) para
 entregar siempre el número de preguntas solicitado, no una cantidad parcial.
 
+### Configuración de opciones
+
+- `opcionesPorPregunta` admite **4** (valor por defecto) o **3** (modo
+  adaptado/discapacidad intelectual). Cualquier otro valor devuelve `400`.
+- El cliente de `crear` envía la selección al endpoint y acepta preguntas de
+  3 o 4 opciones. Los PDF y la normalización compartida también admiten ambas.
+
 ## Proveedores
 
 - Orden principal: **DeepSeek**.
@@ -18,14 +25,55 @@ entregar siempre el número de preguntas solicitado, no una cantidad parcial.
    Gemini recibe únicamente el hueco restante de ese lote.
 4. Todos los enunciados ya aceptados se envían como lista de evitados para no
    repetir preguntas entre lotes.
-5. Cada respuesta se valida: enunciado, 4 opciones distintas, una correcta y
-   sin duplicados exactos ni casi duplicados (Jaccard >= 0,7).
+5. Cada respuesta se valida: enunciado, 3 o 4 opciones distintas según la
+   configuración, una correcta, sin duplicados exactos ni casi duplicados
+   (Jaccard >= 0,7) y con las reglas de calidad oficiales.
 6. El prompt pide expresamente exactamente X preguntas y un array JSON con X
    elementos. DeepSeek usa `response_format: json_object`; Gemini usa
    `responseMimeType: application/json`.
 7. Si el proveedor devuelve `finishReason`/`finish_reason` de corte por tokens
    (`length` o `MAX_TOKENS`), se reduce el tamaño del siguiente lote y se
    continúa.
+
+## Calidad y estilo oficial
+
+El prompt oficial (activo en los tests normales; no en Arcade ni Kids) pide:
+
+- enunciados directos, autónomos y factuales, con la referencia normativa
+  cuando el apunte la cita;
+- un único hecho por pregunta y negativas controladas (la explicación debe
+  justificar la opción que NO cumple);
+- distractores plausibles, homogéneos en longitud y categoría, sin opciones
+  absurdas ni «todas/ninguna de las anteriores» (salvo
+  `excepcionOpcionesProhibidas: true` justificada);
+- sin preguntas de opinión, desarrollo abierto ni doble negación;
+- explicación breve de 1-2 frases en todas las preguntas;
+- variación equilibrada de la letra correcta.
+
+El validador (`lib/calidad-preguntas.ts`) rechaza y obliga a regenerar una
+pregunta si:
+
+- no tiene exactamente 3 o 4 opciones según la configuración;
+- una opción supera en más del 40 % a la más corta;
+- contiene una opción prohibida sin excepción explícita;
+- el enunciado es negativo y la explicación no justifica la negación;
+- hay doble negación, opinión o desarrollo abierto;
+- falta la explicación;
+- el texto de origen cita una ley/artículo y la pregunta y la explicación no
+  incluyen ninguna referencia normativa.
+
+Al final del test se comprueba la distribución de respuestas correctas y se
+equilibra la posición de la correcta entre las letras, sin cambiar qué opción
+es la correcta.
+
+## Bloques temáticos
+
+`detectarBloques()` reconoce encabezados Markdown, líneas `BLOQUE/TEMA/UNIDAD`
+y nombres de bloques habituales (Constitución, Estatuto CLM, Sanitario,
+Estatuto Marco, Prevención, Funciones del celador), además de párrafos
+etiquetados. Las N preguntas se reparten de forma equilibrada entre los
+bloques detectados. Cada lote incluye su bloque en el log `[GenerarExacto]` y
+la distribución final aparece en los eventos `bloques`/`fin`.
 
 ## Límites y emergencia
 
@@ -71,3 +119,7 @@ Incluye 25 solicitadas con 22 de DeepSeek, 50 en lotes de 10, fallo de
 DeepSeek con hueco completado por Gemini, devoluciones parciales repetidas con
 reserva de emergencia, duplicados entre lotes, reducción por `finishReason`,
 caída total y ausencia de referencias al proveedor eliminado.
+
+Incluye también las pruebas de `scripts/calidad-preguntas.test.mts` sobre
+opciones 3/4, homogeneidad, opciones prohibidas, negaciones, referencias
+normativas, explicaciones, distribución de letras y reparto por bloques.

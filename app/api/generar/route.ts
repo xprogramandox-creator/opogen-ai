@@ -7,6 +7,10 @@ import {
   type ProveedorIA,
   type ResultadoLoteIA,
 } from "@/lib/generacion-exacta";
+import {
+  distribucionCorrectas,
+  equilibrarCorrectas,
+} from "@/lib/calidad-preguntas";
 import { MARCA_MARKDOWN } from "@/lib/markitdown";
 import { ThinkingLevel } from "@google/genai";
 import {
@@ -170,6 +174,24 @@ Las preguntas deben ser directas. NO empieces los enunciados con expresiones com
 Ejemplo incorrecto: "Según el texto, ¿cuál es la capital de Francia?".
 Ejemplo correcto: "¿Cuál es la capital de Francia?".`;
 
+function reglasEstiloOficial(opcionesPorPregunta: number): string {
+  return `ESTILO OFICIAL DE OPOSICIONES:
+- Redacta cada enunciado de forma directa, autónoma y factual, como en un examen oficial de oposiciones.
+- Si el apunte cita una norma, incluye la referencia en el enunciado: "Según la Constitución Española...", "Conforme al Estatuto Marco...", "De acuerdo con la Ley 14/1986...", etc.
+- Evalúa un único hecho por pregunta: órgano competente, plazo, cifra, función, posición, definición o requisito.
+- Permite enunciados negativos ("¿Cuál de las siguientes NO corresponde...?", "¿Cuál es incorrecta?"), asegurando que la respuesta correcta sea la que cumple la negación. La explicación debe justificar por qué esa opción es la que NO corresponde o es incorrecta.
+- Prohíbe preguntas de opinión, de desarrollo abierto o con doble negación.
+- Genera distractores plausibles, propios de un opositor que confunde órganos, plazos, cifras o funciones. Nada de opciones absurdas ni de broma.
+- Mantén longitud y categoría gramatical homogéneas entre las opciones: una opción no puede ser más de un 40 % más larga que la más corta.
+- No uses "todas las anteriores" ni "ninguna de las anteriores", ni expresiones equivalentes, salvo excepción justificada y explícita. Si de verdad es imprescindible, añade "excepcionOpcionesProhibidas": true y justifícalo en la explicación.
+- No pongas pistas: la correcta no debe ser siempre la más larga, la más corta ni la más técnica.
+- Varía la posición de la respuesta correcta (A/B/C/D) de forma equilibrada a lo largo del test.
+- Cada pregunta debe incluir una explicación breve de 1-2 frases que justifique la opción correcta y, si aplica, cite la norma o artículo.
+- Cada pregunta debe tener exactamente ${opcionesPorPregunta} opciones. "correcta" es el índice numérico 0-${opcionesPorPregunta - 1}.
+- Si el texto de origen menciona una ley, un artículo o una norma, la pregunta o su explicación debe citar esa referencia.
+- No inventes datos, artículos ni afirmaciones que no estén respaldados por el material.`;
+}
+
 /** Alias aceptados para el campo `idioma` (todo lo no reconocido cae a español). */
 const ALIAS_IDIOMAS: Record<string, string> = {
   es: "español",
@@ -274,6 +296,7 @@ type Pregunta = {
   opciones: string[];
   correcta: number;
   explicacion?: string;
+  excepcionOpcionesProhibidas?: boolean;
 };
 
 type Trabajador = {
@@ -487,7 +510,10 @@ function limpiarCampo(
     .slice(0, maximo);
 }
 
-function normalizarPreguntas(valor: unknown): Pregunta[] {
+function normalizarPreguntas(
+  valor: unknown,
+  opcionesPorPregunta = 4,
+): Pregunta[] {
   if (!Array.isArray(valor)) {
     return [];
   }
@@ -517,9 +543,10 @@ function normalizarPreguntas(valor: unknown): Pregunta[] {
 
     if (
       enunciado.length < 8 ||
-      opciones.length !== 4 ||
-      opcionesUnicas.size !== 4 ||
-      correcta === null
+      opciones.length !== opcionesPorPregunta ||
+      opcionesUnicas.size !== opciones.length ||
+      correcta === null ||
+      correcta >= opciones.length
     ) {
       continue;
     }
@@ -534,6 +561,10 @@ function normalizarPreguntas(valor: unknown): Pregunta[] {
       opciones,
       correcta,
       ...(explicacion ? { explicacion } : {}),
+      ...(original.excepcionOpcionesProhibidas === true ||
+      original.excepcionProhibidos === true
+        ? { excepcionOpcionesProhibidas: true }
+        : {}),
     });
   }
 
@@ -639,16 +670,26 @@ function construirPromptMarkdown(
   evitar: string,
   idioma: string,
   tipoEstudio: string,
+  opcionesPorPregunta = 4,
+  estiloOficial = true,
 ): string {
+  const ejemploOpciones = JSON.stringify(
+    Array.from({ length: opcionesPorPregunta }, (_, indice) =>
+      String.fromCharCode(65 + indice),
+    ),
+  );
+  const bloqueEstilo = estiloOficial
+    ? reglasEstiloOficial(opcionesPorPregunta)
+    : REGLA_PREGUNTAS_DIRECTAS;
   return `Genera exactamente ${cantidad} preguntas tipo test sobre el siguiente Markdown.
 El array JSON debe tener exactamente ${cantidad} elementos. No te saltes ninguna.
 Nivel: ${tipoEstudio}. Idioma: ${idioma}.
 No repitas: ${evitar || "ninguna"}.
-${REGLA_PREGUNTAS_DIRECTAS}
+${bloqueEstilo}
 Devuelve solo JSON válido, sin Markdown.
 
 FORMATO:
-{"preguntas":[{"enunciado":"...","opciones":["A","B","C","D"],"correcta":0,"explicacion":"..."}]}
+{"preguntas":[{"enunciado":"...","opciones":${ejemploOpciones},"correcta":0,"explicacion":"..."}]}
 
 MATERIAL:
 """
@@ -667,6 +708,8 @@ export function construirPrompt(
   semilla: string,
   tema: string,
   edadNino: string,
+  opcionesPorPregunta = 4,
+  estiloOficial = true,
 ): string {
   const enfoque = edadNino
     ? `Actúa como un creador de tests educativos para la Zona Kids. Genera preguntas apropiadas para la franja de edad ${edadNino}; no uses ejemplos ni vocabulario de otras edades.`
@@ -698,6 +741,14 @@ export function construirPrompt(
     : `PERFIL DEL ALUMNADO (${tipoEstudio}):`;
 
   const etiquetaMaterial = edadNino ? "PETICIÓN DEL TEST" : "MATERIAL";
+  const ejemploOpciones = JSON.stringify(
+    Array.from({ length: opcionesPorPregunta }, (_, indice) =>
+      String.fromCharCode(65 + indice),
+    ),
+  );
+  const bloqueEstilo = estiloOficial
+    ? reglasEstiloOficial(opcionesPorPregunta)
+    : REGLA_PREGUNTAS_DIRECTAS;
 
   return `${enfoque}
 
@@ -716,20 +767,22 @@ ${reglasContenido}
 
 ${reglaHistoria}
 
+${bloqueEstilo}
+
 INSTRUCCIONES:
 - Genera exactamente ${cantidad} preguntas nuevas y distintas (sesión ${semilla}).
 - El array JSON debe tener exactamente ${cantidad} elementos. No te saltes ninguna.
 - La franja de edad obligatoria es ${edadNino || tipoEstudio}; no mezcles ejemplos de otras edades.
 - No repitas: ${evitar}
 - Preguntas y opciones cortas, claras y autocontenidas.
-- ${REGLA_PREGUNTAS_DIRECTAS}
-- Exactamente 4 opciones. "correcta" es el índice numérico 0-3.
+- Exactamente ${opcionesPorPregunta} opciones. "correcta" es el índice numérico 0-${opcionesPorPregunta - 1}.
+- Cada pregunta debe incluir una explicación breve y no vacía que justifique la respuesta correcta.
 - Respeta estrictamente el perfil de edad; no subas el nivel.
 - No devuelvas un array de preguntas vacío.
 - Responde solo con JSON válido, sin Markdown.
 
 FORMATO:
-{"preguntas":[{"enunciado":"...","opciones":["A","B","C","D"],"correcta":0,"explicacion":"..."}]}
+{"preguntas":[{"enunciado":"...","opciones":${ejemploOpciones},"correcta":0,"explicacion":"..."}]}
 
 ${etiquetaMaterial}:
 """
@@ -803,6 +856,8 @@ async function llamarProveedor(
   idioma: string,
   esArcade: boolean,
   edadNino: string,
+  opcionesPorPregunta = 4,
+  estiloOficial = true,
 ): Promise<ResultadoProveedor> {
   const timeout = Math.max(
     1_000,
@@ -838,6 +893,8 @@ Es OBLIGATORIO que TODAS las preguntas traten exclusivamente sobre el tema '${tr
         evitar,
         idioma,
         tipoEstudio,
+        opcionesPorPregunta,
+        estiloOficial,
       )
     : construirPrompt(
         trabajo.cantidad,
@@ -850,6 +907,8 @@ Es OBLIGATORIO que TODAS las preguntas traten exclusivamente sobre el tema '${tr
         semilla,
         trabajo.tema,
         edadNino,
+        opcionesPorPregunta,
+        estiloOficial,
       );
 
   const instruccionesSistema = esMaterialMarkdown
@@ -1143,6 +1202,26 @@ export async function POST(req: Request) {
   }
 
   const numeroSolicitado = Number(body.numPreguntas);
+  const opcionesSolicitadas =
+    body.opcionesPorPregunta === undefined ||
+    body.opcionesPorPregunta === null ||
+    body.opcionesPorPregunta === ""
+      ? 4
+      : Number(body.opcionesPorPregunta);
+
+  if (
+    !Number.isInteger(opcionesSolicitadas) ||
+    (opcionesSolicitadas !== 3 && opcionesSolicitadas !== 4)
+  ) {
+    return NextResponse.json(
+      {
+        error: "El número de opciones por pregunta debe ser 3 o 4.",
+        codigo: "OPCIONES_INVALIDAS",
+      },
+      { status: 400 },
+    );
+  }
+  const opcionesPorPregunta = opcionesSolicitadas;
 
   // El Arcade conserva su límite diario específico.
   if (usuarioFreemium && esArcade) {
@@ -1213,6 +1292,7 @@ export async function POST(req: Request) {
 
   const preguntasRecibidas = normalizarPreguntas(
     body.preguntasExistentes,
+    opcionesPorPregunta,
   ).slice(0, MAX_PREGUNTAS);
 
   // Enunciados que el cliente ya ha visto (historial del Arcade).
@@ -1343,6 +1423,8 @@ export async function POST(req: Request) {
         idioma,
         esArcade,
         edadNino,
+        opcionesPorPregunta,
+        !esArcade && !esKids,
       );
 
       if (!respuesta.exito) {
@@ -1371,6 +1453,8 @@ export async function POST(req: Request) {
       proveedores: proveedoresActivos,
       maxIntentos: MAX_INTENTOS_GENERACION,
       deadline,
+      opcionesPorPregunta,
+      validarCalidad: !esArcade && !esKids,
       pedirLote: pedirLoteGeneracion,
       log: (evento) => console.log("[GenerarExacto]", JSON.stringify(evento)),
     });
@@ -1408,14 +1492,25 @@ export async function POST(req: Request) {
       ? await registrarUsoInvitado(req, limiteInvitado)
       : null;
 
+    const preguntasFinales = equilibrarCorrectas(
+      barajarPreguntas(
+        mezclar(resultadoGeneracion.preguntas).slice(0, totalSolicitado),
+      ),
+    );
+
+    console.log("[GenerarExacto] distribucion-correctas", JSON.stringify({
+      opcionesPorPregunta,
+      distribucion: distribucionCorrectas(preguntasFinales, opcionesPorPregunta),
+      bloques: resultadoGeneracion.bloques,
+    }));
+
     return NextResponse.json(
       {
-        preguntas: barajarPreguntas(
-          mezclar(resultadoGeneracion.preguntas).slice(0, totalSolicitado),
-        ),
+        preguntas: preguntasFinales,
         completado: true,
         faltan: 0,
         idioma,
+        opcionesPorPregunta,
         limiteInvitado: estadoLimite
           ? describirLimiteInvitado(estadoLimite)
           : undefined,

@@ -71,7 +71,13 @@ export function generarPdfFallos(
     const enunciado = limpiarTexto(pregunta.enunciado);
     const opciones = pregunta.opciones.map(limpiarTexto);
 
-    if (!enunciado || opciones.length !== 4) {
+    if (
+      !enunciado ||
+      (opciones.length !== 3 && opciones.length !== 4) ||
+      !Number.isInteger(pregunta.correcta) ||
+      pregunta.correcta < 0 ||
+      pregunta.correcta >= opciones.length
+    ) {
       return;
     }
 

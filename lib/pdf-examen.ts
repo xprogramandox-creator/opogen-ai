@@ -44,12 +44,12 @@ export function normalizarPreguntasPdf(
 
     if (
       enunciado.length < 8 ||
-      opciones.length !== 4 ||
+      (opciones.length !== 3 && opciones.length !== 4) ||
       opciones.some((opcion) => opcion.length === 0) ||
       typeof correcta !== "number" ||
       !Number.isInteger(correcta) ||
       correcta < 0 ||
-      correcta > 3
+      correcta >= opciones.length
     ) {
       continue;
     }

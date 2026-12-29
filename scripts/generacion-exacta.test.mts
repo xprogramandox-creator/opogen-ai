@@ -35,7 +35,12 @@ function pregunta(nueva?: number): PreguntaGenerada {
   const token = letras(id + 101);
   return {
     enunciado: `Pregunta ${id} sobre el concepto ${token} del material`,
-    opciones: [`Opción ${token}`, `Alternativa ${token} A`, `Alternativa ${token} B`, `Alternativa ${token} C`],
+    opciones: [
+      `Opción ${token} A`,
+      `Opción ${token} B`,
+      `Opción ${token} C`,
+      `Opción ${token} D`,
+    ],
     correcta: id % 4,
     explicacion: `Explicación breve ${token}.`,
   };

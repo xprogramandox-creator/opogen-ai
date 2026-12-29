@@ -52,8 +52,9 @@ export function normalizarPregunta(valor: unknown): Pregunta | null {
 
   if (
     enunciado.length < 5 ||
-    opciones.length !== 4 ||
-    correcta === null
+    (opciones.length !== 3 && opciones.length !== 4) ||
+    correcta === null ||
+    correcta >= opciones.length
   ) {
     return null;
   }
